@@ -1,0 +1,1517 @@
+{
+ "title": "Lisbon and Porto with Robin",
+ "subtitle": "Sample trip · 12–16 May 2027 · two adults and a seven-year-old",
+ "slug": "sample-lisbon-porto",
+ "kind": "trip",
+ "start": "2027-05-12",
+ "end": "2027-05-16",
+ "passport": "US",
+ "units": {
+  "temp": "F",
+  "distance": "mi",
+  "clock": 12
+ },
+ "travelers": [
+  {
+   "name": "Alex",
+   "age": "adult"
+  },
+  {
+   "name": "Sam",
+   "age": "adult"
+  },
+  {
+   "name": "Robin",
+   "age": 7
+  }
+ ],
+ "stroller": false,
+ "priceGuide": {
+  "1": "under €12",
+  "2": "€12–25",
+  "3": "€25–60",
+  "4": "over €60"
+ },
+ "safety": [
+  "Portugal's most common trouble for visitors is pickpocketing on trams, trains and at viewpoints. Phones in front pockets, bags zipped and worn in front.",
+  "Put a card with a parent's mobile number in each child's pocket."
+ ],
+ "countries": {
+  "Portugal": {
+   "advisory": "Portugal",
+   "embassyCode": "pt",
+   "ukSlug": "portugal",
+   "emergency": [
+    {
+     "l": "Police, fire, ambulance",
+     "n": "112"
+    }
+   ],
+   "note": "112 is the European emergency number and is free from any phone.",
+   "posts": [
+    {
+     "name": "U.S. Embassy Lisbon",
+     "ll": [
+      38.74365,
+      -9.16237
+     ],
+     "addr": "Avenida das Forças Armadas, 1600-081 Lisboa",
+     "tel": "+351 21 727 3300",
+     "after": "+351 21 727 3300",
+     "email": "conslisbon@state.gov",
+     "note": "After hours the embassy also lists +1 202 919 5869. The email is for emergencies during business hours.",
+     "url": "https://pt.usembassy.gov/contact/",
+     "checked": "2026-12-23"
+    },
+    {
+     "name": "U.S. Consulate Ponta Delgada",
+     "ll": [
+      37.7394,
+      -25.6687
+     ],
+     "addr": "Avenida Príncipe do Mónaco 6-2 F, 9500-237 Ponta Delgada (Azores)",
+     "tel": "+351 296 308 330",
+     "after": "+351 21 727 3300",
+     "note": "After hours, call Lisbon and ask for the duty officer in the Azores.",
+     "url": "https://pt.usembassy.gov/contact/",
+     "checked": "2026-12-23"
+    }
+   ]
+  }
+ },
+ "areas": {
+  "lisbon": {
+   "name": "Lisbon",
+   "country": "Portugal",
+   "tz": "Europe/Lisbon",
+   "center": [
+    38.7125,
+    -9.139
+   ],
+   "stay": "hotel",
+   "labelLeft": true,
+   "tips": [
+    "Pickpockets work tram 28, the Sintra train and the viewpoints.",
+    "The old pavements are polished stone: slippery when wet, and steep in Alfama."
+   ],
+   "places": {
+    "hotel": {
+     "n": "Hotel (sample)",
+     "ll": [
+      38.71571,
+      -9.14165
+     ],
+     "i": "🏨",
+     "d": "Stands in for where you are staying: Restauradores square, on the metro and a short walk from the Sintra trains.",
+     "hub": true,
+     "q": "Praça dos Restauradores, Lisboa"
+    },
+    "airport": {
+     "n": "Lisbon Airport",
+     "ll": [
+      38.781,
+      -9.13186
+     ],
+     "i": "✈️",
+     "d": "About 20 minutes from the center by metro or taxi.",
+     "hub": true,
+     "q": "Aeroporto Humberto Delgado, Lisboa"
+    },
+    "rossio": {
+     "n": "Rossio",
+     "ll": [
+      38.71376,
+      -9.13934
+     ],
+     "i": "⛲",
+     "d": "The city's main square, paved in black and white waves.",
+     "q": "Praça Dom Pedro IV, Lisboa",
+     "k": "Walk the wave pattern without stepping on a white stone."
+    },
+    "comercio": {
+     "n": "Praça do Comércio",
+     "ll": [
+      38.70772,
+      -9.13652
+     ],
+     "i": "🏛️",
+     "d": "A huge riverfront square, open to the water on one side.",
+     "q": "Praça do Comércio, Lisboa",
+     "k": "Steps go straight down into the river. Hold hands."
+    },
+    "se": {
+     "n": "Lisbon Cathedral",
+     "ll": [
+      38.70982,
+      -9.1328
+     ],
+     "i": "⛪",
+     "d": "The fortress-like cathedral at the foot of Alfama.",
+     "q": "Sé de Lisboa"
+    },
+    "portas_sol": {
+     "n": "Portas do Sol viewpoint",
+     "ll": [
+      38.71234,
+      -9.13036
+     ],
+     "i": "🌅",
+     "d": "A terrace over Alfama's rooftops and the river.",
+     "q": "Miradouro das Portas do Sol, Lisboa"
+    },
+    "castle": {
+     "n": "São Jorge Castle",
+     "ll": [
+      38.71393,
+      -9.13348
+     ],
+     "i": "🏰",
+     "d": "Walls and towers to climb, above the old town.",
+     "q": "Castelo de São Jorge, Lisboa",
+     "k": "Look for the peacocks that live inside the walls.",
+     "url": "https://castelodesaojorge.pt/en/"
+    },
+    "oceanario": {
+     "n": "Oceanário",
+     "ll": [
+      38.76352,
+      -9.09372
+     ],
+     "i": "🐠",
+     "d": "One very large central tank with four ocean habitats around it.",
+     "q": "Oceanário de Lisboa",
+     "k": "Find the sea otters.",
+     "url": "https://www.oceanario.pt/en/"
+    },
+    "jeronimos": {
+     "n": "Jerónimos Monastery",
+     "ll": [
+      38.69775,
+      -9.20559
+     ],
+     "i": "⛪",
+     "d": "A vast carved-stone monastery from the age of the navigators.",
+     "q": "Mosteiro dos Jerónimos, Lisboa"
+    },
+    "belem_tower": {
+     "n": "Belém Tower",
+     "ll": [
+      38.69159,
+      -9.21593
+     ],
+     "i": "🗼",
+     "d": "A small fortress at the edge of the river. Entry is by timed slot.",
+     "q": "Torre de Belém, Lisboa",
+     "k": "Look for the carved rhinoceros under one of the turrets."
+    },
+    "rossio_station": {
+     "n": "Rossio station",
+     "ll": [
+      38.71459,
+      -9.14184
+     ],
+     "i": "🚆",
+     "d": "Direct trains to Sintra.",
+     "hub": true,
+     "q": "Lisboa - Rossio, Praça dos Restauradores, Lisboa"
+    },
+    "sintra_station": {
+     "n": "Sintra station",
+     "ll": [
+      38.79922,
+      -9.38574
+     ],
+     "i": "🚆",
+     "d": "End of the line from Rossio.",
+     "hub": true,
+     "zone": "Sintra",
+     "q": "Estação de Sintra"
+    },
+    "pena": {
+     "n": "Pena Palace",
+     "ll": [
+      38.78757,
+      -9.39056
+     ],
+     "i": "🏰",
+     "d": "A red and yellow hilltop palace in a forest park.",
+     "zone": "Sintra",
+     "q": "Palácio Nacional da Pena, Sintra",
+     "k": "It looks like a toy castle. Find the sea monster over the gate.",
+     "url": "https://www.parquesdesintra.pt/en/",
+     "book": "Palace tickets are for a fixed time slot. Book on the official site."
+    },
+    "regaleira": {
+     "n": "Quinta da Regaleira",
+     "ll": [
+      38.79511,
+      -9.3962
+     ],
+     "i": "🌀",
+     "d": "Gardens with tunnels, grottoes and a spiral well you walk down inside.",
+     "zone": "Sintra",
+     "q": "Quinta da Regaleira, Sintra",
+     "k": "Bring a small torch for the tunnels."
+    },
+    "sintra_palace": {
+     "n": "Sintra National Palace",
+     "ll": [
+      38.79777,
+      -9.39083
+     ],
+     "i": "👑",
+     "d": "The white palace with two giant chimneys in the middle of town.",
+     "zone": "Sintra",
+     "q": "Palácio Nacional de Sintra"
+    },
+    "manteigaria": {
+     "n": "Manteigaria",
+     "ll": [
+      38.71076,
+      -9.14406
+     ],
+     "i": "🥧",
+     "d": "Custard tarts straight from the oven, eaten standing at the counter.",
+     "food": {
+      "meals": [
+       "breakfast",
+       "snack"
+      ],
+      "price": 1,
+      "top": true,
+      "cuisine": "Bakery",
+      "dish": "Two pastéis de nata and a coffee",
+      "why": "You can watch the tarts being made through the glass.",
+      "reserve": "no"
+     },
+     "q": "Manteigaria, Rua do Loreto, Lisboa"
+    },
+    "brasileira": {
+     "n": "A Brasileira",
+     "ll": [
+      38.71068,
+      -9.14201
+     ],
+     "i": "☕",
+     "d": "Historic café in Chiado with a carved wooden bar.",
+     "food": {
+      "meals": [
+       "breakfast",
+       "snack"
+      ],
+      "price": 2,
+      "cuisine": "Café",
+      "dish": "Coffee and toast at the bar, which costs less than a table outside",
+      "reserve": "no"
+     },
+     "q": "A Brasileira, Lisboa"
+    },
+    "pasteis_belem": {
+     "n": "Pastéis de Belém",
+     "ll": [
+      38.69748,
+      -9.20332
+     ],
+     "i": "🥧",
+     "d": "The original custard tart bakery, next to the monastery.",
+     "food": {
+      "meals": [
+       "breakfast",
+       "snack"
+      ],
+      "price": 1,
+      "top": true,
+      "cuisine": "Bakery",
+      "dish": "Pastéis de Belém, warm, with cinnamon",
+      "why": "The bakery the tart is named after, open since 1837.",
+      "reserve": "no"
+     },
+     "q": "Pastéis de Belém, Lisboa",
+     "k": "There is a big seated area behind the counter: skip the pavement queue."
+    },
+    "timeout": {
+     "n": "Time Out Market",
+     "ll": [
+      38.70709,
+      -9.1459
+     ],
+     "i": "🍽️",
+     "d": "A food hall with dozens of counters, so everyone picks their own.",
+     "food": {
+      "meals": [
+       "lunch",
+       "dinner",
+       "snack"
+      ],
+      "price": 2,
+      "cuisine": "Food hall",
+      "diet": [
+       "vegetarian options"
+      ],
+      "dish": "One plate each from different counters, shared",
+      "reserve": "no"
+     },
+     "q": "Time Out Market, Lisboa",
+     "k": "Easy for picky eaters. Find a table before you queue."
+    },
+    "ze_mouraria": {
+     "n": "Zé da Mouraria",
+     "ll": [
+      38.7161,
+      -9.13494
+     ],
+     "i": "🐟",
+     "d": "A small, loud lunch room with very large portions.",
+     "food": {
+      "meals": [
+       "lunch"
+      ],
+      "price": 2,
+      "cuisine": "Portuguese",
+      "dish": "Baked salt cod with chickpeas, one portion for two",
+      "reserve": "advised"
+     },
+     "q": "Zé da Mouraria, Lisboa"
+    },
+    "ramiro": {
+     "n": "Cervejaria Ramiro",
+     "ll": [
+      38.7202,
+      -9.13571
+     ],
+     "i": "🦐",
+     "d": "The city's best-known seafood hall. Priced by weight, so ask before ordering.",
+     "food": {
+      "meals": [
+       "lunch",
+       "dinner"
+      ],
+      "price": 3,
+      "top": true,
+      "cuisine": "Seafood",
+      "dish": "Clams, garlic prawns, then the steak sandwich to finish",
+      "why": "On the World's 50 Best Discovery list.",
+      "reserve": "advised"
+     },
+     "q": "Cervejaria Ramiro, Avenida Almirante Reis, Lisboa",
+     "book": "Closed on Mondays."
+    },
+    "belcanto": {
+     "n": "Belcanto",
+     "ll": [
+      38.71006,
+      -9.14149
+     ],
+     "i": "✨",
+     "d": "José Avillez's fine-dining restaurant, for a night with a sitter.",
+     "food": {
+      "meals": [
+       "lunch",
+       "dinner"
+      ],
+      "price": 4,
+      "top": true,
+      "cuisine": "Fine dining",
+      "dish": "The tasting menu",
+      "why": "Two stars in the 2026 Michelin Guide.",
+      "reserve": "required"
+     },
+     "q": "Belcanto, Lisboa"
+    },
+    "piriquita": {
+     "n": "Casa Piriquita",
+     "ll": [
+      38.7967,
+      -9.39052
+     ],
+     "i": "🥐",
+     "d": "Sintra's old pastry shop.",
+     "food": {
+      "meals": [
+       "breakfast",
+       "snack"
+      ],
+      "price": 1,
+      "cuisine": "Bakery",
+      "dish": "Travesseiros: warm almond-cream pastries",
+      "reserve": "no"
+     },
+     "zone": "Sintra",
+     "q": "Casa Piriquita, Rua das Padarias, Sintra"
+    },
+    "tascantiga": {
+     "n": "Tascantiga",
+     "ll": [
+      38.79571,
+      -9.39103
+     ],
+     "i": "🍤",
+     "d": "Small plates on a stepped lane, away from the main square.",
+     "food": {
+      "meals": [
+       "lunch",
+       "dinner"
+      ],
+      "price": 2,
+      "cuisine": "Portuguese small plates",
+      "diet": [
+       "vegetarian options"
+      ],
+      "dish": "Four or five plates to share",
+      "reserve": "advised"
+     },
+     "zone": "Sintra",
+     "q": "Tascantiga, Sintra"
+    }
+   }
+  },
+  "porto": {
+   "name": "Porto",
+   "country": "Portugal",
+   "tz": "Europe/Lisbon",
+   "center": [
+    41.1446,
+    -8.611
+   ],
+   "stay": "hotel",
+   "tips": [
+    "The lower deck of the Luís I bridge has a narrow pavement beside traffic; trams run on the upper deck.",
+    "Watch bags around São Bento station and the Ribeira waterfront."
+   ],
+   "places": {
+    "hotel": {
+     "n": "Hotel (sample)",
+     "ll": [
+      41.14646,
+      -8.61133
+     ],
+     "i": "🏨",
+     "d": "Stands in for where you are staying: Praça da Liberdade, five minutes from São Bento.",
+     "hub": true,
+     "q": "Praça da Liberdade, Porto"
+    },
+    "campanha": {
+     "n": "Campanhã station",
+     "ll": [
+      41.14919,
+      -8.5847
+     ],
+     "i": "🚆",
+     "d": "Where the Lisbon trains arrive. Local trains go on to São Bento.",
+     "hub": true,
+     "q": "Porto - Campanhã"
+    },
+    "sao_bento": {
+     "n": "São Bento station",
+     "ll": [
+      41.14548,
+      -8.61052
+     ],
+     "i": "🎨",
+     "d": "A working station with a hall covered in blue tile pictures.",
+     "q": "Estação de São Bento, Porto",
+     "k": "Find a battle, a wedding and a train on the walls."
+    },
+    "clerigos": {
+     "n": "Clérigos Tower",
+     "ll": [
+      41.14565,
+      -8.61463
+     ],
+     "i": "🗼",
+     "d": "The city's landmark tower. Over 200 steps to the top.",
+     "q": "Torre dos Clérigos, Porto",
+     "k": "Count the steps out loud."
+    },
+    "cathedral": {
+     "n": "Porto Cathedral",
+     "ll": [
+      41.1428,
+      -8.61121
+     ],
+     "i": "⛪",
+     "d": "A fortress of a church on a terrace above the river.",
+     "q": "Sé do Porto"
+    },
+    "ribeira": {
+     "n": "Ribeira",
+     "ll": [
+      41.14069,
+      -8.61301
+     ],
+     "i": "⛵",
+     "d": "The painted riverfront, all cafés and boats.",
+     "q": "Praça da Ribeira, Porto"
+    },
+    "bridge": {
+     "n": "Luís I Bridge",
+     "ll": [
+      41.14016,
+      -8.60945
+     ],
+     "i": "🌉",
+     "d": "The iron bridge. Walk the upper deck for the view.",
+     "q": "Ponte Luiz I (tabuleiro superior), Porto"
+    },
+    "pilar": {
+     "n": "Serra do Pilar viewpoint",
+     "ll": [
+      41.13873,
+      -8.60672
+     ],
+     "i": "🌅",
+     "d": "The classic view back over the bridge and the old town.",
+     "q": "Mosteiro da Serra do Pilar, Vila Nova de Gaia"
+    },
+    "cable_car": {
+     "n": "Gaia cable car",
+     "ll": [
+      41.13762,
+      -8.61291
+     ],
+     "i": "🚡",
+     "d": "From the bridge down to the port cellars on the river.",
+     "q": "Teleférico de Gaia",
+     "k": "The best five minutes of the day."
+    },
+    "crystal": {
+     "n": "Crystal Palace Gardens",
+     "ll": [
+      41.14703,
+      -8.62628
+     ],
+     "i": "🦚",
+     "d": "Gardens with river views and a playground.",
+     "q": "Jardins do Palácio de Cristal, Porto",
+     "k": "Peacocks wander the paths."
+    },
+    "bolhao": {
+     "n": "Bolhão Market",
+     "ll": [
+      41.14932,
+      -8.60695
+     ],
+     "i": "🍊",
+     "d": "The restored city market: fruit, cheese, fish and stalls that cook.",
+     "food": {
+      "meals": [
+       "breakfast",
+       "lunch",
+       "snack"
+      ],
+      "price": 1,
+      "cuisine": "Market",
+      "diet": [
+       "vegetarian options"
+      ],
+      "dish": "Fruit, cheese and bread for a picnic",
+      "reserve": "no"
+     },
+     "q": "Mercado do Bolhão, Porto",
+     "book": "Usually closed on Sundays."
+    },
+    "manteigaria": {
+     "n": "Manteigaria Porto",
+     "ll": [
+      41.14858,
+      -8.60694
+     ],
+     "i": "🥧",
+     "d": "The Lisbon tart bakery's Porto shop, beside the market.",
+     "food": {
+      "meals": [
+       "breakfast",
+       "snack"
+      ],
+      "price": 1,
+      "cuisine": "Bakery",
+      "dish": "Custard tarts from the oven",
+      "reserve": "no"
+     },
+     "q": "Manteigaria, Rua de Alexandre Braga, Porto"
+    },
+    "majestic": {
+     "n": "Majestic Café",
+     "ll": [
+      41.14717,
+      -8.60664
+     ],
+     "i": "☕",
+     "d": "Carved wood and mirrors from the 1920s. You pay for the room.",
+     "food": {
+      "meals": [
+       "breakfast",
+       "snack"
+      ],
+      "price": 3,
+      "cuisine": "Café",
+      "dish": "The French toast (rabanadas)",
+      "reserve": "no"
+     },
+     "q": "Café Majestic, Porto"
+    },
+    "gazela": {
+     "n": "Gazela",
+     "ll": [
+      41.14489,
+      -8.6076
+     ],
+     "i": "🌭",
+     "d": "A counter that does one thing: thin, crisp, spicy hot dogs cut into bites.",
+     "food": {
+      "meals": [
+       "lunch",
+       "dinner",
+       "snack"
+      ],
+      "price": 1,
+      "top": true,
+      "cuisine": "Snack bar",
+      "dish": "Cachorrinhos and a small beer",
+      "why": "Featured by Anthony Bourdain on television, says the city's tourist office.",
+      "reserve": "no"
+     },
+     "q": "Cervejaria Gazela, Travessa de Cimo de Vila, Porto",
+     "book": "Closed on Sundays.",
+     "k": "Ask for one without the spicy sauce."
+    },
+    "santiago": {
+     "n": "Café Santiago",
+     "ll": [
+      41.14643,
+      -8.60477
+     ],
+     "i": "🥪",
+     "d": "A busy, plain room known for the city's own sandwich.",
+     "food": {
+      "meals": [
+       "lunch",
+       "dinner"
+      ],
+      "price": 2,
+      "top": true,
+      "cuisine": "Portuguese",
+      "dish": "A francesinha: meat, melted cheese and a beer sauce. One is enough for two",
+      "why": "One of the names locals argue over for the best francesinha.",
+      "reserve": "no"
+     },
+     "q": "Café Santiago, Rua de Passos Manuel, Porto"
+    },
+    "cantinho": {
+     "n": "Cantinho do Avillez",
+     "ll": [
+      41.14318,
+      -8.61344
+     ],
+     "i": "🍷",
+     "d": "Relaxed modern Portuguese cooking near the Ribeira.",
+     "food": {
+      "meals": [
+       "lunch",
+       "dinner"
+      ],
+      "price": 3,
+      "cuisine": "Modern Portuguese",
+      "diet": [
+       "vegetarian options"
+      ],
+      "dish": "Several plates to share",
+      "reserve": "advised"
+     },
+     "q": "Cantinho do Avillez, Rua de Mouzinho da Silveira, Porto"
+    },
+    "yeatman": {
+     "n": "The Yeatman",
+     "ll": [
+      41.13392,
+      -8.61292
+     ],
+     "i": "✨",
+     "d": "Fine dining with the whole old town in the window.",
+     "food": {
+      "meals": [
+       "dinner"
+      ],
+      "price": 4,
+      "top": true,
+      "cuisine": "Fine dining",
+      "dish": "The tasting menu",
+      "why": "Two stars in the 2026 Michelin Guide.",
+      "reserve": "required"
+     },
+     "q": "The Yeatman, Vila Nova de Gaia"
+    }
+   }
+  }
+ },
+ "days": [
+  {
+   "date": "2027-05-12",
+   "area": "lisbon",
+   "hours": "From 2 PM",
+   "headline": "Land, drop the bags, walk to the river",
+   "pick": 2,
+   "weather": {
+    "from": 13,
+    "to": 21
+   },
+   "intro": "Nothing needs booking today. The aim is daylight, a flat walk and an early dinner.",
+   "booked": [
+    {
+     "title": "Hotel check-in from 2 PM",
+     "text": "Sample entry. Put flights, hotels and tickets here with their times, and keep confirmation codes in your email."
+    }
+   ],
+   "must": {
+    "place": "comercio",
+    "title": "Praça do Comércio",
+    "text": "The square opens straight onto the river, and the walk to it runs downhill through the middle of the city."
+   },
+   "kids": [
+    "The wave pavement at Rossio",
+    "Boats and ferries from the river steps"
+   ],
+   "heads": [
+    "Jet lag usually bites about 5 PM. Eat early."
+   ],
+   "meals": {
+    "dinner": [
+     "timeout"
+    ],
+    "snack": [
+     "manteigaria"
+    ],
+    "note": "Restaurants open for dinner about 7; food halls serve all day"
+   },
+   "options": [
+    {
+     "level": 1,
+     "title": "Rossio and back",
+     "sum": "Fresh air, a snack and bed.",
+     "time": "1 hr",
+     "steps": [
+      {
+       "p": "hotel",
+       "by": "walk",
+       "t": "Leave the bags, even if the room is not ready."
+      },
+      {
+       "p": "rossio",
+       "by": "walk",
+       "t": "Five minutes, flat."
+      },
+      {
+       "p": "hotel",
+       "by": "walk",
+       "t": "Back the way you came."
+      }
+     ]
+    },
+    {
+     "level": 2,
+     "title": "Down to the river",
+     "sum": "Through the center to the water, then dinner at the food hall.",
+     "time": "3 hrs",
+     "steps": [
+      {
+       "p": "hotel",
+       "by": "walk",
+       "t": "Leave the bags, even if the room is not ready."
+      },
+      {
+       "p": "rossio",
+       "by": "walk",
+       "t": "Walk the wave pavement."
+      },
+      {
+       "p": "comercio",
+       "by": "walk",
+       "t": "Down Rua Augusta and under the arch to the river steps."
+      },
+      {
+       "p": "timeout",
+       "by": "walk",
+       "t": "Along the river to dinner. Everyone chooses their own."
+      },
+      {
+       "p": "hotel",
+       "by": "taxi",
+       "t": "Ten minutes back, uphill, so ride."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-05-13",
+   "area": "lisbon",
+   "hours": "9 AM – 7 PM",
+   "headline": "Castle in the morning, sharks or Belém after lunch",
+   "pick": 3,
+   "weather": {
+    "from": 9,
+    "to": 19
+   },
+   "intro": "The castle opens before the tour groups arrive, so go there first and downhill from then on.",
+   "timeline": [
+    [
+     "8:30",
+     "Custard tarts for breakfast"
+    ],
+    [
+     "9:15",
+     "Taxi up to the castle"
+    ],
+    [
+     "11:00",
+     "Downhill through Alfama"
+    ],
+    [
+     "12:30",
+     "Lunch"
+    ],
+    [
+     "2:30",
+     "Oceanário, or Belém on the bigger plan"
+    ],
+    [
+     "6:30",
+     "Early dinner"
+    ]
+   ],
+   "must": {
+    "place": "castle",
+    "title": "São Jorge Castle",
+    "text": "Walls you can walk, towers you can climb, and the whole city below."
+   },
+   "kids": [
+    "Climbing the castle walls",
+    "Peacocks inside the castle",
+    "Sea otters at the Oceanário"
+   ],
+   "heads": [
+    "Alfama is steep and cobbled. Take a taxi up and walk down.",
+    "Tram 28 is very crowded and known for pickpockets. The walk down is nicer."
+   ],
+   "meals": {
+    "breakfast": [
+     "manteigaria"
+    ],
+    "lunch": [
+     "ze_mouraria"
+    ],
+    "dinner": [
+     "ramiro"
+    ]
+   },
+   "options": [
+    {
+     "level": 2,
+     "title": "Just the castle",
+     "sum": "Up by taxi, down on foot, afternoon off.",
+     "time": "4 hrs",
+     "steps": [
+      {
+       "p": "hotel",
+       "by": "walk",
+       "t": "Start after breakfast."
+      },
+      {
+       "p": "castle",
+       "by": "taxi",
+       "t": "Be there for opening."
+      },
+      {
+       "p": "portas_sol",
+       "by": "walk",
+       "t": "Rooftops, river and a drink."
+      },
+      {
+       "p": "se",
+       "by": "walk",
+       "t": "Downhill to the cathedral."
+      },
+      {
+       "p": "hotel",
+       "by": "taxi",
+       "t": "Back for a rest."
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "title": "Castle and sharks",
+     "sum": "The castle, Alfama on foot, then the big aquarium.",
+     "time": "9 hrs",
+     "steps": [
+      {
+       "p": "hotel",
+       "by": "walk",
+       "t": "Start after breakfast."
+      },
+      {
+       "p": "castle",
+       "by": "taxi",
+       "t": "Be there for opening."
+      },
+      {
+       "p": "portas_sol",
+       "by": "walk",
+       "t": "Rooftops, river and a drink."
+      },
+      {
+       "p": "se",
+       "by": "walk",
+       "t": "Downhill to the cathedral."
+      },
+      {
+       "p": "comercio",
+       "by": "walk",
+       "t": "Flat to the river."
+      },
+      {
+       "p": "oceanario",
+       "by": "taxi",
+       "t": "Fifteen minutes. Allow two hours inside."
+      },
+      {
+       "p": "hotel",
+       "by": "metro",
+       "t": "Metro back from Oriente."
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "title": "Castle and Belém",
+     "sum": "The old town, then the monastery, the tower and the original tarts.",
+     "time": "10 hrs",
+     "steps": [
+      {
+       "p": "hotel",
+       "by": "walk",
+       "t": "Start after breakfast."
+      },
+      {
+       "p": "castle",
+       "by": "taxi",
+       "t": "Be there for opening."
+      },
+      {
+       "p": "portas_sol",
+       "by": "walk",
+       "t": "Rooftops and river."
+      },
+      {
+       "p": "comercio",
+       "by": "walk",
+       "t": "Down through Alfama."
+      },
+      {
+       "p": "jeronimos",
+       "by": "tram",
+       "t": "Tram 15 along the river."
+      },
+      {
+       "p": "pasteis_belem",
+       "by": "walk",
+       "t": "Tarts, sitting down at the back."
+      },
+      {
+       "p": "belem_tower",
+       "by": "walk",
+       "t": "Flat along the river. Timed slot if you want to go in."
+      },
+      {
+       "p": "hotel",
+       "by": "taxi",
+       "t": "Ride home."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-05-14",
+   "area": "lisbon",
+   "hours": "9 AM – 6 PM",
+   "headline": "Day trip to Sintra: a palace and a spiral well",
+   "pick": 3,
+   "weather": {
+    "from": 9,
+    "to": 18,
+    "name": "Sintra",
+    "ll": [
+     38.7926,
+     -9.3906
+    ]
+   },
+   "intro": "The train takes about 40 minutes. Sintra's hills are cooler and mistier than Lisbon, so take a layer.",
+   "booked": [
+    {
+     "title": "Pena Palace, 10:30 AM",
+     "text": "Sample entry. The palace has timed entry; the walk up from the park gate takes a while."
+    }
+   ],
+   "must": {
+    "place": "pena",
+    "title": "Pena Palace",
+    "text": "A painted palace on a peak in the forest. Go up first, before the crowds and the heat."
+   },
+   "kids": [
+    "The toy-castle colors of Pena",
+    "Going down the spiral well",
+    "Tunnels by torchlight"
+   ],
+   "heads": [
+    "Do not drive: the roads around the palaces are one-way and jammed.",
+    "The well and tunnels are slippery after rain."
+   ],
+   "dress": "Shoes with grip: the garden paths and tunnels are damp.",
+   "meals": {
+    "lunch": [
+     "tascantiga"
+    ],
+    "snack": [
+     "piriquita"
+    ]
+   },
+   "options": [
+    {
+     "level": 2,
+     "title": "The palace in town",
+     "sum": "The train, the white palace, pastries and home.",
+     "time": "5 hrs",
+     "steps": [
+      {
+       "p": "rossio_station",
+       "by": "walk",
+       "t": "Trains run through the day."
+      },
+      {
+       "p": "sintra_station",
+       "by": "train",
+       "t": "About 40 minutes, to the end of the line."
+      },
+      {
+       "p": "sintra_palace",
+       "by": "walk",
+       "t": "A level walk into town."
+      },
+      {
+       "p": "piriquita",
+       "by": "walk",
+       "t": "Warm almond pastries."
+      },
+      {
+       "p": "sintra_station",
+       "by": "walk",
+       "t": "Back the same way."
+      },
+      {
+       "p": "rossio_station",
+       "by": "train",
+       "t": "Home."
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "title": "Pena and the spiral well",
+     "sum": "Up to Pena by taxi, down to lunch, then the garden with the tunnels.",
+     "time": "9 hrs",
+     "steps": [
+      {
+       "p": "rossio_station",
+       "by": "walk",
+       "t": "Be on a train by 9."
+      },
+      {
+       "p": "sintra_station",
+       "by": "train",
+       "t": "About 40 minutes, to the end of the line."
+      },
+      {
+       "p": "pena",
+       "by": "taxi",
+       "t": "Straight up for the timed entry."
+      },
+      {
+       "p": "tascantiga",
+       "by": "taxi",
+       "t": "Down to town for lunch."
+      },
+      {
+       "p": "regaleira",
+       "by": "walk",
+       "t": "Down the spiral well and out through the tunnels."
+      },
+      {
+       "p": "sintra_station",
+       "by": "walk",
+       "t": "Back through town."
+      },
+      {
+       "p": "rossio_station",
+       "by": "train",
+       "t": "Home."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "date": "2027-05-15",
+   "area": "porto",
+   "restName": "Train to Porto",
+   "headline": "Train north, then an easy evening",
+   "weather": {
+    "from": 12,
+    "to": 21
+   },
+   "intro": "About three hours by fast train from Lisbon. Sit on the left for glimpses of the sea near Espinho.",
+   "booked": [
+    {
+     "title": "Lisbon to Porto train, 10:09 AM",
+     "text": "Sample entry, not a real booking."
+    }
+   ],
+   "ideas": [
+    "Cards and a downloaded film for the train",
+    "The tile pictures at São Bento, two minutes from the hotel",
+    "Hot dogs at Gazela, which is closed tomorrow"
+   ],
+   "meals": {
+    "lunch": [
+     "bolhao"
+    ],
+    "dinner": [
+     "gazela"
+    ]
+   }
+  },
+  {
+   "date": "2027-05-16",
+   "area": "porto",
+   "hours": "9 AM – 7 PM",
+   "headline": "Tiles, the iron bridge and a cable car",
+   "pick": 3,
+   "weather": {
+    "from": 9,
+    "to": 19
+   },
+   "intro": "Porto is steep. This day starts high, crosses the bridge on the top deck and rides the cable car down.",
+   "must": {
+    "place": "bridge",
+    "title": "The Luís I Bridge",
+    "text": "Walk the upper deck from the old town: the river, the boats and the cellars are all below you."
+   },
+   "kids": [
+    "The cable car",
+    "Peacocks in the Crystal Palace Gardens"
+   ],
+   "heads": [
+    "Many shops and the Bolhão market close on Sundays.",
+    "Trams share the bridge's upper deck. Keep children on the inside."
+   ],
+   "meals": {
+    "breakfast": [
+     "manteigaria"
+    ],
+    "lunch": [
+     "santiago"
+    ],
+    "dinner": [
+     "cantinho"
+    ]
+   },
+   "options": [
+    {
+     "level": 2,
+     "title": "Tiles and the river",
+     "sum": "The station, the cathedral terrace and the waterfront.",
+     "time": "3 hrs",
+     "steps": [
+      {
+       "p": "hotel",
+       "by": "walk",
+       "t": "Start after breakfast."
+      },
+      {
+       "p": "sao_bento",
+       "by": "walk",
+       "t": "The tile hall."
+      },
+      {
+       "p": "cathedral",
+       "by": "walk",
+       "t": "A short climb to the terrace."
+      },
+      {
+       "p": "ribeira",
+       "by": "walk",
+       "t": "Steps down to the river."
+      },
+      {
+       "p": "hotel",
+       "by": "taxi",
+       "t": "Uphill, so ride."
+      }
+     ]
+    },
+    {
+     "level": 3,
+     "title": "Over the bridge",
+     "sum": "Tiles, the bridge's top deck, the great view and the cable car.",
+     "time": "6 hrs",
+     "steps": [
+      {
+       "p": "hotel",
+       "by": "walk",
+       "t": "Start after breakfast."
+      },
+      {
+       "p": "sao_bento",
+       "by": "walk",
+       "t": "The tile hall."
+      },
+      {
+       "p": "cathedral",
+       "by": "walk",
+       "t": "A short climb to the terrace."
+      },
+      {
+       "p": "bridge",
+       "by": "walk",
+       "t": "Across on the upper deck."
+      },
+      {
+       "p": "pilar",
+       "by": "walk",
+       "t": "The view back over everything."
+      },
+      {
+       "p": "cable_car",
+       "by": "walk",
+       "t": "Ride down to the river."
+      },
+      {
+       "p": "ribeira",
+       "by": "walk",
+       "t": "Back over by the little boat, or on the bridge's lower deck."
+      },
+      {
+       "p": "hotel",
+       "by": "taxi",
+       "t": "Uphill, so ride."
+      }
+     ]
+    },
+    {
+     "level": 4,
+     "title": "Tower, bridge and gardens",
+     "sum": "All of that, plus the tower and the peacock gardens.",
+     "time": "9 hrs",
+     "steps": [
+      {
+       "p": "hotel",
+       "by": "walk",
+       "t": "Start after breakfast."
+      },
+      {
+       "p": "clerigos",
+       "by": "walk",
+       "t": "Up the tower before the queue."
+      },
+      {
+       "p": "sao_bento",
+       "by": "walk",
+       "t": "The tile hall."
+      },
+      {
+       "p": "cathedral",
+       "by": "walk",
+       "t": "A short climb to the terrace."
+      },
+      {
+       "p": "bridge",
+       "by": "walk",
+       "t": "Across on the upper deck."
+      },
+      {
+       "p": "cable_car",
+       "by": "walk",
+       "t": "Ride down to the river."
+      },
+      {
+       "p": "ribeira",
+       "by": "walk",
+       "t": "Back over by the little boat, or on the bridge's lower deck."
+      },
+      {
+       "p": "crystal",
+       "by": "taxi",
+       "t": "Peacocks, playground and sunset."
+      },
+      {
+       "p": "hotel",
+       "by": "taxi",
+       "t": "Ride home."
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "packing": [
+  {
+   "id": "alex",
+   "name": "Alex",
+   "groups": [
+    {
+     "h": "Documents and money",
+     "items": [
+      {
+       "id": "passports",
+       "t": "Passports, and photos of them on two phones"
+      },
+      {
+       "id": "cards",
+       "t": "Two payment cards, kept apart"
+      },
+      {
+       "id": "insurance",
+       "t": "Travel insurance details, saved offline"
+      }
+     ]
+    },
+    {
+     "h": "Clothes",
+     "items": [
+      {
+       "id": "tops",
+       "t": "4 tops"
+      },
+      {
+       "id": "bottoms",
+       "t": "2 trousers"
+      },
+      {
+       "id": "under",
+       "t": "5 underwear and socks"
+      },
+      {
+       "id": "fleece",
+       "t": "Fleece or sweater",
+       "when": {
+        "coldBelow": 60
+       }
+      },
+      {
+       "id": "rain",
+       "t": "Rain jacket",
+       "when": {
+        "wetDays": 1,
+        "windyDays": 1
+       }
+      },
+      {
+       "id": "hat",
+       "t": "Sun hat",
+       "when": {
+        "warmAbove": 74
+       }
+      },
+      {
+       "id": "shoes",
+       "t": "Walking shoes with grip",
+       "why": "Polished pavements"
+      }
+     ]
+    },
+    {
+     "h": "Day bag",
+     "items": [
+      {
+       "id": "battery",
+       "t": "Battery pack and cable"
+      },
+      {
+       "id": "adapter",
+       "t": "Type C/F plug adapter"
+      },
+      {
+       "id": "water",
+       "t": "Refillable bottle"
+      },
+      {
+       "id": "sun",
+       "t": "Sun cream"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "robin",
+   "name": "Robin",
+   "groups": [
+    {
+     "h": "Clothes",
+     "items": [
+      {
+       "id": "tops",
+       "t": "5 tops"
+      },
+      {
+       "id": "bottoms",
+       "t": "3 bottoms"
+      },
+      {
+       "id": "under",
+       "t": "7 underwear and socks"
+      },
+      {
+       "id": "fleece",
+       "t": "Fleece",
+       "when": {
+        "coldBelow": 62
+       }
+      },
+      {
+       "id": "rain",
+       "t": "Rain jacket",
+       "when": {
+        "wetDays": 1
+       }
+      },
+      {
+       "id": "hat",
+       "t": "Sun hat",
+       "when": {
+        "warmAbove": 72
+       }
+      }
+     ]
+    },
+    {
+     "h": "For the train and the tunnels",
+     "items": [
+      {
+       "id": "torch",
+       "t": "Small torch for Quinta da Regaleira"
+      },
+      {
+       "id": "cards",
+       "t": "Card game"
+      },
+      {
+       "id": "headphones",
+       "t": "Headphones and a downloaded film"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

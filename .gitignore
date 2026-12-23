@@ -1,0 +1,13 @@
+node_modules/
+cache/
+site/
+generated/
+.venv/
+__pycache__/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+.DS_Store
+CLAUDE.local.md

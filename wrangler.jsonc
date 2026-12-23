@@ -1,0 +1,14 @@
+{
+  // Cloudflare Workers, free plan. worker.js is the login gate; site/ is served only to signed-in visitors.
+  // Change "name": it becomes the address, https://<name>.<your-account>.workers.dev
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "my-trip",
+  "main": "worker.js",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": true },
+  "workers_dev": true,
+  "preview_urls": false,
+  // Wrong-passphrase counter, one Durable Object per IP (SQLite-backed: the kind the free plan includes).
+  "durable_objects": { "bindings": [{ "name": "LOGIN_GUARD", "class_name": "LoginGuard" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LoginGuard"] }]
+}

@@ -1,0 +1,1468 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title><!--TITLE--></title>
+<meta name="apple-mobile-web-app-title" content="<!--TITLE-->">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout concept: a daily planner. A day rail across the top drives two views:
+   the written plan for the day, and the chart of that day with a detail pane on the right. */
+:root {
+  --bg: #edf2f5; --surface: #ffffff; --surface-2: #f5f8fa; --ink: #10233b; --muted: #55677b; --line: #d2dce4;
+  --accent: #c2304a; --accent-ink: #ffffff; --accent-soft: #fbe9ec;
+  --l1: #23857b; --l2: #3672bf; --l3: #b9770f; --l4: #c2304a;
+  --adv1: #23857b; --adv2: #9a6a00; --adv3: #c0570e; --adv4: #c2304a;
+  --sea: #cde3ee; --land: #f3eddd; --coast: #9db6c5; --road: #ffffff; --road-major: #efcf7c; --park: #cfe4c2; --beach: #f1dc9c; --track: #5b7f99;
+  --pin: #ffffff; --pin-ink: #10233b; --shadow: 0 1px 2px rgba(16,35,59,.10), 0 6px 18px rgba(16,35,59,.08);
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #0b1622; --surface: #132235; --surface-2: #182a40; --ink: #e9eff6; --muted: #9fb1c5; --line: #26394f;
+  --accent: #ff7088; --accent-ink: #1a0a0e; --accent-soft: #3a1b25;
+  --l1: #4fc2b6; --l2: #74a8ee; --l3: #e6ac4a; --l4: #ff7088;
+  --adv1: #4fc2b6; --adv2: #e6ac4a; --adv3: #f08a4b; --adv4: #ff7088;
+  --sea: #0f2a41; --land: #26374a; --coast: #40566d; --road: #3b4e64; --road-major: #7d7550; --park: #23473a; --beach: #5b5335; --track: #7fa3bd;
+  --pin: #1b2f47; --pin-ink: #e9eff6; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
+  color-scheme: dark } }
+/*LEAFLET_CSS*/
+[hidden] { display: none !important }
+
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; padding-top: env(safe-area-inset-top, 0px); background: var(--bg); color: var(--ink); font: 400 15px/1.55 var(--f-body); -webkit-text-size-adjust: 100% }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg) }
+.wrap { max-width: 1280px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 40px }
+h1, h2, h3, h4 { font-family: var(--f-display); text-wrap: balance; margin: 0; line-height: 1.15 }
+p { margin: 0 }
+button { font: inherit; color: inherit; cursor: pointer }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+a { color: var(--accent) }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.num { font-variant-numeric: tabular-nums }
+
+/* Masthead */
+.top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px }
+.top h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 700; letter-spacing: -.01em }
+.top .meta { color: var(--muted); margin-top: 4px }
+.switch { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px }
+.switch button { border: 0; background: none; padding: 8px 18px; border-radius: 999px; font-weight: 600 }
+.switch button[aria-pressed="true"] { background: var(--ink); color: var(--bg) }
+
+/* Day rail */
+.rail { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 8px; margin-bottom: 16px }
+.rail-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin }
+.rail button { flex: 0 0 auto; min-width: 92px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px 8px; line-height: 1.25 }
+.rail button .d { display: block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.rail button .p { display: block; font-family: var(--f-display); font-weight: 700; font-size: 15px; white-space: nowrap }
+.rail button.sea { background: transparent; border-style: dashed }
+.rail button.sea .p { font-weight: 500; color: var(--muted) }
+.rail button[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg) }
+.rail button[aria-current="true"] .d, .rail button[aria-current="true"] .p { color: inherit }
+
+/* Days view */
+.dayhead { display: grid; gap: 8px; margin-bottom: 20px; max-width: 70ch }
+.dayhead h2 { font-size: clamp(28px, 5vw, 44px); font-weight: 700; letter-spacing: -.015em }
+.dayhead .headline { font-family: var(--f-display); font-size: 19px; font-weight: 500; color: var(--muted) }
+.dayhead .intro { margin-top: 4px }
+.hours { display: inline-flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 11px; font-size: 13px; font-weight: 500; white-space: nowrap }
+.btn { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); border-radius: 999px; padding: 9px 18px; font-weight: 600 }
+.btn.ghost { background: transparent; color: var(--ink); border-color: var(--line) }
+.btn.small { padding: 6px 13px; font-size: 13px }
+
+.must { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 16px 20px; display: grid; gap: 6px; margin-bottom: 20px; max-width: 78ch }
+.must .eyebrow { color: var(--accent) }
+.must.booked { background: var(--surface-2); border-left-color: var(--ink) } .must.booked .eyebrow { color: var(--ink) }
+.must h3 { font-size: 21px }
+.must .btn { justify-self: start; margin-top: 6px }
+
+.duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px 40px; margin-bottom: 32px }
+.duo > div { min-width: 0 }
+.duo h3, .sect-h { font-size: 13px; font-family: var(--f-body); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px }
+.duo ul, .ideas { margin: 0; padding-left: 18px; display: grid; gap: 6px }
+
+.grad-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: 6px }
+.grad-head h3 { font-size: 24px }
+.grad-note { color: var(--muted); font-size: 13px; max-width: 70ch; margin-bottom: 14px }
+.gradbar { display: grid; grid-template-columns: repeat(4, 1fr); height: 6px; border-radius: 3px; overflow: hidden; margin-bottom: 16px }
+.gradbar i:nth-child(1) { background: var(--l1) } .gradbar i:nth-child(2) { background: var(--l2) } .gradbar i:nth-child(3) { background: var(--l3) } .gradbar i:nth-child(4) { background: var(--l4) }
+.opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start }
+.opt { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--lv); border-radius: 4px 4px 12px 12px; padding: 16px 18px 18px; display: grid; gap: 10px; min-width: 0 }
+.opt.pick { box-shadow: var(--shadow) }
+.lv1 { --lv: var(--l1) } .lv2 { --lv: var(--l2) } .lv3 { --lv: var(--l3) } .lv4 { --lv: var(--l4) }
+.opt-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.lvl { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--lv) }
+.meter { display: inline-flex; gap: 3px }
+.meter i { width: 14px; height: 6px; border-radius: 2px; background: var(--line) }
+.meter i.on { background: var(--lv) }
+.pickchip { margin-left: auto; font-size: 12px; font-weight: 600; background: var(--ink); color: var(--bg); border-radius: 999px; padding: 2px 10px }
+.opt h4 { font-size: 20px }
+.opt .sum { color: var(--muted) }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; border-block: 1px solid var(--line); padding-block: 8px }
+.stats b { font-weight: 600 } .stats span { color: var(--muted) }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; counter-reset: s }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 0 10px }
+.steps li::before { content: counter(s); grid-row: span 2; width: 24px; height: 24px; border-radius: 50%; background: var(--lv); color: var(--surface); font-size: 12px; font-weight: 600; display: grid; place-items: center; font-variant-numeric: tabular-nums }
+.steps .where { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px }
+.steps .pl { border: 0; background: none; padding: 0; font-weight: 600; text-align: left; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px }
+.steps .pl:hover { text-decoration-color: var(--accent) }
+.mode { font-size: 12px; color: var(--muted); white-space: nowrap }
+.steps .txt { font-size: 14px; color: var(--muted) }
+.opt .btn { justify-self: start; margin-top: 4px }
+
+/* Weather */
+.wx { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 12px; margin-bottom: 24px; max-width: 920px }
+.wx-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px }
+.wx-head h3 { font-size: 13px; font-family: var(--f-body); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.wx-src { font-size: 12px; color: var(--muted) }
+.wx-src b { color: var(--l1); font-weight: 600 }
+.wx-main { display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center }
+.wx-now { display: flex; align-items: center; gap: 12px }
+.wx-ic { font-size: 40px; line-height: 1 }
+.wx-t { font-family: var(--f-display); font-weight: 700; font-size: 34px; line-height: 1 }
+.wx-t span { font-weight: 500; color: var(--muted); font-size: 22px }
+.wx-now small { display: block; color: var(--muted); font-size: 13px; margin-top: 4px }
+.wx-facts { display: grid; grid-template-columns: auto auto; gap: 2px 12px; margin: 0; font-size: 14px }
+.wx-facts dt { color: var(--muted) } .wx-facts dd { margin: 0; font-weight: 500 }
+.wx-hours { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin }
+.wx-hours div { flex: 0 0 52px; text-align: center; background: var(--surface-2); border-radius: 8px; padding: 6px 2px; font-size: 12px; line-height: 1.35 }
+.wx-hours b { display: block; font-size: 14px } .wx-hours i { font-style: normal; display: block; font-size: 17px } .wx-hours span { color: var(--muted) } .wx-hours .wet { color: var(--l2); font-weight: 600 }
+.wx-wear { margin: 0; padding-left: 18px; display: grid; gap: 5px }
+.wx-sub { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.wx-extra { border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; display: grid; gap: 4px }
+.wx-note { font-size: 12.5px; color: var(--muted) }
+.wx-cell { white-space: nowrap } .wx-cell .sub { display: block }
+.pack { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 20px; max-width: 920px; display: grid; gap: 8px }
+.pack ul { margin: 0; padding-left: 18px; display: grid; gap: 5px }
+.hz { display: flex; flex-wrap: wrap; gap: 6px } .hz button.chip { cursor: pointer; font: inherit; font-size: 13px; color: var(--ink) }
+.hz button.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.ol { display: grid; gap: 6px }
+.ol button { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: minmax(118px, 1.1fr) minmax(92px, .8fr) minmax(150px, 1.6fr) auto; gap: 4px 14px; align-items: center; padding: 8px 10px; border-radius: 8px; background: var(--surface-2); font-size: 14px }
+.ol button:hover { outline: 1px solid var(--line) } .ol button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.ol .d { font-size: 12px; color: var(--muted); line-height: 1.3 } .ol .d b { display: block; font-size: 14px; color: var(--ink); font-weight: 600 }
+.ol .t { font-weight: 600; white-space: nowrap } .ol .t small { display: block; font-weight: 400; color: var(--muted); font-size: 12px }
+.ol .r { font-size: 13px; line-height: 1.35 } .ol .r small { display: block; color: var(--muted); font-size: 12px }
+.conf { justify-self: end; white-space: nowrap; font-size: 12px; font-weight: 600; border-radius: 999px; padding: 2px 9px; border: 1px solid currentColor }
+.conf.c3 { color: var(--l1) } .conf.c2 { color: var(--l2) } .conf.c1 { color: var(--l3) } .conf.c0 { color: var(--muted) }
+@media (max-width: 620px) { .ol button { grid-template-columns: 1fr auto; } .ol .r { grid-column: 1 / -1 } .ol .conf { grid-row: 1; grid-column: 2 } }
+.changes { border-left: 3px solid var(--l2); padding: 6px 10px; background: var(--surface-2); border-radius: 0 8px 8px 0; font-size: 14px }
+.changes ul { margin: 4px 0 0; padding-left: 18px }
+.pk { max-width: 920px; display: grid; gap: 16px }
+.pk-people { display: flex; gap: 6px; flex-wrap: wrap }
+.pk-people button.chip { cursor: pointer; font: inherit; font-size: 14px; color: var(--ink) } .pk-people button.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.pk-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 10px }
+.pk-wx { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px }
+.pk-wx div { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; font-size: 13px; color: var(--muted) } .pk-wx b { display: block; font-size: 18px; color: var(--ink); font-family: var(--f-display) }
+.pk-ok { border-left: 3px solid var(--l1); padding: 6px 10px; background: var(--surface-2); border-radius: 0 8px 8px 0; font-size: 14px } .pk-ok.warn { border-color: var(--l3) }
+.pk-have { width: 100%; border-collapse: collapse; font-size: 14px } .pk-have th, .pk-have td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top }
+.pk-have th { font-size: 12px; color: var(--muted); font-weight: 600 }
+.pk-have th:nth-child(1) { width: 20% } .pk-have th:nth-child(2) { width: 26% } .pk-have td.n { white-space: normal }
+@media (max-width: 620px) {
+  .pk-have thead { display: none } .pk-have tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 2px 10px; padding: 9px 0; border-bottom: 1px solid var(--line) }
+  .pk-have td { border: 0; padding: 0 } .pk-have td:nth-child(3) { grid-column: 1 / -1; color: var(--muted); font-size: 13px }
+} .pk-have td.n { font-weight: 700 } .pk-have tr.add td:first-child { color: var(--l2); font-weight: 600 }
+.pk-groups { columns: 2 300px; column-gap: 16px }
+.pk-group { break-inside: avoid; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin: 0 0 16px }
+.pk-group h3 { margin: 0 0 6px; font-size: 13px; font-family: var(--f-body); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.pk-group label { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; font-size: 14px; line-height: 1.4; cursor: pointer }
+.pk-group input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--l1); flex: none }
+.pk-group input:checked + span { color: var(--muted); text-decoration: line-through }
+.pk-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between }
+@media print {
+  header, .rail, #view-days, #view-map, .pk-people, .pk-noprint, footer { display: none !important }
+  body { background: #fff; color: #000 } #view-pack { display: block !important }
+  .pk-card, .pk-group { border-color: #bbb; background: #fff } .pk-wx div, .pk-ok { background: #f3f3f3 }
+  .pk-groups { columns: 2 } .pk-group label { font-size: 11.5px; padding: 1px 0 } .pk { gap: 8px } .pk-have { font-size: 11.5px }
+}
+.counts { width: 100%; border-collapse: collapse; font-size: 14px } .counts th, .counts td { text-align: left; padding: 5px 8px 5px 0; border-bottom: 1px solid var(--line); vertical-align: top } .counts th { font-size: 12px; color: var(--muted); font-weight: 600 }
+.safe { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--adv, var(--line)); border-radius: 12px; padding: 16px 18px; display: grid; gap: 12px; margin-bottom: 24px; max-width: 920px }
+.adv1 { --adv: var(--adv1) } .adv2 { --adv: var(--adv2) } .adv3 { --adv: var(--adv3) } .adv4 { --adv: var(--adv4) }
+.adv-badge { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--adv); font-size: 15px }
+.adv-badge i { width: 10px; height: 10px; border-radius: 50%; background: var(--adv) }
+.safe p { margin: 0 } .safe ul { margin: 0; padding-left: 18px; display: grid; gap: 5px }
+.safe-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 28px }
+.safe-grid > div { min-width: 0; display: grid; gap: 4px; align-content: start }
+.safe a { color: var(--accent); overflow-wrap: anywhere } .safe .tel { font-weight: 600; white-space: nowrap }
+.safe-rows { display: grid; gap: 10px } .safe-rows > div { display: grid; grid-template-columns: minmax(90px, auto) 1fr; gap: 2px 14px; align-items: baseline; border-top: 1px solid var(--line); padding-top: 10px }
+.safe-rows > div:first-child { border-top: 0; padding-top: 0 }
+
+/* Overview table */
+.ov { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden }
+.ov-wrap { overflow-x: auto; border-radius: 12px }
+.ov th { text-align: left; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap }
+.ov td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: top }
+.ov tr:last-child td { border-bottom: 0 }
+.ov tbody tr { cursor: pointer }
+.ov tbody tr:hover { background: var(--surface-2) }
+.ov .port { font-family: var(--f-display); font-weight: 700; font-size: 16px; white-space: nowrap }
+.ov .port button { border: 0; background: none; padding: 0; font: inherit; text-align: left }
+.ov .sub { color: var(--muted); font-size: 13px }
+.ov tr.sea td { color: var(--muted) }
+.legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin: 20px 0 28px }
+.legend > div { border-top: 4px solid var(--lv); padding-top: 8px; min-width: 0 }
+.legend b { display: block; font-family: var(--f-display); font-size: 17px }
+.legend span { color: var(--muted); font-size: 14px }
+.fine { color: var(--muted); font-size: 13px; max-width: 80ch; margin-top: 28px; display: grid; gap: 6px }
+
+/* Map view */
+.mapview { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 16px; align-items: stretch }
+.mapwrap { position: relative; isolation: isolate; z-index: 0; height: clamp(440px, 74vh, 860px); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--sea) }
+#chart { position: absolute; inset: 0; background: var(--sea); font-family: var(--f-body) }
+.mapbar { position: absolute; z-index: 800; top: 10px; left: 54px; right: 10px; display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none }
+.mapbar > * { pointer-events: auto }
+.mapbar .chip { box-shadow: var(--shadow); border-color: transparent }
+.mapbar button.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg) }
+.sat-toggle { position: absolute; z-index: 800; left: 10px; bottom: 26px; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); box-shadow: var(--shadow); border-color: transparent }
+.sat-toggle[aria-pressed="true"] { background: var(--ink); color: var(--bg) }
+@media (max-width: 620px) { .sat-toggle { bottom: 44px } }
+.sat-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+/* Satellite on: the photo replaces the drawn land, sea, parks and streets; routes and pins stay on top. */
+#chart.sat { background: #0b1a24 }
+#chart.sat .bm-land0, #chart.sat .bm-land, #chart.sat .bm-sea, #chart.sat .bm-park, #chart.sat .bm-beach, #chart.sat .bm-river, #chart.sat .bm-minor, #chart.sat .bm-major { display: none }
+.mapcredit { position: absolute; z-index: 800; right: 6px; bottom: 4px; font-size: 10.5px; color: var(--muted); background: color-mix(in srgb, var(--surface) 80%, transparent); padding: 1px 6px; border-radius: 4px }
+.pane { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; height: clamp(440px, 74vh, 860px); overflow-y: auto; padding: 18px; display: grid; gap: 14px; align-content: start; min-width: 0 }
+.pane h2 { font-size: 26px }
+.pane .sub { color: var(--muted); font-size: 14px }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px }
+.seg button { border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px; padding: 6px 4px 7px; font-size: 12px; line-height: 1.2; border-bottom: 3px solid var(--lv) }
+.seg button b { display: block; font-family: var(--f-display); font-size: 17px }
+.seg button[aria-pressed="true"] { background: var(--lv); border-color: var(--lv); color: var(--surface) }
+.psteps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px }
+.pstep { width: 100%; display: grid; grid-template-columns: 26px 22px minmax(0, 1fr); gap: 8px; align-items: center; text-align: left; border: 1px solid transparent; background: none; border-radius: 8px; padding: 6px 8px }
+.pstep:hover { background: var(--surface-2) }
+.pstep[aria-expanded="true"] { background: var(--surface-2); border-color: var(--line) }
+.pstep .n { width: 24px; height: 24px; border-radius: 50%; background: var(--lv); color: var(--surface); font-size: 12px; font-weight: 600; display: grid; place-items: center; font-variant-numeric: tabular-nums }
+.pstep .nm { font-weight: 600; min-width: 0 }
+.pstep .nm small { display: block; font-weight: 400; color: var(--muted); font-size: 12px }
+.stopcard { margin: 2px 0 8px 34px; padding: 10px 12px; border-left: 3px solid var(--lv, var(--line)); background: var(--surface-2); border-radius: 0 8px 8px 0; display: grid; gap: 8px; font-size: 14px }
+.stopcard .kid { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px }
+.stopcard .todo { color: var(--ink); font-weight: 500 }
+.stopcard .links { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 13px }
+.also { display: flex; flex-wrap: wrap; gap: 6px }
+.also button.chip { background: var(--surface-2) }
+.also button.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.rows { display: grid; gap: 4px }
+.rowbtn { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 10px; align-items: center; text-align: left; background: none; border: 1px solid transparent; border-radius: 8px; padding: 7px 8px; width: 100% }
+.rowbtn:hover { background: var(--surface-2) }
+.rowbtn .n { font-family: var(--f-display); font-weight: 700; font-size: 18px; text-align: center }
+.rowbtn .nm { font-weight: 600 } .rowbtn .nm small { display: block; font-weight: 400; color: var(--muted); font-size: 12px }
+.rowbtn .hr { color: var(--muted); font-size: 12px; white-space: nowrap }
+.pane-foot { display: flex; flex-wrap: wrap; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px }
+
+/* Map drawing. Leaflet writes stroke/fill as attributes; these rules override them so the map follows the theme. */
+.leaflet-container { background: var(--sea); outline-offset: -2px }
+.bm-land0, .bm-land { fill: var(--land); fill-opacity: 1; stroke: var(--coast); stroke-width: 1; stroke-opacity: 1 }
+.bm-sea { fill: var(--sea); fill-opacity: 1; stroke: none }
+.bm-park { fill: var(--park); fill-opacity: 1; stroke: none }
+.bm-beach { fill: var(--beach); fill-opacity: 1; stroke: none }
+.bm-river { fill: none; stroke: var(--sea); stroke-width: 7; stroke-opacity: 1; stroke-linecap: round }
+.bm-minor { fill: none; stroke: var(--road); stroke-width: 1.1; stroke-opacity: 1 }
+.bm-major { fill: none; stroke: var(--road-major); stroke-width: 2; stroke-opacity: 1 }
+#chart[data-z="mid"] .bm-minor { stroke-width: 2 } #chart[data-z="mid"] .bm-major { stroke-width: 3.4 }
+#chart[data-z="hi"] .bm-minor { stroke-width: 3.6 } #chart[data-z="hi"] .bm-major { stroke-width: 6 } #chart[data-z="hi"] .bm-river { stroke-width: 40 }
+#chart.far .bm-d { display: none }
+#chart:not(.far) .sea-track { display: none }
+.sea-track { fill: none; stroke: var(--track); stroke-width: 1.6; stroke-dasharray: 3 6; stroke-opacity: 1; stroke-linecap: round }
+.sea-hot { fill: none; stroke: var(--accent); stroke-width: 3.2; stroke-dasharray: 1 7; stroke-opacity: 1; stroke-linecap: round }
+.rt-case { fill: none; stroke: var(--pin); stroke-width: 8; stroke-opacity: .95; stroke-linecap: round; stroke-linejoin: round }
+.rt-walk { fill: none; stroke: var(--lv-map, var(--accent)); stroke-width: 4; stroke-opacity: 1; stroke-linecap: round; stroke-linejoin: round }
+.rt-ride { fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-dasharray: 1 7; stroke-opacity: .85; stroke-linecap: round }
+.pinwrap { background: none; border: 0 }
+.pin { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); width: 34px; height: 34px; border-radius: 50%; background: var(--pin); border: 2.5px solid var(--lv-map, var(--ink)); box-shadow: var(--shadow); display: grid; place-items: center; font-size: 17px; line-height: 1; cursor: pointer }
+.pin .b { position: absolute; top: -8px; right: -10px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 10px; background: var(--lv-map, var(--ink)); color: var(--pin); font: 600 11px/19px var(--f-body); text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap }
+.pin.ghost { width: 24px; height: 24px; font-size: 12px; border: 1.5px solid var(--coast); opacity: .8; box-shadow: none }
+.pin.sel { width: 44px; height: 44px; font-size: 22px; border-width: 3.5px; opacity: 1; box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent), var(--shadow) }
+.portpin { position: absolute; left: 0; top: 0; transform: translate(-13px, -50%); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; font: 700 13px/1 var(--f-display); color: var(--ink) }
+.portpin .dot { min-width: 26px; height: 26px; padding: 0 6px; border-radius: 13px; background: var(--ink); color: var(--bg); display: grid; place-items: center; font: 600 12px/1 var(--f-body); font-variant-numeric: tabular-nums; box-shadow: var(--shadow) }
+.portpin .nm { background: color-mix(in srgb, var(--surface) 88%, transparent); padding: 3px 7px; border-radius: 6px }
+.portpin.on .dot { background: var(--accent); color: var(--accent-ink) }
+.portpin.left { transform: translate(calc(-100% + 13px), -50%); flex-direction: row-reverse }
+
+@media (max-width: 760px) { .opts { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 900px) {
+  .mapview { grid-template-columns: minmax(0, 1fr) }
+  .mapwrap { height: 60vh; height: 60svh; min-height: 340px }
+  .pane { height: auto; overflow: visible }
+  /* The chosen stop, with its Google Maps buttons, sits on the map itself so it is not below the fold. */
+  .mapsel:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; position: absolute; z-index: 850; left: 8px; right: 8px; bottom: 8px; background: var(--surface); border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow); border-top: 4px solid var(--lv-map, var(--accent)) }
+  .mapsel .ms-top { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+  .mapsel .ms-n { font-weight: 700; font-family: var(--f-display); font-size: 16px; display: flex; align-items: center; gap: 8px; min-width: 0 }
+  .mapsel .ms-n .n { width: 24px; height: 24px; flex: none; border-radius: 50%; background: var(--lv-map, var(--ink)); color: var(--surface); font: 600 12px/24px var(--f-body); text-align: center }
+  .mapsel .ms-x { border: 0; background: var(--surface-2); border-radius: 50%; width: 36px; height: 36px; flex: none; font-size: 15px }
+  .mapsel .links { display: flex; flex-wrap: wrap; gap: 6px }
+  .mapsel .ms-n { overflow-wrap: anywhere } .mapsel .gbtn { min-height: 38px; padding: 7px 12px; font-size: 13.5px }
+  .mapwrap:has(.mapsel:not([hidden])) .sat-toggle, .mapwrap:has(.mapsel:not([hidden])) .mapcredit { display: none }
+}
+/* Phones: the Day plans / Map / Packing switch becomes a tab bar along the bottom, always in reach. */
+@media (max-width: 620px) {
+  .switch { position: fixed; z-index: 1000; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(10px, env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(3, 1fr); box-shadow: 0 4px 24px rgba(16,35,59,.22); padding: 4px }
+  .switch button { padding: 11px 6px; font-size: 15px }
+  .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) }
+  .rail button { min-width: 84px; padding: 6px 10px 7px }
+  .chip { padding: 6px 12px }
+  .steps .where .gmini { margin-left: auto }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important } }
+/* Google Maps hand-off buttons: big enough to hit with a thumb. */
+.gbtn { display: inline-flex; align-items: center; min-height: 40px; padding: 8px 14px; border-radius: 999px; background: var(--ink); color: var(--bg); border: 1px solid var(--ink); font: 600 14px/1.2 var(--f-body); text-decoration: none; cursor: pointer }
+.gbtn.ghost { background: transparent; color: var(--ink); border-color: var(--line) }
+.gmini { font-size: 13px; font-weight: 600; text-decoration: none; padding: 4px 0 4px 6px; white-space: nowrap }
+.stopcard .links { gap: 8px }
+.lbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.loc-toggle { position: absolute; z-index: 800; right: 10px; top: 96px; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); box-shadow: var(--shadow); border-color: transparent }
+.loc-toggle[aria-pressed="true"] { background: #1a73e8; color: #fff }
+.loc-dot { position: absolute; transform: translate(-50%, -50%); width: 18px; height: 18px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25), var(--shadow) }
+.loc-beam { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; opacity: 0; pointer-events: none; transition: transform .12s linear, opacity .2s; background: radial-gradient(circle, rgba(26,115,232,.8) 8px, rgba(26,115,232,.45) 34px, rgba(26,115,232,0) 60px); clip-path: polygon(50% 50%, 18% 0, 82% 0) }
+.loc-beam.on { opacity: 1 }
+.stale .loc-dot { background: #7b8794 } .stale .loc-beam { display: none }
+.loc-ring { fill: #1a73e8; fill-opacity: .12; stroke: #1a73e8; stroke-opacity: .5; stroke-width: 1 }
+.mapsel { display: none }
+/* Build-your-own walk: tap pins in order, then hand the whole route to Google Maps. */
+.walk-toggle { position: absolute; z-index: 800; right: 10px; top: 54px; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); box-shadow: var(--shadow); border-color: transparent }
+.walk-toggle[hidden] { display: none }
+.walkbar:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; position: absolute; z-index: 860; left: 8px; right: 8px; bottom: 8px; max-width: 460px; background: var(--surface); border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow); border-top: 4px solid #1a73e8 }
+.walkbar .wb-top { display: flex; justify-content: space-between; align-items: center; gap: 8px }
+.walkbar .wb-t { font-weight: 700; font-size: 15px }
+.walkbar .wb-x { border: 0; background: var(--surface-2); color: var(--ink); border-radius: 50%; width: 36px; height: 36px; flex: none; font-size: 15px; cursor: pointer }
+.walkbar .wb-list { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px }
+.walkbar .wb-list button { flex: none; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 34px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: 600 13px/1.2 var(--f-body); cursor: pointer }
+.walkbar .wb-n { margin: 0; font-size: 13px; color: var(--ink-2, var(--ink)) }
+.walkbar .links { display: flex; flex-wrap: wrap; gap: 6px } .walkbar .gbtn { min-height: 38px; padding: 7px 11px; font-size: 13px }
+.mapwrap:has(.walkbar:not([hidden])) :is(.sat-toggle, .walk-toggle, .mapcredit) { display: none }
+.pin.picked { outline: 3px solid #1a73e8; outline-offset: 1px; opacity: 1 } .pin .b.wk { background: #1a73e8; color: #fff }
+.rt-pick { fill: none; stroke: #1a73e8; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .85 }
+.plan-card, .lunch-card { background: var(--surface-2); border-left: 4px solid var(--accent); padding: 16px 20px; margin-bottom: 20px; max-width: 78ch; display: grid; gap: 8px }
+.plan-card ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.plan-card li { display: grid; grid-template-columns: 4.6em 1fr; gap: 10px }
+.plan-card .tm { font-weight: 700; font-variant-numeric: tabular-nums }
+.lunch-card .lopt { border-top: 1px solid var(--line, rgba(127,127,127,.25)); padding-top: 10px; display: grid; gap: 4px }
+.lunch-card .lopt h4 { margin: 0; font-size: 1rem }
+.lunch-card .lopt p { margin: 0 }
+.lunch-card .lmeta { color: var(--muted); font-size: .92em }
+.lunch-card .req { font-weight: 700 }
+/* Places to eat: meal and price filters, then cards. */
+.food { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; display: grid; gap: 12px; margin-bottom: 24px; max-width: 920px }
+.food-bar { display: flex; flex-wrap: wrap; gap: 6px 14px }
+.food-bar > div { display: flex; flex-wrap: wrap; gap: 6px }
+.food-bar button.chip { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface) }
+.food-bar button.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.food-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px }
+.eat { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; font-size: 14px; min-width: 0 }
+.eat.top { box-shadow: inset 4px 0 0 var(--l3) }
+.eat h4 { font-size: 16px; overflow-wrap: anywhere }
+.eat .meta { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--muted); font-size: 13px }
+.tags { display: flex; flex-wrap: wrap; gap: 5px }
+.tag { font-size: 12px; font-weight: 600; border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px }
+.tag.star { color: var(--l3); border-color: currentColor } .tag.today { background: var(--ink); color: var(--bg); border-color: var(--ink) } .tag.warn { color: var(--accent); border-color: currentColor }
+.price { font-weight: 700; letter-spacing: .02em; color: var(--ink); white-space: nowrap } .price i { font-style: normal; opacity: .28 }
+.pin .pr { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); padding: 0 4px; border-radius: 7px; background: var(--ink); color: var(--bg); font: 600 10px/14px var(--f-body) }
+.food-toggle { position: absolute; z-index: 800; right: 10px; top: 138px; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); box-shadow: var(--shadow); border-color: transparent }
+.food-toggle[aria-pressed="true"] { background: var(--l3); color: var(--surface) }
+.alerts { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none } .alerts li { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: 8px; font-size: 14px } .alerts .dt { color: var(--muted); font-size: 13px }
+.safe .quote { border-left: 3px solid var(--line); padding-left: 10px; font-size: 14px }
+.safe pre { margin: 0; white-space: pre-wrap; font: inherit; font-size: 14px; background: var(--surface-2); border-radius: 8px; padding: 10px 12px }
+.banner { background: var(--accent-soft); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1><!--TITLE--></h1>
+      <p class="meta"><!--SUBTITLE--></p>
+    </div>
+    <div class="switch" role="group" aria-label="View">
+      <button type="button" id="sw-days" data-view="days" aria-pressed="true">Day plans</button>
+      <button type="button" id="sw-map" data-view="map" aria-pressed="false">Map</button>
+      <button type="button" id="sw-pack" data-view="pack" aria-pressed="false">Packing</button>
+    </div>
+  </header>
+
+  <p class="banner" id="sample" hidden><b>This is the sample trip.</b> The travelers are made up, and prices, hours and plans were not checked for your dates. See the README to build your own.</p>
+  <nav class="rail" aria-label="Days"><div class="rail-scroll" id="rail"></div></nav>
+
+  <main>
+    <section id="view-days"></section>
+    <section id="view-pack" hidden></section>
+    <section id="view-map" hidden>
+      <div class="mapview">
+        <div class="mapwrap">
+          <div id="chart" class="far" role="application" aria-label="Map of the trip"></div>
+          <div class="mapbar" id="mapbar"></div>
+          <div class="mapsel" id="mapsel" hidden></div>
+          <div class="walkbar" id="walkbar" hidden></div>
+          <button type="button" class="chip walk-toggle" id="walktoggle" title="Pick several stops and open them as one walk in Google Maps">🧭 Plan a walk</button>
+          <button type="button" class="chip loc-toggle" id="loctoggle" aria-pressed="false" title="Show where you are on the map">📍 Me</button>
+          <button type="button" class="chip food-toggle" id="foodtoggle" aria-pressed="false" title="Show places to eat on the map" hidden>🍽️ Food</button>
+          <button type="button" class="chip sat-toggle" id="sattoggle" aria-pressed="false" title="Switch between the drawn map and satellite photos">🛰️ Satellite</button>
+          <div class="mapcredit" id="mapcredit">© OpenStreetMap contributors · Natural Earth</div>
+        </div>
+        <aside class="pane" id="pane" aria-live="polite"></aside>
+      </div>
+    </section>
+  </main>
+
+  <footer class="fine" id="fine"></footer>
+</div>
+
+<script src="leaflet.js"></script>
+<script>
+/*TRIP_JS*/
+</script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var MODES = {
+    walk: { l: "on foot", i: "🚶" }, taxi: { l: "by taxi", i: "🚕" }, car: { l: "by car", i: "🚗" }, shuttle: { l: "by shuttle", i: "🚌" },
+    bus: { l: "by bus", i: "🚌" }, tram: { l: "by tram", i: "🚋" }, metro: { l: "by metro", i: "🚇" }, train: { l: "by train", i: "🚆" },
+    ferry: { l: "by ferry", i: "⛴️" }, bike: { l: "by bike", i: "🚲" }, lift: { l: "by lift", i: "🛗" }, ship: { l: "from the ship", i: "⚓" }
+  };
+  var MEALS = { breakfast: "Breakfast", lunch: "Lunch", dinner: "Dinner", snack: "Snacks" };
+  // Words that differ between a cruise and a land trip. trip.json can override any of them with "words".
+  var CRUISE = TRIP.kind === "cruise";
+  var T = CRUISE ? { stop: "port", stops: "ports", whole: "Whole cruise", rest: "At sea", out: "Off the ship", hours: "In port" }
+                 : { stop: "place", stops: "places", whole: "Whole trip", rest: "Rest day", out: "Time out", hours: "Hours" };
+  Object.keys(TRIP.words || {}).forEach(function (k) { T[k] = TRIP.words[k]; });
+  var LEVELS = {
+    1: { name: CRUISE ? "Stay close" : "Slow", blurb: "Barely leave base. For tired, unwell or rained-off days." },
+    2: { name: "Easy", blurb: "One sight, short rides, about a mile or less on foot." },
+    3: { name: "Moderate", blurb: "Two or three sights, one to two and a half miles on foot." },
+    4: { name: "Big day", blurb: "Everything worth seeing. Three miles or more on foot." }
+  };
+  if (TRIP.units.distance === "km") { LEVELS[2].blurb = "One sight, short rides, about 1.5 km or less on foot."; LEVELS[3].blurb = "Two or three sights, 1.5 to 4 km on foot."; LEVELS[4].blurb = "Everything worth seeing. 5 km or more on foot."; }
+  Object.keys(TRIP.levels || {}).forEach(function (k) { LEVELS[k] = TRIP.levels[k]; });
+  var KIDS = TRIP.travelers.filter(function (t) { return typeof t.age === "number"; }), LITTLE = KIDS.some(function (t) { return t.age <= 5; });
+  var KEY = "trip-" + TRIP.slug + "-";
+  // The trip file holds real dates; the page needs day numbers and short labels.
+  TRIP.days.forEach(function (d, i) {
+    var t = new Date(d.date + "T12:00:00Z");
+    d.n = i + 1; d.type = d.options ? "stop" : "rest";
+    d.wd = t.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
+    d.dm = t.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+    d.label = d.wd + " " + d.dm;
+  });
+  var GEO = null;
+  /*WX_DATA*/
+  var WX = { live: null, updated: null, snap: false, tried: false };
+  var ADV = { data: null, live: false, tried: false };
+  var state = { view: "days", day: 0, level: {}, sel: null, cluster: null, hz: null, meal: null, price: {}, food: false };
+  TRIP.days.forEach(function (d) { if (d.options) state.level[d.n] = d.pick; });
+
+  function dayN(n) { return TRIP.days.filter(function (d) { return d.n === n; })[0]; }
+  function port(d) { return TRIP.areas[d.area]; }
+  function place(d, id) { return port(d).places[id]; }
+  function option(d) { var o = d.options.filter(function (x) { return x.level === state.level[d.n]; })[0]; return o || d.options[0]; }
+  function hav(a, b) {
+    var R = 6371000, p1 = a[0] * Math.PI / 180, p2 = b[0] * Math.PI / 180, dl = (b[1] - a[1]) * Math.PI / 180;
+    var h = Math.pow(Math.sin((p2 - p1) / 2), 2) + Math.cos(p1) * Math.cos(p2) * Math.pow(Math.sin(dl / 2), 2);
+    return 2 * R * Math.asin(Math.sqrt(h));
+  }
+  function leg(d, a, b) { return GEO && GEO.routes[d.area + "|" + a + ">" + b]; }
+
+  // Walking estimate: routed metres between stops + allowance per sight (more when you arrive by a ride).
+  // Google Maps directions. With no origin, Google starts from the phone's own location.
+  // Walking legs ask for walking directions, rides for driving or transit.
+  var GTRAVEL = { walk: "walking", lift: "walking", ship: "walking", taxi: "driving", car: "driving", shuttle: "driving", bus: "transit", tram: "transit", metro: "transit", train: "transit", ferry: "transit", bike: "bicycling" };
+  function gdir(to, from, by) {
+    return "https://www.google.com/maps/dir/?api=1" + (from ? "&origin=" + from.ll[0] + "," + from.ll[1] : "") + "&destination=" + to.ll[0] + "," + to.ll[1] + "&travelmode=" + (GTRAVEL[by] || "walking");
+  }
+  function gLink(href, label, cls) { return '<a class="' + (cls || "gbtn") + '" href="' + href + '" target="_blank" rel="noopener">' + label + "</a>"; }
+  function walkMiles(d, o) {
+    var m = 0, extra = 0, seen = {};
+    o.steps.forEach(function (s, i) {
+      var pl = place(d, s.p);
+      if (i && s.by === "walk" && s.p !== o.steps[i - 1].p) {
+        var r = leg(d, o.steps[i - 1].p, s.p);
+        m += r ? r.m : hav(place(d, o.steps[i - 1].p).ll, pl.ll) * 1.3;
+      }
+      if (!pl.hub && !seen[s.p]) { seen[s.p] = 1; extra += s.by === "walk" ? 0.05 : 0.2; }
+    });
+    if (o.level === 1 && m === 0) return 0;
+    return Math.max(0.3, m / 1609.34 + extra);
+  }
+  function dist(mi) { return TRIP.units.distance === "km" ? (mi * 1.609).toFixed(1) + " km" : mi.toFixed(1) + " mi"; }
+  function walkLabel(d, o) { var mi = walkMiles(d, o); return mi ? "≈ " + dist(mi) : "None"; }
+  function rides(o) {
+    var out = [], seen = {};
+    o.steps.forEach(function (s) { if (s.by !== "walk" && s.by !== "ship" && !seen[s.by]) { seen[s.by] = 1; out.push(s.by); } });
+    return out.length ? out.join(", ") : "none";
+  }
+  function meter(n) { var h = ""; for (var i = 1; i <= 4; i++) h += '<i class="' + (i <= n ? "on" : "") + '"></i>'; return '<span class="meter" aria-hidden="true">' + h + "</span>"; }
+  function restName(d) { return d.restName || T.rest; }
+  function dayName(d) { return d.type === "rest" ? restName(d) : port(d).name; }
+
+  /* ---------- Weather ---------- */
+  // Temperatures are held in Fahrenheit and shown in the trip's unit. Until a date is inside the 16-day forecast, the page
+  // shows what the last ten years were like on that date.
+  function wxOf(sp) {
+    var l = WX.live && WX.live[sp.k], c = WX_CLIM[sp.k];
+    if (l) {
+      var w = { src: "live", hi: l.hi, lo: l.lo, fhi: l.fhi, flo: l.flo, pp: l.pp == null ? 0 : l.pp, rain: l.rain || 0, wind: l.wind, gust: l.gust, code: l.code, uv: l.uv || 0, rise: l.rise, set: l.set, hours: l.hours || [], ens: l.ens || null };
+      if (w.hours.length) { w.fhi = Math.max.apply(null, w.hours.map(function (h) { return h.f; })); w.flo = Math.min.apply(null, w.hours.map(function (h) { return h.f; })); }
+      return w;
+    }
+    return { src: "clim", hi: c.hi, lo: c.lo, fhi: c.fhi, flo: c.flo, pp: c.pp, rain: 0, wind: c.wind, gust: c.gust, code: null, uv: 0, rise: c.rise, set: c.set, hours: [], floCold: c.floCold, hiWarm: c.hiWarm, gustHigh: c.gustHigh };
+  }
+  function spotsFor(n) { return WX_SPOTS.filter(function (s) { return s.day === n; }); }
+  var METRIC = TRIP.units.temp === "C", PU = METRIC ? "C" : "F";
+  function toC(f) { return Math.round((f - 32) * 5 / 9); }
+  function dg(f) { return (METRIC ? toC(f) : f) + "°"; }                 // the trip's unit
+  function dg2(f) { return (METRIC ? f : toC(f)) + "°"; }                // the other one
+  function spd(v) { return TRIP.units.distance === "km" ? Math.round(v * 1.609) + " km/h" : v + " mph"; }
+  function tm(h, m) { return TRIP.units.clock === 24 ? (h < 10 ? "0" : "") + h + ":" + m : ((h + 11) % 12 + 1) + ":" + m + (h < 12 ? " AM" : " PM"); }
+  function clock(t) { return tm(+t.slice(0, 2), t.slice(3, 5)); }
+  function hourLbl(h) { return TRIP.units.clock === 24 ? (h < 10 ? "0" : "") + h + ":00" : ((h + 11) % 12 + 1) + (h < 12 ? " AM" : " PM"); }
+  function timeOf(d) { return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+  function wxIcon(w, code) {
+    var c = code != null ? code : w.code;
+    if (c == null) return w.pp >= 30 ? "🌦️" : "🌤️";
+    return c === 0 ? "☀️" : c <= 2 ? "🌤️" : c === 3 ? "☁️" : c <= 48 ? "🌫️" : c <= 57 ? "🌦️" : c <= 67 ? "🌧️" : c <= 77 ? "🌨️" : c <= 82 ? "🌧️" : c <= 86 ? "🌨️" : "⛈️";
+  }
+  function wxWords(w) {
+    var c = w.code;
+    if (c == null) return "";
+    return c === 0 ? "Clear" : c <= 2 ? "Mostly sunny" : c === 3 ? "Cloudy" : c <= 48 ? "Fog" : c <= 57 ? "Drizzle" : c <= 67 ? "Rain" : c <= 77 ? "Snow" : c <= 82 ? "Showers" : c <= 86 ? "Snow showers" : "Thunderstorms";
+  }
+  function isWet(w) { return w.src === "live" ? (w.pp >= 60 || w.rain >= 5) : w.pp >= 45; }
+  function oneIn(pp) { return pp >= 42 ? "nearly one day in two" : pp >= 29 ? "about one day in three" : pp >= 22 ? "about one day in four" : pp >= 17 ? "about one day in five" : pp >= 12 ? "about one day in seven" : pp >= 7 ? "about one day in ten" : "very few days"; }
+  // What to wear, from the feels-like temperatures for the hours you are out, rain, wind and sun.
+  function wear(w, sp, d) {
+    var out = [], f = w.fhi, fl = w.flo, live = w.src === "live", wetGear = TRIP.stroller ? "rain jackets and the stroller rain cover" : "rain jackets";
+    out.push(f >= 88 ? "Loose, light clothes and sun hats. Do the outdoor part early and take the hottest hours, about noon to 4, somewhere cool." :
+      f >= 78 ? "Light summer clothes and a sun hat." :
+      f >= 70 ? "T-shirts and light trousers, with a thin layer for the evening." :
+      f >= 62 ? "Long sleeves and a light jacket or fleece that can be tied round the waist." :
+      f >= 54 ? "A sweater or fleece under a mid-weight jacket." :
+      f >= 46 ? "A warm coat over a sweater, and a hat." :
+      "Winter coats, hats, gloves and scarves.");
+    if (f >= 82) out.push("Carry water for everyone and refill it at every stop.");
+    if (f < 62 && !sp.sea && (LITTLE || TRIP.stroller)) out.push("A child sitting still in a stroller runs colder than a walking adult: one layer more than you are wearing, plus a blanket.");
+    if (sp.from >= 11 && !sp.extra && fl < f - 6 && fl < 66) out.push("Sunset is about " + clock(w.set) + " and it cools afterwards (feels like " + dg(fl) + " by evening): take a layer even if the afternoon is mild.");
+    else if (fl <= 48 && f - fl >= 7) out.push("Cold start: it feels like " + dg(fl) + " first thing. Add a hat and a layer that comes off by late morning.");
+    if (isWet(w)) out.push("Rain is likely: hooded waterproofs and shoes that can get wet." + (TRIP.stroller ? " Bring the stroller rain cover; hoods beat umbrellas when you are pushing." : ""));
+    else if (live ? w.pp >= 30 : w.pp >= 22) out.push(live ? "A shower is possible (" + w.pp + "% chance): keep " + wetGear + " in the day bag." : "It rains here on " + oneIn(w.pp) + " at this time of year: keep " + wetGear + " in the day bag.");
+    if (w.gust >= 30 || w.wind >= 20) out.push((sp.sea ? "Breezy at sea" : "Windy") + " (gusts near " + spd(w.gust) + "): a windproof outer layer and hats that stay on." + (sp.sea ? " The ship's own speed adds to it on the open decks." : " Seafronts and hilltops will feel colder than the numbers."));
+    if (live && w.uv >= 6) out.push("Strong sun (UV " + Math.round(w.uv) + "): sun cream every two hours, sunglasses and hats.");
+    else if (live && w.code <= 2 && w.uv >= 3) out.push("Sunglasses, and sun cream on faces.");
+    if (!sp.extra && d.dress) out.push(d.dress);
+    if (w.ens && conf(w, sp) === 1) out.push("This day is still uncertain: the forecast runs range from " + dg(w.ens.hi[0]) + " to " + dg(w.ens.hi[1]) + " for the high. Pack for the cold end and look again " + (leadDays(sp) > 5 ? "about five days out" : "the day before") + ".");
+    if (!sp.extra && d.options && isWet(w)) { var low = d.options.filter(function (o) { return o.level < d.pick; }).pop(); if (low) out.push("If it does rain, drop a level: the Level " + low.level + " plan is the same day with less time outdoors."); }
+    return out;
+  }
+  function wxSrc(w, sp) {
+    if (w.src === "live") {
+      var t = WX.updated ? new Date(WX.updated) : null;
+      var when = t ? (WX.snap ? t.toLocaleDateString([], { day: "numeric", month: "short" }) + ", " : "") + timeOf(t) : "";
+      return WX.snap ? "Forecast as of " + esc(when) + " (snapshot)" : "<b>● Live forecast</b> · updated " + esc(when) + " · refreshes hourly";
+    }
+    return "Typical for this date · " + WX_YEARS + " average";
+  }
+  function rainTxt(w) { return w.src === "live" ? w.pp + "% chance" + (w.rain >= 1 ? " · about " + Math.round(w.rain) + " mm" : "") : "wet on " + oneIn(w.pp); }
+  function wxCard(d) {
+    var sps = spotsFor(d.n); if (!sps.length) return "";
+    var sp = sps[0], w = wxOf(sp), h;
+    h = '<section class="wx" aria-label="Weather and what to wear"><div class="wx-head"><h3>Weather and what to wear · ' + esc(sp.name) + '</h3><span class="wx-src">' + wxSrc(w, sp) + "</span></div>" +
+      '<div class="wx-main"><div class="wx-now"><span class="wx-ic" aria-hidden="true">' + wxIcon(w) + '</span><div><div class="wx-t num">' + dg(w.hi) + ' <span>/ ' + dg(w.lo) + ' ' + PU + '</span></div><small class="num">' + (wxWords(w) ? esc(wxWords(w)) + " · " : "") + dg2(w.hi) + " / " + dg2(w.lo) + (METRIC ? " F" : " C") + " · feels like " + dg(w.fhi) + " to " + dg(w.flo) + (sp.sea || w.src !== "live" ? "" : " while you are out") + "</small></div></div>" +
+      '<dl class="wx-facts num"><dt>Confidence</dt><dd>' + confPill(w, sp) + " " + esc(leadTxt(sp)) + "</dd>" + (w.ens || w.src !== "live" ? "<dt>Range</dt><dd>" + esc(rangeTxt(w)) + "</dd>" : "") + "<dt>Rain</dt><dd>" + esc(rainTxt(w)) + "</dd><dt>Wind</dt><dd>" + spd(w.wind) + ", gusts " + spd(w.gust) + "</dd><dt>Daylight</dt><dd>" + clock(w.rise) + " – " + clock(w.set) + "</dd></dl></div>";
+    if (w.hours.length) h += '<div class="wx-hours num" role="list" aria-label="Hour by hour">' + w.hours.map(function (x) { return '<div role="listitem"><span>' + hourLbl(x.h) + '</span><i aria-hidden="true">' + wxIcon(w, x.c) + "</i><b>" + dg(x.t) + '</b><span class="' + (x.pp >= 40 ? "wet" : "") + '">' + (x.pp == null ? "" : x.pp + "%") + "</span></div>"; }).join("") + "</div>";
+    h += '<div><p class="wx-sub">What to wear</p><ul class="wx-wear">' + wear(w, sp, d).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>";
+    sps.slice(1).forEach(function (x) {
+      var e = wxOf(x);
+      h += '<div class="wx-extra"><p><b>' + esc(x.extra) + " · " + esc(x.name) + ':</b> <span class="num">' + wxIcon(e) + " " + dg(e.hi) + " / " + dg(e.lo) + " " + PU + ", feels like " + dg(e.fhi) + " to " + dg(e.flo) + ", rain " + esc(rainTxt(e)) + "</span>" + (e.src !== w.src ? ' <span class="wx-note">(' + (e.src === "live" ? "live forecast" : "typical") + ")</span>" : "") + "</p><p>" + esc(wear(e, x, d).slice(0, 1).concat(wear(e, x, d).filter(function (t) { return /^(Rain is likely|A shower|It rains|Windy|Cold start)/.test(t); })).join(" ")) + "</p></div>";
+    });
+    if (w.src === "clim") {
+      var from = new Date(sp.date + "T12:00:00Z"); from.setUTCDate(from.getUTCDate() - 15);
+      h += '<p class="wx-note">These are averages, not a forecast: a cold year has felt like ' + dg(w.floCold) + " at the low end, a warm one has reached " + dg(w.hiWarm) + ". The hour-by-hour forecast for this day starts around " + from.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }) + " and then refreshes every hour.</p>";
+    }
+    return h + "</section>";
+  }
+  function wxCell(d) {
+    var sp = spotsFor(d.n)[0]; if (!sp) return "—";
+    var w = wxOf(sp);
+    return '<span class="wx-cell num">' + wxIcon(w) + " " + dg(w.hi) + " / " + dg(w.lo) + '<span class="sub">' + (w.src === "live" ? "forecast" : "typical") + (isWet(w) ? " · rain likely" : "") + "</span></span>";
+  }
+  function wxLine(d) {
+    var sp = spotsFor(d.n)[0]; if (!sp) return "";
+    var w = wxOf(sp);
+    return '<p class="sub num">' + wxIcon(w) + " " + dg(w.hi) + " / " + dg(w.lo) + " " + PU + " · rain " + esc(rainTxt(w)) + " · " + (w.src === "live" ? "forecast" : "typical") + "</p>";
+  }
+  // Days from today (on this device's calendar) to a spot's date.
+  function leadDays(sp) {
+    var t = new Date(), a = Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()), p = sp.date.split("-");
+    return Math.round((Date.UTC(+p[0], +p[1] - 1, +p[2]) - a) / 864e5);
+  }
+  // How far to trust a day's forecast: 3 high, 2 medium, 1 low, 0 typical-only.
+  // From how far ECMWF's 51 runs disagree on the high; one step lower if the main forecast sits outside their range.
+  function conf(w, sp) {
+    if (w.src !== "live") return 0;
+    var e = w.ens, lead = leadDays(sp);
+    if (!e) return lead <= 3 ? 3 : lead <= 6 ? 2 : 1;
+    var width = e.hi[1] - e.hi[0], c = width <= 4 ? 3 : width <= 8 ? 2 : 1;
+    if (w.hi < e.hi[0] - 2 || w.hi > e.hi[1] + 2) c = Math.max(1, c - 1);
+    return c;
+  }
+  var CONF = ["Typical only", "Low confidence", "Medium confidence", "High confidence"];
+  function confPill(w, sp) { var c = conf(w, sp); return '<span class="conf c' + c + '">' + CONF[c] + "</span>"; }
+  function rangeTxt(w) {
+    var e = w.ens;
+    if (e) return "Likely " + dg(e.hi[0]) + "–" + dg(e.hi[1]) + " by day, " + dg(e.lo[0]) + "–" + dg(e.lo[1]) + " at night";
+    if (w.src === "live") return "No range yet for this date";
+    return "A cold year " + dg(w.floCold) + ", a warm one " + dg(w.hiWarm);
+  }
+  function leadTxt(sp) { var n = leadDays(sp); return n > 1 ? "in " + n + " days" : n === 1 ? "tomorrow" : n === 0 ? "today" : "past"; }
+  function mainSpots() { return TRIP.days.map(function (d) { return { d: d, s: spotsFor(d.n)[0] }; }).filter(function (x) { return x.s; }); }
+  function horizonDays() {
+    var all = mainSpots(), start = 0;
+    for (var i = 0; i < all.length; i++) if (leadDays(all[i].s) >= 0) { start = i; break; }
+    if (all.length && leadDays(all[all.length - 1].s) < 0) start = 0;
+    var hz = state.hz != null ? state.hz : (!all.length || leadDays(all[0].s) > 0 ? 0 : 3);
+    return { hz: hz, list: hz ? all.slice(start, start + hz) : all };
+  }
+
+  /* ---------- What changed since this device last looked ---------- */
+  var BASE_KEY = KEY + "baseline", BASE = null;
+  try { BASE = JSON.parse(localStorage.getItem(BASE_KEY) || "null"); } catch (e) { BASE = null; }
+  function snapshotNow() {
+    var o = { t: Date.now(), wx: {}, adv: {} };
+    WX_SPOTS.forEach(function (sp) { var l = WX.live && WX.live[sp.k]; if (l) o.wx[sp.k] = { hi: l.hi, lo: l.lo, pp: l.pp }; });
+    if (ADV.data) Object.keys(ADV.data.countries).forEach(function (c) { var a = advOf(c); if (a) o.adv[c] = a.level; });
+    return o;
+  }
+  // Keep the comparison point for at least an hour, so a quick tab switch does not wipe it.
+  function saveBaseline() {
+    var now = snapshotNow();
+    if (!Object.keys(now.wx).length && !Object.keys(now.adv).length) return;
+    try {
+      var stored = JSON.parse(localStorage.getItem(BASE_KEY) || "null");
+      if (stored && Date.now() - stored.t < 3600000) return;
+      localStorage.setItem(BASE_KEY, JSON.stringify(now));
+    } catch (e) { /* private mode: no memory */ }
+  }
+  function changesHtml() {
+    if (!BASE) return "";
+    var out = [], now = snapshotNow();
+    WX_SPOTS.forEach(function (sp) {
+      var a = BASE.wx[sp.k], b = now.wx[sp.k]; if (!a || !b) return;
+      var bits = [];
+      if (Math.abs(b.hi - a.hi) >= 3) bits.push("high " + dg(a.hi) + " → " + dg(b.hi));
+      if (Math.abs(b.lo - a.lo) >= 3) bits.push("low " + dg(a.lo) + " → " + dg(b.lo));
+      if (a.pp != null && b.pp != null && Math.abs(b.pp - a.pp) >= 20) bits.push("rain " + a.pp + "% → " + b.pp + "%");
+      if (bits.length) out.push("Day " + sp.day + " " + sp.name + ": " + bits.join(", "));
+    });
+    Object.keys(now.adv).forEach(function (c) { if (BASE.adv[c] != null && BASE.adv[c] !== now.adv[c]) out.push(c + " travel advisory: Level " + BASE.adv[c] + " → Level " + now.adv[c]); });
+    var when = new Date(BASE.t).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    if (!Object.keys(now.wx).length) return "";
+    return '<div class="changes" role="status"><b>' + (out.length ? "Changed since you last looked" : "Nothing important has changed since you last looked") + "</b> <span class=\"wx-note\">(" + esc(when) + " on this device)</span>" +
+      (out.length ? "<ul>" + out.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
+  }
+
+  function outlookCard() {
+    if (!mainSpots().length) return "";
+    var H = horizonDays(), live = H.list.filter(function (x) { return wxOf(x.s).src === "live"; }).length;
+    var chips = [[3, "Next 3 days"], [5, "Next 5 days"], [7, "Next 7 days"], [0, "Whole trip"]].map(function (c) { return '<button type="button" class="chip" data-hz="' + c[0] + '" aria-pressed="' + (H.hz === c[0]) + '">' + c[1] + "</button>"; }).join("");
+    var rows = H.list.map(function (x) {
+      var w = wxOf(x.s), d = x.d, place = dayName(d);
+      return '<button type="button" data-day="' + d.n + '"><span class="d num">Day ' + d.n + " · " + esc(d.label) + " · " + leadTxt(x.s) + "<b>" + esc(place) + "</b></span>" +
+        '<span class="t num">' + wxIcon(w) + " " + dg(w.hi) + " / " + dg(w.lo) + "<small>" + dg2(w.hi) + " / " + dg2(w.lo) + (METRIC ? " F" : " C") + " · feels " + dg(w.flo) + "–" + dg(w.fhi) + "</small></span>" +
+        '<span class="r num">' + esc(rangeTxt(w)) + "<small>Rain " + esc(rainTxt(w)) + (w.ens && w.ens.wet != null ? " · wet in " + w.ens.wet + "% of runs" : "") + "</small></span>" + confPill(w, x.s) + "</button>";
+    }).join("");
+    var t = WX.updated ? new Date(WX.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+    var src = live ? (WX.snap ? "Saved forecast" : "<b>● Live</b> · checked " + esc(t) + " · re-checks hourly") : "Typical weather for these dates";
+    return '<section class="pack" aria-label="Forecast outlook"><div class="wx-head"><h3 class="sect-h" style="margin:0">Forecast outlook</h3><span class="wx-src">' + src + "</span></div>" +
+      '<div class="hz" role="group" aria-label="How far ahead">' + chips + "</div>" + changesHtml() + '<div class="ol">' + rows + "</div>" +
+      '<p class="wx-note">Confidence comes from ECMWF\'s 51-run ensemble: when the runs agree within a few degrees the day is settled, when they spread wide it can still change. Forecasts beyond about 7 days are a guide to the pattern, not the detail. Tap a day for the hour-by-hour view and what to wear.</p></section>';
+  }
+
+  // What to pack, sized from the length of the trip and each day's forecast (or typical weather).
+  function packCard() {
+    var W = tripWx(); if (!W) return "";
+    var days = TRIP.days.length, grown = TRIP.travelers.length > KIDS.length, young = KIDS.filter(function (t) { return t.age < 12; });
+    var n = { hot: 0, warm: 0, mild: 0, cool: 0 };
+    W.main.forEach(function (x) { n[x.w.fhi >= 78 ? "hot" : x.w.fhi >= 66 ? "warm" : x.w.fhi >= 56 ? "mild" : "cool"]++; });
+    var li = [
+      "Across the " + W.main.length + " days: " + [n.hot && n.hot + " hot (feels " + dg(78) + " and up)", n.warm && n.warm + " warm (" + dg(66) + " and up)", n.mild && n.mild + " mild", n.cool && n.cool + " cool (feels under " + dg(56) + ")"].filter(Boolean).join(", ") + ".",
+      "Warmest it is likely to feel: about " + dg(W.warm) + " " + PU + " (" + at(W.warmAt) + "). Coldest: about " + dg(W.cold) + " " + PU + " (" + at(W.coldAt) + ").",
+      W.cold < 60 ? "Layers beat bulk: T-shirt, long sleeve, fleece, windproof jacket. The same four pieces cover every day." : "One light layer each is enough for evenings and strong air conditioning.",
+      W.wet.length ? "Rain looks likely on day " + dayList(W.wet) + ": keep hooded rain jackets" + (TRIP.stroller ? " and the stroller rain cover" : "") + " in the day bag." : "No day looks wet yet. A thin hooded rain jacket each is still worth the space."
+    ];
+    var half = Math.ceil(days / 2), tops = Math.max(2, Math.ceil(days * 0.62)), low = Math.max(2, Math.ceil(days / 4));
+    var row = function (who, none, wash) { return "<tr><td><b>" + who + "</b></td><td>" + none + "</td><td>" + wash + "</td></tr>"; };
+    var counts = '<table class="counts"><thead><tr><th>Each</th><th>No laundry</th><th>One wash halfway</th></tr></thead><tbody>' +
+      (grown ? row("Adult", days + " underwear and socks · " + tops + " tops · " + low + " trousers, shorts or skirts · 1 warm layer · 1 rain jacket", (half + 1) + " underwear and socks · " + Math.max(2, Math.ceil(days * 0.42)) + " tops · 2 bottoms · the rest the same") : "") +
+      (young.length ? row("Child (" + young.map(function (t) { return t.age; }).join(" and ") + ")", (days + 2) + " tops, underwear and socks · " + Math.max(2, days - 2) + " bottoms · " + Math.max(1, Math.ceil(days / 4)) + " pyjamas · 1 warm layer · 1 rain jacket", (half + 2) + " tops, underwear and socks · " + Math.max(2, half) + " bottoms · the rest the same") : "") +
+      "</tbody></table>";
+    return '<section class="pack" aria-label="Packing"><div class="wx-head"><h3 class="sect-h" style="margin:0">What to pack</h3><span class="wx-src">' + (W.live ? "From the forecast for " + W.live + " of " + W.main.length + " days" : "From typical weather for these dates") + "</span></div><ul>" + li.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" + (days <= 14 ? counts : "") +
+      '<p class="wx-note">Wear the bulkiest things on the journey instead of packing them.</p></section>';
+  }
+  function applyWx(j) {
+    if (!j || !j.wx) return false;
+    WX.live = Object.keys(j.wx).length ? j.wx : (WX.live || {}); WX.updated = j.updated; WX.snap = !!j.snapshot;
+    refreshView();
+    return true;
+  }
+  // The build's saved copy fills any single source the live answer is missing, and says how old it is.
+  function loadAdv() {
+    var get = function (u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (j) { return j && j.countries ? j : null; }).catch(function () { return null; }); };
+    Promise.all([get("api/safety"), get("safety.json")]).then(function (a) {
+      var live = a[0], old = a[1], stale = false;
+      if (live && old) {
+        Object.keys(live.countries).forEach(function (c) { var L = live.countries[c], O = old.countries[c] || {}; Object.keys(O).forEach(function (k) { if (L[k] === null && O[k]) { L[k] = O[k]; (L.old = L.old || {})[k] = old.updated; } }); });
+        if (live.ntas === null) stale = true;
+      }
+      if (live || old || !ADV.data) { ADV.data = live || old; ADV.live = !!live; ADV.checked = Date.now(); ADV.stale = stale; }
+      ADV.tried = true; refreshView();
+    });
+  }
+  var wxLast = 0;
+  function loadWx() {
+    wxLast = Date.now();
+    var get = function (u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
+    get("api/weather").then(applyWx).catch(function () { return get("weather.json").then(applyWx); }).catch(function () {}).then(function () {
+      if (!WX.tried) { WX.tried = true; if (state.view === "days") renderDays(); }
+    });
+  }
+
+  /* ---------- Safety ---------- */
+  function fmtDay(iso) { return iso ? new Date(iso + "T12:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : ""; }
+  function tel(n) { return '<a class="tel num" href="tel:' + esc(n.replace(/[^+\d]/g, "")) + '">' + esc(n) + "</a>"; }
+  var STEP_URL = "https://step.state.gov/", OCI = { us: "+1 888 407 4747", abroad: "+1 202 501 4444" };
+  var CAUTION_URL = "https://travel.state.gov/en/international-travel/travel-advisories/global-events/worldwide-caution.html";
+  var US = (TRIP.passport || "US") === "US";
+  function safeOf(country) { return (ADV.data && ADV.data.countries && ADV.data.countries[country]) || {}; }
+  function advOf(country) { return safeOf(country).advisory || null; }
+  function out(href, label) { return '<a href="' + esc(/^https:/.test(href || "") ? href : "#") + '" target="_blank" rel="noopener">' + esc(label) + "</a>"; }
+  function advSrc() {
+    if (!ADV.data) return ADV.tried ? "Official sources could not be loaded" : "Loading official sources…";
+    return ADV.live ? "<b>Live</b> · checked " + esc(timeOf(new Date(ADV.checked))) + " · re-checks hourly" : "Saved copy from " + esc(fmtDay((ADV.data.updated || "").slice(0, 10)));
+  }
+  function advBadge(a, c) {
+    if (TRIP.countries[c].advisory === null) return '<span class="adv-badge">No US travel advisory is issued for ' + esc(c) + "</span>";
+    return a ? '<span class="adv-badge"><i aria-hidden="true"></i>Level ' + a.level + " · " + esc(a.label) + "</span>" : '<span class="adv-badge">' + (ADV.tried ? "Level could not be loaded" : "Loading…") + "</span>";
+  }
+  function emergencyHtml(c) {
+    var S = TRIP.countries[c];
+    return "<ul>" + S.emergency.map(function (e) { return "<li>" + esc(e.l) + ": " + tel(e.n) + "</li>"; }).join("") + "</ul>" + (S.note ? '<p class="wx-note">' + esc(S.note) + "</p>" : "");
+  }
+  // The nearest embassy or consulate in the same country, by distance; an area can name another with "post".
+  function postOf(a) {
+    var ps = TRIP.countries[a.country].posts || [];
+    var named = a.post && ps.filter(function (p) { return p.name === a.post; })[0];
+    return named || ps.slice().sort(function (x, y) { return hav(x.ll, a.center) - hav(y.ll, a.center); })[0] || null;
+  }
+  function postHtml(P, a) {
+    var mi = hav(P.ll, a.center) / 1609.34;
+    return "<p><b>" + esc(P.name) + '</b></p><p class="wx-note">' + esc(P.addr) + (mi > 3 ? " · about " + Math.round(TRIP.units.distance === "km" ? mi * 1.609 : mi) + " " + TRIP.units.distance + " from " + esc(a.name) : "") + "</p>" +
+      "<p>Phone " + tel(P.tel) + "</p>" + (P.after ? "<p>After hours " + tel(P.after) + "</p>" : "") + (P.email ? '<p><a href="mailto:' + esc(P.email) + '">' + esc(P.email) + "</a></p>" : "") +
+      (P.note ? '<p class="wx-note">' + esc(P.note) + "</p>" : "") +
+      '<p class="wx-note">' + gLink(gdir(P, null, "taxi"), "Directions ↗", "gmini") + " · " + out(P.url, "official page") + ", checked " + esc(fmtDay(P.checked)) + "</p>";
+  }
+  function oldNote(s, k) { return s.old && s.old[k] ? ' <span class="wx-note">(saved copy from ' + esc(fmtDay(s.old[k].slice(0, 10))) + ")</span>" : ""; }
+  // null: the source could not be read. []: it answered and has nothing. Never shown as the same thing.
+  function alertsHtml(c) {
+    var s = safeOf(c), code = TRIP.countries[c].embassyCode; if (!code) return "";
+    var page = "https://" + code + ".usembassy.gov/category/alert/", h = '<div><p class="wx-sub">US embassy alerts' + oldNote(s, "alerts") + "</p>";
+    if (!s.alerts) h += ADV.tried ? '<p>Could not be loaded. ' + out(page, "Read them at the embassy") + "</p>" : "<p>Loading…</p>";
+    else if (!s.alerts.length) h += "<p>None in the last 60 days. " + out(page, "Earlier alerts") + "</p>";
+    else h += '<ul class="alerts">' + s.alerts.map(function (a) { return '<li><span class="dt num">' + esc(fmtDay(a.date).replace(/ \d{4}$/, "")) + "</span>" + out(a.link, a.title) + "</li>"; }).join("") + "</ul>";
+    return h + "</div>";
+  }
+  function terrorHtml(c) {
+    var s = safeOf(c), slug = TRIP.countries[c].ukSlug; if (!slug) return "";
+    var h = '<div><p class="wx-sub">Terrorism advice · UK Foreign Office' + oldNote(s, "uk") + "</p>";
+    if (!s.uk) return h + (ADV.tried ? "<p>Could not be loaded. " + out("https://www.gov.uk/foreign-travel-advice/" + slug + "/safety-and-security", "Read it on gov.uk") + "</p></div>" : "<p>Loading…</p></div>");
+    return h + '<div class="quote">' + s.uk.lines.map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("") + '</div><p class="wx-note">' + (s.uk.updated ? "Page updated " + esc(fmtDay(s.uk.updated)) + ". " : "") + out(s.uk.link, "Full safety page on gov.uk") + "</p></div>";
+  }
+  function healthHtml(c) {
+    var s = safeOf(c); if (!s.health || !s.health.length) return "";
+    return '<div><p class="wx-sub">CDC health notices</p><ul class="alerts" style="display:grid">' + s.health.map(function (n) { return '<li style="grid-template-columns:minmax(0,1fr)">' + out(n.link, n.title) + "</li>"; }).join("") + "</ul></div>";
+  }
+  function safetyCard(d) {
+    var p = port(d), c = p.country, a = advOf(c), P = postOf(p), s = safeOf(c);
+    var h = '<section class="safe' + (a ? " adv" + a.level : "") + '" aria-label="Safety"><div class="wx-head"><h3>Safety · ' + esc(c) + '</h3><span class="wx-src">' + advSrc() + "</span></div>";
+    h += "<div>" + advBadge(a, c) + oldNote(s, "advisory") + (a && a.reasons ? ' <span class="wx-note">due to ' + esc(a.reasons) + "</span>" : "") + "</div>";
+    if (a) h += "<p>" + esc(a.summary) + '</p><p class="wx-note">' + (a.date ? "Advisory issued " + esc(fmtDay(a.date)) + ". " : "") + out(a.link, "Full advisory on travel.state.gov") + "</p>";
+    else if (TRIP.countries[c].advisory !== null && ADV.tried) h += "<p>" + out("https://travel.state.gov/content/travel/en/traveladvisories/traveladvisories.html", "Look it up on travel.state.gov") + "</p>";
+    h += '<div class="safe-grid"><div><p class="wx-sub">Emergency in ' + esc(c) + "</p>" + emergencyHtml(c) + "</div>";
+    if (P) h += '<div><p class="wx-sub">' + (US ? "US help" : "Your embassy") + " nearest " + esc(p.name) + "</p>" + postHtml(P, p) + "</div>";
+    if (p.tips && p.tips.length) h += '<div><p class="wx-sub">Watch for here</p><ul>' + p.tips.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>";
+    return h + alertsHtml(c) + terrorHtml(c) + healthHtml(c) + "</div></section>";
+  }
+  // What STEP asks for, gathered from the trip file, ready to copy.
+  function stepText() {
+    var legs = [];
+    TRIP.days.forEach(function (d) {
+      if (!d.area || TRIP.countries[port(d).country].advisory === null) return; // home is not abroad
+      var a = port(d), last = legs[legs.length - 1];
+      if (last && last.id === d.area) last.to = d.date; else legs.push({ id: d.area, a: a, from: d.date, to: d.date });
+    });
+    return legs.map(function (l) { var st = l.a.stay && l.a.places[l.a.stay]; return l.a.country + ", " + l.a.name + ": " + fmtDay(l.from) + (l.to !== l.from ? " to " + fmtDay(l.to) : "") + (st ? ". Staying at: " + st.n : ""); }).join("\n");
+  }
+  function safetyOverview() {
+    var worst = 0, names = Object.keys(TRIP.countries);
+    var rows = names.map(function (c) {
+      var a = advOf(c), s = safeOf(c); if (a && a.level > worst) worst = a.level;
+      var ps = TRIP.days.filter(function (d) { return d.area && port(d).country === c; }).map(function (d) { return port(d).name; }).filter(function (v, i, arr) { return arr.indexOf(v) === i; });
+      return '<div class="' + (a ? "adv" + a.level : "") + '"><b>' + esc(c) + "</b><div>" + advBadge(a, c) + (a && a.reasons ? ' <span class="wx-note">due to ' + esc(a.reasons) + "</span>" : "") +
+        '<p class="wx-note">' + esc(ps.join(", ")) + " · emergencies " + tel(TRIP.countries[c].emergency[0].n) + (s.alerts ? " · " + (s.alerts.length ? s.alerts.length + " embassy alert" + (s.alerts.length > 1 ? "s" : "") + " in the last 60 days" : "no embassy alerts in the last 60 days") : "") + (s.health && s.health.length ? " · " + s.health.length + " CDC health notice" + (s.health.length > 1 ? "s" : "") : "") + "</p></div></div>";
+    }).join("");
+    var nt = ADV.data && ADV.data.ntas;
+    var general = (TRIP.safety || []).concat("Agree on a meeting point at every stop in case anyone gets separated.", "Keep a photo of every passport on two phones, stored offline.");
+    return '<section class="safe' + (worst ? " adv" + worst : "") + '" aria-label="Safety"><div class="wx-head"><h3 class="sect-h" style="margin:0">Safety at a glance</h3><span class="wx-src">' + advSrc() + "</span></div>" +
+      '<div class="safe-rows">' + rows + "</div>" +
+      (US ? '<div><p class="wx-sub">Enroll in STEP before you go</p><p>The State Department\'s free Smart Traveler Enrollment Program emails you the embassy\'s alerts and helps the embassy reach you in an emergency. These are the details it asks for:</p><pre id="step-text">' + esc(stepText()) + '</pre><p class="lbtns" style="margin-top:8px">' + gLink(STEP_URL, "Enroll at step.state.gov ↗") + '<button type="button" class="btn small ghost" id="step-copy">Copy the details</button></p></div>' : "") +
+      '<div><p class="wx-sub">Terrorism alerts</p><ul><li>' + out(CAUTION_URL, "Worldwide Caution") + ": the State Department's standing notice for Americans everywhere.</li><li>US National Terrorism Advisory System: " +
+      (nt ? (nt.length ? nt.map(function (x) { return "<b>" + out(x.link, x.title) + "</b>"; }).join("; ") : "no current alerts or bulletins") : ADV.tried ? "could not be loaded" : "loading…") + ". " + out("https://www.dhs.gov/national-terrorism-advisory-system", "dhs.gov") + "</li><li>Each day's safety card has the embassy's own alerts and the UK Foreign Office's terrorism advice for that country.</li></ul></div>" +
+      "<ul>" + general.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
+      (US ? "<li>State Department emergency line for US citizens: " + tel(OCI.us) + " from the US or Canada, " + tel(OCI.abroad) + " from anywhere else.</li>" : "") + "</ul></section>";
+  }
+
+  /* ---------- Places to eat ---------- */
+  // Places to eat on a day: the area's own, plus those of a day trip's zone only on days that go there.
+  function zonesOf(d) {
+    var a = port(d), z = {}, add = function (k) { if (a.places[k] && a.places[k].zone) z[a.places[k].zone] = 1; };
+    (d.options || []).forEach(function (o) { o.steps.forEach(function (s) { add(s.p); }); });
+    Object.keys(MEALS).forEach(function (m) { ((d.meals || {})[m] || []).forEach(add); });
+    return z;
+  }
+  function foodIds(d) { var a = port(d), z = zonesOf(d); return Object.keys(a.places).filter(function (k) { var p = a.places[k]; return p.food && (!p.zone || z[p.zone]); }); }
+  function price(n) { return '<span class="price" title="' + esc(TRIP.priceGuide[n]) + ' per person" aria-label="Price ' + n + ' of 4">' + "$$$$".slice(0, n) + "<i>" + "$$$$".slice(n) + "</i></span>"; }
+  function mealNow() { var h = new Date().getHours(); return h < 11 ? "breakfast" : h < 16 ? "lunch" : "dinner"; }
+  function isToday(d) { var t = new Date(); return d.date === t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2); }
+  function eatTags(f, today) {
+    return '<div class="tags">' + (today ? '<span class="tag today">Today\'s pick</span>' : "") + (f.top ? '<span class="tag star">★ Highly recommended</span>' : "") + (f.reserve === "required" ? '<span class="tag warn">Booking needed</span>' : f.reserve === "advised" ? '<span class="tag">Book ahead</span>' : "") + (f.diet || []).map(function (x) { return '<span class="tag">' + esc(x) + "</span>"; }).join("") + "</div>";
+  }
+  function eatBody(pl, withMeals) {
+    var f = pl.food;
+    return '<p class="meta">' + price(f.price) + (f.cuisine ? "<span>" + esc(f.cuisine) + "</span>" : "") + (withMeals ? "<span>" + esc(f.meals.map(function (m) { return MEALS[m]; }).join(", ")) + "</span>" : "") + (pl.zone ? "<span>" + esc(pl.zone) + "</span>" : "") + "</p><p>" + esc(pl.d) + "</p>" + (f.dish ? "<p><b>Order:</b> " + esc(f.dish) + "</p>" : "") + (f.why ? '<p class="wx-note">' + esc(f.why) + "</p>" : "") + (pl.k ? "<p>" + (KIDS.length ? "🧒 " : "💡 ") + esc(pl.k) + "</p>" : "") + (pl.book || pl.url ? '<p class="wx-note">' + (pl.book ? esc(pl.book) + " " : "") + (pl.url ? out(pl.url, "Website") : "") + "</p>" : "");
+  }
+  function foodCard(d) {
+    if (!d.area) return "";
+    var a = port(d), ids = foodIds(d), M = d.meals || {}; if (!ids.length) return "";
+    var have = Object.keys(MEALS).filter(function (m) { return ids.some(function (k) { return a.places[k].food.meals.indexOf(m) >= 0; }); });
+    var meal = state.meal || (isToday(d) ? mealNow() : "lunch"); if (have.indexOf(meal) < 0) meal = have[0];
+    var picks = M[meal] || [], anyP = [1, 2, 3, 4].some(function (n) { return state.price[n]; });
+    var all = ids.filter(function (k) { return a.places[k].food.meals.indexOf(meal) >= 0; });
+    var list = all.filter(function (k) { return !anyP || state.price[a.places[k].food.price]; });
+    var rank = function (k) { var i = picks.indexOf(k); return i >= 0 ? i - 100 : (a.places[k].zone ? -50 : 0) + (a.places[k].food.top ? 0 : 10) + a.places[k].food.price; };
+    list.sort(function (x, y) { return rank(x) - rank(y); });
+    var tiers = [1, 2, 3, 4].filter(function (n) { return all.some(function (k) { return a.places[k].food.price === n; }); });
+    return '<section class="food" id="food" aria-label="Places to eat"><div class="wx-head"><h3 class="sect-h" style="margin:0">Where to eat · ' + esc(a.name) + "</h3></div>" +
+      '<div class="food-bar"><div role="group" aria-label="Meal">' + have.map(function (m) { return '<button type="button" class="chip" data-meal="' + m + '" aria-pressed="' + (m === meal) + '">' + MEALS[m] + "</button>"; }).join("") + '</div><div role="group" aria-label="Price per person">' + [1, 2, 3, 4].map(function (n) { return '<button type="button" class="chip" data-price="' + n + '" aria-pressed="' + !!state.price[n] + '" title="' + esc(TRIP.priceGuide[n]) + ' per person">' + "$$$$".slice(0, n) + "</button>"; }).join("") + "</div></div>" +
+      '<p class="wx-note">Per person: ' + [1, 2, 3, 4].map(function (n) { return "$$$$".slice(0, n) + " " + esc(TRIP.priceGuide[n]); }).join(" · ") + (M.note ? ". " + esc(M.note) : "") + "</p>" +
+      (list.length ? '<div class="food-list">' + list.map(function (k) {
+        var pl = a.places[k];
+        return '<article class="eat' + (pl.food.top ? " top" : "") + '"><h4>' + pl.i + " " + esc(pl.n) + "</h4>" + eatTags(pl.food, picks.indexOf(k) >= 0) + eatBody(pl) + '<p class="lbtns">' + gLink(gdir(pl, null, "walk"), "🚶 Walk there ↗") + '' + (d.options ? '<button type="button" class="btn small ghost" data-go="map" data-place="' + k + '">On our map</button>' : "") + "</p></article>";
+      }).join("") + "</div>" : "<p>Nothing at that price for " + esc(MEALS[meal].toLowerCase()) + " here. Available: " + tiers.map(function (n) { return "$$$$".slice(0, n); }).join(", ") + ".</p>") + "</section>";
+  }
+
+  /* ---------- Packing ---------- */
+  // The whole trip's weather summed up: coldest it is likely to feel anywhere (taking the cold end of the ensemble),
+  // warmest by day, and the days that look wet or very windy.
+  function tripWx() {
+    var main = mainSpots().map(function (x) { return { d: x.d, s: x.s, w: wxOf(x.s) }; });
+    if (!main.length) return null;
+    var all = WX_SPOTS.map(function (s) { return { s: s, w: wxOf(s) }; });
+    var cf = function (w) { return Math.round(w.flo - (w.ens ? Math.max(0, w.lo - w.ens.lo[0]) : 0)); };
+    var cold = all.reduce(function (a, b) { return cf(b.w) < cf(a.w) ? b : a; });
+    var warm = all.reduce(function (a, b) { return b.w.fhi > a.w.fhi ? b : a; });
+    return {
+      main: main, cold: cf(cold.w), coldAt: cold.s, warm: warm.w.fhi, warmAt: warm.s,
+      wet: main.filter(function (x) { return isWet(x.w) || (x.w.ens && x.w.ens.wet >= 50); }),
+      windy: main.filter(function (x) { return x.w.gust >= 35; }),
+      live: main.filter(function (x) { return x.w.src === "live"; }).length
+    };
+  }
+  function at(sp) { return "day " + sp.day + ", " + sp.name; }
+  function dayList(xs) { return xs.map(function (x) { return x.d.n; }).join(", "); }
+  // An item's "when" says which weather makes it worth packing. Any one condition is enough; temperatures are in °F.
+  function needed(it, W) {
+    var c = it.when; if (!c || !W) return true;
+    return (c.coldBelow != null && W.cold < c.coldBelow) || (c.warmAbove != null && W.warm > c.warmAbove) || (c.wetDays != null && W.wet.length >= c.wetDays) || (c.windyDays != null && W.windy.length >= c.windyDays);
+  }
+  // Averages cannot promise a dry or calm day, so rain and wind items stay on the list until every day has a forecast.
+  function early(it, W) { return !!it.when && !!W && W.live < W.main.length && (it.when.wetDays != null || it.when.windyDays != null) && !needed(it, W); }
+  function because(it, W) {
+    var c = it.when, b = [];
+    if (c.coldBelow != null) b.push("coldest it feels is " + dg(W.cold) + " (" + at(W.coldAt) + ")");
+    if (c.warmAbove != null) b.push("warmest it feels is " + dg(W.warm) + " (" + at(W.warmAt) + ")");
+    if (c.wetDays != null) b.push(W.wet.length ? "wet: day " + dayList(W.wet) : "no day looks wet");
+    if (c.windyDays != null) b.push(W.windy.length ? "very windy: day " + dayList(W.windy) : "no very windy day");
+    if (early(it, W)) b = ["the forecast does not reach every day yet; look again in the last week"];
+    var t = b.join("; "); return t.charAt(0).toUpperCase() + t.slice(1) + "." + (it.why ? " " + it.why : "");
+  }
+  var PACK = TRIP.packing || [], PK_PERSON = PACK.length ? PACK[0].id : null;
+  try { var was = localStorage.getItem(KEY + "person"); if (PACK.some(function (p) { return p.id === was; })) PK_PERSON = was; } catch (e) { /* private mode */ }
+  function packTicks(id) { try { return JSON.parse(localStorage.getItem(KEY + "pack-" + id) || "{}"); } catch (e) { return {}; } }
+  function renderPack() {
+    var P = PACK.filter(function (p) { return p.id === PK_PERSON; })[0]; if (!P) return;
+    var W = tripWx(), ticks = packTicks(P.id), done = 0, total = 0, rows = "";
+    var t = WX.updated ? new Date(WX.updated).toLocaleString([], { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+    var src = W && W.live ? (WX.snap ? "Saved forecast" : "<b>● Live forecast</b> · checked " + esc(t) + " · re-checks hourly") : "Typical weather for these dates";
+    var people = PACK.map(function (p) { return '<button type="button" class="chip" data-person="' + p.id + '" aria-pressed="' + (p.id === P.id) + '">' + esc(p.name) + "</button>"; }).join("");
+    var wx = !W ? "" : '<section class="pk-card"><div class="wx-head"><h3 class="sect-h" style="margin:0">Weather check</h3><span class="wx-src">' + src + "</span></div>" +
+      '<div class="pk-wx num"><div><b>' + dg(W.cold) + PU + "</b>coldest it feels · " + esc(at(W.coldAt)) + "</div><div><b>" + dg(W.warm) + PU + "</b>warmest it feels · " + esc(at(W.warmAt)) + "</div><div><b>" + W.wet.length + "</b>days that look wet" + (W.wet.length ? " · day " + dayList(W.wet) : "") + "</div><div><b>" + W.windy.length + "</b>very windy days" + (W.windy.length ? " · day " + dayList(W.windy) : "") + "</div></div></section>";
+    var groups = P.groups.map(function (g) {
+      var items = g.items.map(function (it) {
+        var soon = early(it, W), yes = needed(it, W) || soon;
+        if (it.when && W) rows += "<tr><td>" + esc(it.t) + '</td><td class="n">' + (soon ? "Bring for now" : yes ? "Bring" : "Leave") + "</td><td>" + esc(because(it, W)) + "</td></tr>";
+        if (!yes) return "";
+        total++; if (ticks[it.id]) done++;
+        return '<label><input type="checkbox" data-tick="' + esc(it.id) + '"' + (ticks[it.id] ? " checked" : "") + "><span>" + esc(it.t) + "</span></label>";
+      }).join("");
+      return items ? '<div class="pk-group"><h3>' + esc(g.h) + "</h3>" + items + (g.note ? '<p class="wx-note">' + esc(g.note) + "</p>" : "") + "</div>" : "";
+    }).join("");
+    var have = rows ? '<section class="pk-card"><h3 class="sect-h" style="margin:0">Decided by the forecast</h3><table class="pk-have"><thead><tr><th>Item</th><th>Verdict</th><th>Why</th></tr></thead><tbody>' + rows + "</tbody></table></section>" : "";
+    $("#view-pack").innerHTML = '<div class="pk"><div class="dayhead"><p class="eyebrow">Packing · ' + TRIP.days.length + " days</p><h2>" + esc(P.name) + '\'s packing list</h2><p class="intro">Ticks are kept on this device. Items that depend on the weather are checked against the live forecast, so the list changes if the forecast does.</p></div>' +
+      '<div class="pk-bar pk-noprint"><div class="pk-people" role="group" aria-label="Whose list">' + people + '</div><span class="wx-src"><b class="num" id="pk-count">' + done + " of " + total + '</b> packed · <button type="button" class="btn small" id="pk-print">Print</button> <button type="button" class="btn small" id="pk-reset">Clear ticks</button></span></div>' +
+      wx + have + '<div class="pk-groups">' + groups + "</div></div>";
+  }
+  document.addEventListener("change", function (e) {
+    var id = e.target && e.target.getAttribute && e.target.getAttribute("data-tick"); if (!id) return;
+    var t = packTicks(PK_PERSON); if (e.target.checked) t[id] = 1; else delete t[id];
+    try { localStorage.setItem(KEY + "pack-" + PK_PERSON, JSON.stringify(t)); } catch (err) { /* private mode */ }
+    var all = document.querySelectorAll("#view-pack [data-tick]"), n = 0; for (var i = 0; i < all.length; i++) if (all[i].checked) n++;
+    var c = $("#pk-count"); if (c) c.textContent = n + " of " + all.length;
+  });
+  function refreshView() { if (state.view === "days") renderDays(); else if (state.view === "pack") renderPack(); else renderPane(); }
+
+  /* ---------- Day rail ---------- */
+  function renderRail() {
+    var h = '<button type="button" data-day="0" aria-current="' + (state.day === 0) + '"><span class="d num">' + TRIP.days.length + " days</span><span class=\"p\">" + esc(T.whole) + "</span></button>";
+    TRIP.days.forEach(function (d) {
+      h += '<button type="button" data-day="' + d.n + '" class="' + (d.type === "rest" ? "sea" : "") + '" aria-current="' + (state.day === d.n) + '"><span class="d num">Day ' + d.n + " · " + esc(d.label) + '</span><span class="p">' + esc(dayName(d)) + "</span></button>";
+    });
+    $("#rail").innerHTML = h;
+    var cur = $('#rail [aria-current="true"]');
+    if (cur && cur.scrollIntoView) { var sc = $("#rail"); sc.scrollLeft = Math.max(0, cur.offsetLeft - sc.clientWidth / 2 + cur.clientWidth / 2); }
+  }
+
+  /* ---------- Days view ---------- */
+  function renderOverview() {
+    var rows = TRIP.days.map(function (d) {
+      if (d.type === "rest") return '<tr class="sea" data-day="' + d.n + '"><td class="num">' + d.n + "</td><td>" + esc(d.label) + '</td><td class="port"><button type="button" data-day="' + d.n + '">' + esc(restName(d)) + '</button></td><td>—</td><td>' + wxCell(d) + '</td><td>—</td><td class="sub">' + esc(d.headline) + "</td></tr>";
+      var o = d.options.filter(function (x) { return x.level === d.pick; })[0];
+      return '<tr data-day="' + d.n + '"><td class="num">' + d.n + "</td><td>" + esc(d.label) + '</td><td class="port"><button type="button" data-day="' + d.n + '">' + esc(port(d).name) + '</button><div class="sub" style="font-family:var(--f-body);font-weight:400">' + esc(d.headline) + '</div></td><td class="num" style="white-space:nowrap">' + esc(d.hours) + "</td><td>" + wxCell(d) + '</td><td class="lv' + d.pick + '"><span class="lvl">Level ' + d.pick + "</span> " + meter(d.pick) + '<div class="sub">' + esc(o.title) + '</div></td><td><b>' + esc(d.must.title) + "</b></td></tr>";
+    }).join("");
+    var lg = [1, 2, 3, 4].map(function (n) { return '<div class="lv' + n + '"><b>' + n + " · " + esc(LEVELS[n].name) + "</b><span>" + esc(LEVELS[n].blurb) + "</span></div>"; }).join("");
+    var stops = TRIP.days.filter(function (d) { return d.type === "stop"; }).map(function (d) { return d.area; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length;
+    return '<div class="dayhead"><p class="eyebrow num">' + esc(TRIP.days[0].label) + " – " + esc(TRIP.days[TRIP.days.length - 1].label) + "</p><h2>" + esc(TRIP.tagline || TRIP.days.length + " days, " + stops + " " + (stops === 1 ? T.stop : T.stops)) + '</h2><p class="intro">' + esc(TRIP.intro || "Every day out has a must-see, places to eat at different prices, and plans graded by effort. Pick a day above, or open the map to see a plan drawn out stop by stop.") + "</p></div>" +
+      '<div class="legend">' + lg + "</div>" +
+      outlookCard() +
+      packCard() +
+      safetyOverview() +
+      '<div class="ov-wrap"><table class="ov"><thead><tr><th>Day</th><th>Date</th><th>Where</th><th>' + esc(T.hours) + '</th><th>Weather</th><th>Our pick</th><th>Must-see</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
+      '<p style="margin-top:16px"><button type="button" class="btn" data-go="map">See the whole route on the map →</button></p>';
+  }
+  function stepHtml(d, o, s, i) {
+    var pl = place(d, s.p), md = MODES[s.by];
+    return '<li><div class="where"><button type="button" class="pl" data-go="map" data-level="' + o.level + '" data-step="' + i + '" title="Show on the map">' + pl.i + " " + esc(pl.n) + '</button><span class="mode">' + (i ? md.i + " " + md.l : "") + "</span>" + (i && s.p !== o.steps[i - 1].p ? gLink(gdir(pl, place(d, o.steps[i - 1].p), s.by), "Directions ↗", "gmini") : "") + '</div><div class="txt">' + esc(s.t) + "</div></li>";
+  }
+  function optHtml(d, o) {
+    return '<article class="opt lv' + o.level + (o.level === d.pick ? " pick" : "") + '" id="opt-' + d.n + "-" + o.level + '"><div class="opt-top"><span class="lvl">Level ' + o.level + " · " + esc(LEVELS[o.level].name) + "</span>" + meter(o.level) + (o.level === d.pick ? '<span class="pickchip">Our pick</span>' : "") + "</div><h4>" + esc(o.title) + '</h4><p class="sum">' + esc(o.sum) + '</p><div class="stats"><div><span>On foot</span> <b class="num">' + walkLabel(d, o) + '</b></div><div><span>' + esc(T.out) + '</span> <b class="num">' + esc(o.time) + "</b></div><div><span>Rides</span> <b>" + esc(rides(o)) + '</b></div></div><ol class="steps">' + o.steps.map(function (s, i) { return stepHtml(d, o, s, i); }).join("") + '</ol><button type="button" class="btn small" data-go="map" data-level="' + o.level + '">See this plan on the map →</button></article>';
+  }
+  function planCard(d) {
+    if (!d.timeline) return "";
+    return '<aside class="plan-card"><p class="eyebrow">' + esc(d.timelineTitle || "Your day, hour by hour") + "</p><ol>" + d.timeline.map(function (r) { return '<li><span class="tm num">' + esc(r[0]) + "</span><span>" + esc(r[1]) + "</span></li>"; }).join("") + "</ol></aside>";
+  }
+  function stayBtn(d) {
+    var a = d.area && port(d), st = a && a.stay && a.places[a.stay]; if (!st) return "";
+    return '<p class="lbtns">' + gLink(gdir(st, null, "walk"), st.i + " Back to " + esc(st.n) + " ↗", "gbtn ghost") + "</p>";
+  }
+  function bookedCard(d) {
+    return (d.booked || []).map(function (b) { return '<aside class="must booked"><p class="eyebrow">Booked</p><h3>' + esc(b.title) + "</h3>" + (b.text ? "<p>" + esc(b.text) + "</p>" : "") + "</aside>"; }).join("");
+  }
+  function renderDay(d) {
+    if (d.type === "rest") {
+      return '<div class="dayhead"><p class="eyebrow num">Day ' + d.n + " · " + esc(d.label) + "</p><h2>" + esc(d.headline) + '</h2><p class="intro">' + esc(d.intro) + "</p>" + stayBtn(d) + "</div>" + bookedCard(d) + wxCard(d) + planCard(d) + '<h3 class="sect-h">Worth doing today</h3><ul class="ideas" style="max-width:75ch;margin-bottom:24px">' + d.ideas.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" + foodCard(d) + (d.area ? safetyCard(d) : "") + '<button type="button" class="btn" data-go="map">See the route on the map →</button>';
+    }
+    var p = port(d);
+    return '<div class="dayhead"><p class="eyebrow num">Day ' + d.n + " · " + esc(d.label) + "</p><h2>" + esc(p.name) + ", " + esc(p.country) + '</h2><p class="headline">' + esc(d.headline) + '</p><div class="hours"><span class="chip num">' + (CRUISE ? "⚓ " : "🕘 ") + esc(d.hours) + "</span>" + (p.gateway ? '<span class="chip">' + esc(p.gateway) + "</span>" : "") + (d.booked || []).map(function (b) { return '<span class="chip">🎟️ ' + esc(b.title) + "</span>"; }).join("") + '<span class="chip lv' + d.pick + '"><span class="lvl">Our pick: level ' + d.pick + '</span></span></div><p class="intro">' + esc(d.intro) + "</p>" + stayBtn(d) + "</div>" +
+      bookedCard(d) + wxCard(d) + planCard(d) +
+      '<aside class="must"><p class="eyebrow">The must-see</p><h3>' + esc(d.must.title) + "</h3><p>" + esc(d.must.text) + '</p><button type="button" class="btn small ghost" data-go="map" data-place="' + d.must.place + '">Show it on the map →</button></aside>' +
+      foodCard(d) +
+      '<div class="duo">' + (d.kids && d.kids.length ? "<div><h3>" + (KIDS.length ? "Fun for the kids" : "Good to know") + "</h3><ul>" + d.kids.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "") + (d.heads && d.heads.length ? "<div><h3>Heads-up</h3><ul>" + d.heads.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>" : "") + "</div>" +
+      safetyCard(d) + '<div class="grad-head"><h3>' + ["", "One way", "Two ways", "Three ways", "Four ways"][d.options.length] + ' to do the day</h3><span class="sub" style="color:var(--muted)">easiest → biggest</span></div><div class="gradbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p class="grad-note">Tap any stop to see it on the map. Each plan has its own route there, with numbered milestones.</p>' +
+      '<div class="opts">' + d.options.map(function (o) { return optHtml(d, o); }).join("") + "</div>";
+  }
+  function renderDays() { $("#view-days").innerHTML = state.day ? renderDay(dayN(state.day)) : renderOverview(); }
+
+  /* ---------- Map pane ---------- */
+  function stopCard(d, pid, stepIdx, o) {
+    var pl = place(d, pid), h = '<div class="stopcard">';
+    if (stepIdx != null) h += '<p class="todo">' + esc(o.steps[stepIdx].t) + "</p>";
+    h += pl.food ? eatTags(pl.food, false) + eatBody(pl, true) : "<p>" + esc(pl.d) + "</p>";
+    if (pl.k && !pl.food) h += '<div class="kid"><span aria-hidden="true">' + (KIDS.length ? "🧒" : "💡") + "</span><span><b>" + (KIDS.length ? "For the kids." : "Tip.") + "</b> " + esc(pl.k) + "</span></div>";
+    h += '<div class="links">' + dirLinks(d, pid, stepIdx, o) + "</div></div>";
+    return h;
+  }
+  // Directions buttons for a stop: from the previous stop on the plan, from where the phone is now, and the place itself.
+  function dirLinks(d, pid, stepIdx, o, short) {
+    var pl = place(d, pid), h = "";
+    if (stepIdx) { var s = o.steps[stepIdx], prev = place(d, o.steps[stepIdx - 1].p); if (o.steps[stepIdx - 1].p !== pid) h += gLink(gdir(pl, prev, s.by), MODES[s.by].i + " From " + (short ? "stop " + stepIdx : esc(prev.n)) + " ↗"); }
+    h += gLink(gdir(pl, null, "walk"), short ? "🚶 From me ↗" : "🚶 From where I am ↗");
+    h += gLink("https://www.google.com/maps/search/?api=1&query=" + pl.ll[0] + "," + pl.ll[1], short ? "Maps ↗" : "Open in Google Maps ↗", "gbtn ghost");
+    return h;
+  }
+  function renderPane() {
+    var el = $("#pane"), h = "";
+    if (!state.day) {
+      h = '<div><p class="eyebrow">' + esc(T.whole) + "</p><h2>" + esc(TRIP.title) + '</h2><p class="sub">Tap a ' + esc(T.stop) + ' on the map or a day below to see its plan.</p></div><div class="rows">' + TRIP.days.map(function (d) {
+        return '<button type="button" class="rowbtn" data-day="' + d.n + '"><span class="n num">' + d.n + '</span><span class="nm">' + esc(d.type === "rest" ? d.headline : port(d).name) + "<small>" + esc(d.label) + (d.type === "rest" ? "" : " · " + esc(d.headline)) + '</small></span><span class="hr num">' + esc(d.hours || "") + "</span></button>";
+      }).join("") + "</div>";
+    } else {
+      var d = dayN(state.day);
+      if (d.type === "rest") {
+        h = '<div><p class="eyebrow num">Day ' + d.n + " · " + esc(d.label) + "</p><h2>" + esc(d.headline) + '</h2><p class="sub">' + esc(d.intro) + "</p>" + wxLine(d) + '</div><ul class="ideas">' + d.ideas.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
+      } else {
+        var o = option(d), p = port(d), used = {};
+        o.steps.forEach(function (s) { used[s.p] = 1; });
+        h = '<div><p class="eyebrow num">Day ' + d.n + " · " + esc(d.label) + " · " + esc(d.hours) + "</p><h2>" + esc(p.name) + "</h2>" + wxLine(d) + '</div><div class="seg" style="grid-template-columns:repeat(' + d.options.length + ', 1fr)" role="group" aria-label="Effort level">' + d.options.map(function (x) {
+          return '<button type="button" class="lv' + x.level + '" data-level="' + x.level + '" aria-pressed="' + (x.level === o.level) + '"><b>' + x.level + "</b>" + esc(LEVELS[x.level].name) + "</button>";
+        }).join("") + '</div><div class="lv' + o.level + '"><h3 style="font-size:19px">' + esc(o.title) + (o.level === d.pick ? ' <span class="pickchip" style="vertical-align:middle;font-family:var(--f-body)">Our pick</span>' : "") + '</h3><p class="sub" style="margin-top:4px">' + esc(o.sum) + '</p><div class="stats" style="margin-top:10px"><div><span>On foot</span> <b class="num">' + walkLabel(d, o) + '</b></div><div><span>' + esc(T.out) + '</span> <b class="num">' + esc(o.time) + '</b></div></div></div><ol class="psteps lv' + o.level + '">' + o.steps.map(function (s, i) {
+          var pl = place(d, s.p), open = state.sel && state.sel.i === i;
+          return '<li><button type="button" class="pstep" data-step="' + i + '" aria-expanded="' + !!open + '"><span class="n">' + (i + 1) + '</span><span aria-hidden="true">' + pl.i + '</span><span class="nm">' + esc(pl.n) + "<small>" + (i ? MODES[s.by].i + " " + MODES[s.by].l : "Start") + "</small></span></button>" + (open ? stopCard(d, s.p, i, o) : "") + "</li>";
+        }).join("") + "</ol>";
+        var here = foodIds(d), others = Object.keys(p.places).filter(function (k) { return !used[k] && (!p.places[k].food || here.indexOf(k) >= 0); }), selHere = function (ks) { return state.sel && state.sel.i == null && ks.indexOf(state.sel.p) >= 0; };
+        [["Also here", others.filter(function (k) { return !p.places[k].food; })], ["Places to eat", others.filter(function (k) { return p.places[k].food; })]].forEach(function (g) {
+          if (!g[1].length) return;
+          h += '<div><h3 class="sect-h">' + g[0] + '</h3><div class="also">' + g[1].map(function (k) { return '<button type="button" class="chip" data-place="' + k + '" aria-pressed="' + !!(state.sel && state.sel.i == null && state.sel.p === k) + '">' + p.places[k].i + " " + esc(p.places[k].n) + (p.places[k].food ? " · " + "$$$$".slice(0, p.places[k].food.price) : "") + "</button>"; }).join("") + "</div>" + (selHere(g[1]) ? stopCard(d, state.sel.p, null, o).replace('class="stopcard"', 'class="stopcard" style="margin-left:0;margin-top:10px"') : "") + "</div>";
+        });
+        h += '<div class="must" style="margin:0"><p class="eyebrow">The must-see</p><p><b>' + esc(d.must.title) + '.</b> <button type="button" class="pl" data-place="' + d.must.place + '" style="border:0;background:none;padding:0;color:var(--accent);text-decoration:underline">Find it on the map</button></p></div>';
+      }
+      h += '<div class="pane-foot"><button type="button" class="btn small" data-go="days">' + (dayN(state.day).type === "rest" ? "Open day " + state.day : "Open the full day " + state.day + " plan") + ' →</button><button type="button" class="btn small ghost" data-day="0">' + esc(T.whole) + '</button></div>';
+    }
+    el.innerHTML = h;
+    var open = $('.pstep[aria-expanded="true"]', el);
+    if (open && el.scrollHeight > el.clientHeight) { el.scrollTop = Math.max(0, open.offsetTop - el.offsetTop - 80); }
+  }
+
+  /* ---------- Map ---------- */
+  var TRACK = TRIP.track && TRIP.track.length ? TRIP.track : [];
+  if (!TRACK.length) TRIP.days.forEach(function (d) {
+    var last = TRACK.last; if (!d.area) return;
+    if (last && last.area !== d.area) TRACK.push({ from: last.n, to: d.n, pts: [port(last).center, port(d).center] });
+    TRACK.last = d;
+  });
+  var map, baseR, routeR, dyn, lastFit = "", portPins = [];
+  function initMap() {
+    if (map || typeof L === "undefined") return;
+    map = L.map("chart", { zoomSnap: 0.25, zoomDelta: 0.5, minZoom: 2, maxZoom: 18, attributionControl: false });
+    map.createPane("base").style.zIndex = 250;
+    map.createPane("route").style.zIndex = 420;
+    baseR = L.svg({ pane: "base", padding: 0.4 });
+    routeR = L.svg({ pane: "route", padding: 0.4 });
+    dyn = L.layerGroup().addTo(map);
+    map.createPane("sat").style.zIndex = 200;
+    map.createPane("satlbl").style.zIndex = 300;
+    map.getPane("satlbl").style.pointerEvents = "none";
+    if (SAT) setSat(true);
+    map.on("zoomend", zoomClass);
+    map.setView(TRIP.areas[Object.keys(TRIP.areas)[0]].center, 6);
+    zoomClass();
+    if (GEO) drawBase();
+  }
+  function zoomClass() {
+    var z = map.getZoom(), el = $("#chart");
+    el.classList.toggle("far", z < 10.5);
+    el.setAttribute("data-z", z >= 16 ? "hi" : z >= 14 ? "mid" : "lo");
+  }
+  // Satellite: Esri World Imagery with Esri's street and place-name overlays. Tiles load only while it is on,
+  // straight from Esri (the one outside host the map uses); the choice is remembered on this device.
+  var SAT = false, satLayers = null;
+  try { SAT = localStorage.getItem(KEY + "sat") === "1"; } catch (e) { SAT = false; }
+  function setSat(on) {
+    SAT = on;
+    try { localStorage.setItem(KEY + "sat", on ? "1" : "0"); } catch (e) { /* private mode */ }
+    var btn = $("#sattoggle"); if (btn) btn.setAttribute("aria-pressed", String(on));
+    $("#mapcredit").textContent = on ? "Imagery © Esri, Maxar, Earthstar Geographics · labels © Esri, HERE, Garmin · OpenStreetMap contributors" : "© OpenStreetMap contributors · Natural Earth";
+    if (!map) return;
+    $("#chart").classList.toggle("sat", on);
+    var esri = "https://server.arcgisonline.com/ArcGIS/rest/services/";
+    if (!satLayers) satLayers = [
+      L.tileLayer(esri + "World_Imagery/MapServer/tile/{z}/{y}/{x}", { pane: "sat", maxNativeZoom: 19, maxZoom: 18 }),
+      L.tileLayer(esri + "Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}", { pane: "satlbl", maxNativeZoom: 19, maxZoom: 18, opacity: 0.8 }),
+      L.tileLayer(esri + "Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { pane: "satlbl", maxNativeZoom: 19, maxZoom: 18 })
+    ];
+    satLayers.forEach(function (l) { if (on) l.addTo(map); else map.removeLayer(l); });
+  }
+  $("#sattoggle").addEventListener("click", function () { setSat(!SAT); });
+  // "Me": the phone's own position, drawn as a blue dot, followed while the switch is on. Nothing is sent anywhere.
+  var locWatch = null, locDot = null, locRing = null, locFirst = false;
+  // The beam on the dot shows which way the top of the phone points: compass first, GPS course while walking if there is none.
+  var headDeg = null, headTurn = 0, headAt = 0, headFrame = 0;
+  function drawHead() {
+    headFrame = 0;
+    var el = locDot && locDot.getElement() && locDot.getElement().querySelector(".loc-beam");
+    if (!el) return;
+    el.classList.toggle("on", headDeg != null);
+    if (headDeg == null) return;
+    headTurn += ((headDeg - headTurn) % 360 + 540) % 360 - 180; // the short way round, never a spin through north
+    el.style.transform = "rotate(" + headTurn.toFixed(1) + "deg)";
+  }
+  function setHead(deg) { headDeg = deg; if (!headFrame) headFrame = requestAnimationFrame(drawHead); }
+  function onTurn(e) {
+    var h = null;
+    if (typeof e.webkitCompassHeading === "number") { if (e.webkitCompassHeading >= 0 && !(e.webkitCompassAccuracy < 0)) h = e.webkitCompassHeading; }
+    else if (e.absolute && e.alpha != null) h = 360 - e.alpha;
+    if (h == null) return;
+    var so = window.screen && screen.orientation, turn = so && typeof so.angle === "number" ? so.angle : +window.orientation || 0;
+    headAt = Date.now(); setHead((h + turn + 360) % 360);
+  }
+  function compass(on) {
+    ["deviceorientationabsolute", "deviceorientation"].forEach(function (n) { window.removeEventListener(n, onTurn); });
+    headDeg = null; headAt = 0;
+    if (!on) return;
+    var listen = function () { if (locWatch != null) ["deviceorientationabsolute", "deviceorientation"].forEach(function (n) { window.addEventListener(n, onTurn); }); };
+    var D = window.DeviceOrientationEvent;
+    // iPhones ask once per visit, and only straight from a tap.
+    if (D && typeof D.requestPermission === "function") D.requestPermission().then(function (a) { if (a === "granted") listen(); }, function () { /* no compass: GPS course still works */ });
+    else setTimeout(listen, 0);
+  }
+  function setLoc(on) {
+    var btn = $("#loctoggle"); btn.setAttribute("aria-pressed", String(on));
+    compass(on && !!navigator.geolocation);
+    if (!on) {
+      if (locWatch != null) navigator.geolocation.clearWatch(locWatch);
+      locWatch = null; if (locDot) { map.removeLayer(locDot); map.removeLayer(locRing); } locDot = locRing = null; btn.textContent = "📍 Me"; return;
+    }
+    if (!navigator.geolocation) { btn.textContent = "📍 Not available"; btn.setAttribute("aria-pressed", "false"); return; }
+    btn.textContent = "📍 Finding you…"; locFirst = true;
+    watchMe();
+  }
+  // Phones pause the position watch while another app (Google Maps) is in front and may not resume it, so it is restarted on return.
+  // Until a new position arrives the dot is grey: the old one can be a kilometre out.
+  function locStale(on) { var el = locDot && locDot.getElement(); if (el) el.classList.toggle("stale", on); }
+  function rewatch() {
+    if (locWatch == null) return;
+    navigator.geolocation.clearWatch(locWatch);
+    locStale(true); $("#loctoggle").textContent = "📍 Updating…";
+    watchMe();
+  }
+  function watchMe() {
+    var btn = $("#loctoggle");
+    locWatch = navigator.geolocation.watchPosition(function (pos) {
+      var ll = [pos.coords.latitude, pos.coords.longitude], acc = pos.coords.accuracy || 30;
+      if (!locDot) {
+        locRing = L.circle(ll, { radius: acc, className: "loc-ring", interactive: false, renderer: routeR }).addTo(map);
+        locDot = L.marker(ll, { icon: pinIcon('<div class="loc-beam"></div><div class="loc-dot"></div>'), zIndexOffset: 2000, interactive: false }).addTo(map);
+      } else { locDot.setLatLng(ll); locRing.setLatLng(ll).setRadius(acc); }
+      btn.textContent = "📍 Me"; locStale(false);
+      if (Date.now() - headAt > 5000) { var gh = pos.coords.heading; headDeg = typeof gh === "number" && !isNaN(gh) && pos.coords.speed > 0.5 ? gh : null; }
+      setHead(headDeg);
+      if (locFirst) { locFirst = false; if (!map.getBounds().contains(ll)) map.setView(ll, Math.max(map.getZoom(), 15)); }
+    }, function (err) {
+      // A missed fix after one has worked keeps the grey dot and the watch; only a refusal switches it off.
+      if (locDot && err && err.code !== 1) { locStale(true); btn.textContent = "📍 Updating…"; return; }
+      setLoc(false);
+      btn.textContent = err && err.code === 1 ? "📍 Location blocked" : "📍 No fix yet";
+      setTimeout(function () { if (locWatch == null) btn.textContent = "📍 Me"; }, 4000);
+    }, { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
+  }
+  $("#loctoggle").addEventListener("click", function () { if (map) setLoc(locWatch == null); });
+  $("#sattoggle").setAttribute("aria-pressed", String(SAT));
+  var baseDrawn = false;
+  function drawBase() {
+    if (!map || !GEO || baseDrawn) return;
+    baseDrawn = true;
+    var o = function (c) { return { renderer: baseR, className: c, interactive: false, smoothFactor: 0.6 }; };
+    L.polygon(GEO.land, o("bm-land0")).addTo(map);
+    Object.keys(GEO.areas).forEach(function (k) {
+      var a = GEO.areas[k], b = a.bbox;
+      L.rectangle([[b[0], b[1]], [b[2], b[3]]], o("bm-sea bm-d")).addTo(map);
+      if (a.land.length) L.polygon(a.land, o("bm-land bm-d")).addTo(map);
+      if (a.water && a.water.length) L.polygon(a.water, o("bm-sea bm-lake bm-d")).addTo(map);
+      if (a.beach.length) L.polygon(a.beach, o("bm-beach bm-d")).addTo(map);
+      if (a.parks.length) L.polygon(a.parks, o("bm-park bm-d")).addTo(map);
+      if (a.river.length) L.polyline(a.river, o("bm-river bm-d")).addTo(map);
+      if (a.minor.length) L.polyline(a.minor, o("bm-minor bm-d")).addTo(map);
+      if (a.major.length) L.polyline(a.major, o("bm-major bm-d")).addTo(map);
+    });
+  }
+  function clusters(d, o) {
+    // Group stops that are more than 20 km apart (a city and its day trip).
+    var groups = [];
+    o.steps.forEach(function (s) {
+      var ll = place(d, s.p).ll, g = groups.filter(function (x) { return hav(x.c, ll) < 20000; })[0];
+      if (g) { if (g.ids.indexOf(s.p) < 0) g.ids.push(s.p); } else groups.push({ c: ll, ids: [s.p] });
+    });
+    groups.forEach(function (g) { var z = g.ids.map(function (k) { return place(d, k).zone; }).filter(Boolean)[0]; g.name = z || port(d).name; });
+    // A station, airport or terminal ("hub") more than 3 km from every sight gets its own view, so the sights are not squeezed.
+    var out = [];
+    groups.forEach(function (g) {
+      var sights = g.ids.filter(function (k) { return !place(d, k).hub; }), far = [];
+      if (sights.length) g.ids.forEach(function (k) {
+        if (!place(d, k).hub) return;
+        var near = Math.min.apply(null, sights.map(function (x) { return hav(place(d, x).ll, place(d, k).ll); }));
+        if (near > 3000) far.push(k);
+      });
+      if (far.length) { g.ids = g.ids.filter(function (k) { return far.indexOf(k) < 0; }); out.push(g); far.forEach(function (k) { out.push({ c: place(d, k).ll, ids: [k], name: place(d, k).n }); }); }
+      else out.push(g);
+    });
+    return out;
+  }
+  function pinIcon(html) { return L.divIcon({ className: "pinwrap", html: html, iconSize: [0, 0] }); }
+  // Several stops as one walk. Tap order is walking order; Google starts from the phone's own location.
+  // Google takes nine stops plus a destination in its app, but only three plus a destination in a phone browser.
+  var WALK = { on: false, day: 0, ids: [] }, WALK_MAX = 10;
+  function walkLoad(d) {
+    if (WALK.day === d.n) return;
+    WALK.day = d.n; WALK.on = false; WALK.ids = [];
+    try { WALK.ids = JSON.parse(localStorage.getItem(KEY + "walk-" + d.n) || "[]").filter(function (k) { return place(d, k); }).slice(0, WALK_MAX); } catch (e) { WALK.ids = []; }
+  }
+  function walkSet(ids) {
+    WALK.ids = ids.slice(0, WALK_MAX);
+    try { localStorage.setItem(KEY + "walk-" + WALK.day, JSON.stringify(WALK.ids)); } catch (e) { /* private mode */ }
+    renderMap();
+  }
+  function walkTap(k) {
+    if (WALK.ids.indexOf(k) >= 0) walkSet(WALK.ids.filter(function (x) { return x !== k; }));
+    else if (WALK.ids.length < WALK_MAX) walkSet(WALK.ids.concat(k));
+  }
+  function walkPlan(d, ids) {
+    // The day's plan within the area on the map. If it ends where it began, the start is dropped so the end stays last.
+    var ks = option(d).steps.map(function (s) { return s.p; }).filter(function (k) { return ids.indexOf(k) >= 0; });
+    if (ks.lastIndexOf(ks[0]) > 0) { var end = ks[0]; ks = ks.filter(function (k) { return k !== end; }).concat(end); }
+    return ks.filter(function (k, i) { return ks.indexOf(k) === i; });
+  }
+  function walkHops(d) {
+    return WALK.ids.slice(1).map(function (k, i) {
+      var a = WALK.ids[i], r = leg(d, a, k) || leg(d, k, a), la = place(d, a).ll, lb = place(d, k).ll;
+      return { g: r ? r.g : [la, lb], m: r ? r.m : hav(la, lb) * 1.3 };
+    });
+  }
+  function walkUrl(d) {
+    var pts = WALK.ids.map(function (k) { var ll = place(d, k).ll; return ll[0] + "," + ll[1]; }), dest = pts.pop();
+    return "https://www.google.com/maps/dir/?api=1&destination=" + dest + (pts.length ? "&waypoints=" + pts.join("%7C") : "") + "&travelmode=walking";
+  }
+  function walkBar(d) {
+    var el = $("#walkbar"), tg = $("#walktoggle"), n = WALK.ids.length;
+    tg.hidden = !d; tg.textContent = n ? "🧭 My walk (" + n + ")" : "🧭 Plan a walk";
+    if (!d || !WALK.on) { el.hidden = true; el.innerHTML = ""; return; }
+    var old = $(".wb-list", el), sx = old ? old.scrollLeft : 0, hops = walkHops(d);
+    var mi = hops.reduce(function (t, h) { return t + h.m; }, 0) / 1609.34, far = hops.some(function (h) { return h.m > 5000; });
+    var h = '<div class="wb-top"><span class="wb-t">' + (n ? n + (n === 1 ? " stop" : " stops · ≈ " + dist(mi)) : "Tap stops in walking order") + '</span><span class="lbtns">' + (n ? '<button type="button" class="gbtn ghost" id="wb-clear">Clear</button>' : "") + '<button type="button" class="wb-x" id="wb-x" aria-label="Close walk planner">✕</button></span></div>';
+    if (n) h += '<div class="wb-list">' + WALK.ids.map(function (k, i) { var pl = place(d, k); return '<button type="button" data-unpick="' + esc(k) + '" aria-label="Remove ' + esc(pl.n) + '">' + (i + 1) + " " + pl.i + " " + esc(pl.n) + "</button>"; }).join("") + "</div>";
+    var note = far ? "Some of these are too far apart to walk." : n === WALK_MAX ? "That is the most Google Maps takes in one route." : n > 4 ? "Over 4 stops needs the Google Maps app." : n ? "Starts from you. Tap a stop to remove it." : "";
+    if (note) h += '<p class="wb-n">' + note + "</p>";
+    h += '<div class="links">' + (n ? gLink(walkUrl(d), "🚶 Google Maps ↗") : "") + '<button type="button" class="gbtn ghost" id="wb-all">This day’s plan</button></div>';
+    el.innerHTML = h; el.hidden = false;
+    var list = $(".wb-list", el); if (list) list.scrollLeft = old && list.children.length > old.children.length ? list.scrollWidth : sx;
+  }
+  function renderMap(forceFit) {
+    if (!map) return;
+    dyn.clearLayers();
+    var d = state.day ? dayN(state.day) : null, bar = "";
+    var lvVar = d && d.options ? "var(--l" + option(d).level + ")" : "var(--accent)";
+    $("#chart").style.setProperty("--lv-map", lvVar);
+    // The line between places: the trip file's own track (a ship's course, say), or straight hops between areas.
+    var restLeg = d && d.type === "rest" ? TRACK.filter(function (s) { return s.from < d.n && d.n < s.to; })[0] || TRACK.filter(function (s) { return s.from <= d.n && d.n <= s.to; })[0] : null;
+    TRACK.forEach(function (s) {
+      L.polyline(s.pts, { renderer: routeR, className: restLeg === s ? "sea-hot" : "sea-track", interactive: false }).addTo(dyn);
+    });
+    if (!d || d.type === "rest") {
+      Object.keys(TRIP.areas).forEach(function (aid) {
+        var A = TRIP.areas[aid], days = TRIP.days.filter(function (x) { return x.area === aid; });
+        if (!days.length) return;
+        var on = !!restLeg && days.some(function (x) { return x.n === restLeg.from || x.n === restLeg.to; }), ns = days.map(function (x) { return x.n; });
+        var lbl = ns.length > 3 ? ns[0] + "–" + ns[ns.length - 1] : ns.join("·");
+        var m = L.marker(A.center, { icon: pinIcon('<div class="portpin' + (on ? " on" : "") + (A.labelLeft ? " left" : "") + '"><span class="dot">' + lbl + '</span><span class="nm">' + esc(A.name) + "</span></div>"), title: A.name + ", day " + ns.join(" and "), keyboard: true });
+        m.on("click", function () { go({ day: (days.filter(function (x) { return x.options; })[0] || days[0]).n }); });
+        m.addTo(dyn);
+      });
+    }
+    var fitKey, bounds, wd = d && d.options ? d : null;
+    if (wd) walkLoad(wd);
+    var picking = !!wd && WALK.on;
+    walkBar(wd);
+    var ft = $("#foodtoggle"), eats = wd ? foodIds(wd).length : 0;
+    ft.hidden = !eats; ft.textContent = "🍽️ Food (" + eats + ")"; ft.setAttribute("aria-pressed", String(state.food));
+    if (!wd) {
+      fitKey = d ? "rest" + d.n : "all";
+      bounds = L.latLngBounds(restLeg ? restLeg.pts : Object.keys(TRIP.areas).map(function (k) { return TRIP.areas[k].center; }).concat(TRACK.reduce(function (all, s) { return all.concat(s.pts); }, [])));
+    } else {
+      var o = option(d), p = port(d), cl = clusters(d, o), eatHere = foodIds(d);
+      if (state.cluster == null || state.cluster >= cl.length) {
+        var best = 0; cl.forEach(function (g, i) { if (g.ids.length > cl[best].ids.length) best = i; });
+        state.cluster = best;
+      }
+      if (state.sel) { cl.forEach(function (g, i) { if (g.ids.indexOf(state.sel.p) >= 0) state.cluster = i; }); }
+      if (cl.length > 1) bar += cl.map(function (g, i) { return '<button type="button" class="chip" data-cluster="' + i + '" aria-pressed="' + (i === state.cluster) + '">' + esc(g.name) + "</button>"; }).join("");
+      // Legs
+      o.steps.forEach(function (s, i) {
+        if (!i || s.p === o.steps[i - 1].p) return;
+        var a = place(d, o.steps[i - 1].p).ll, b = place(d, s.p).ll;
+        if (s.by === "walk") {
+          var r = leg(d, o.steps[i - 1].p, s.p), g = r ? r.g : [a, b];
+          L.polyline(g, { renderer: routeR, className: "rt-case", interactive: false }).addTo(dyn);
+          L.polyline(g, { renderer: routeR, className: "rt-walk", interactive: false }).addTo(dyn);
+        } else if (s.by !== "ship") {
+          L.polyline([a, b], { renderer: routeR, className: "rt-ride", interactive: false }).addTo(dyn);
+        }
+      });
+      if (picking) walkHops(d).forEach(function (h) { L.polyline(h.g, { renderer: routeR, className: "rt-pick", interactive: false }).addTo(dyn); });
+      var wkB = function (k) { return '<span class="b wk">' + (WALK.ids.indexOf(k) + 1) + "</span>"; }, picked = function (k) { return picking && WALK.ids.indexOf(k) >= 0; };
+      // Pins: other places first (underneath), then route stops
+      var firstIdx = {}, order = [];
+      o.steps.forEach(function (s, i) { if (firstIdx[s.p] == null) { firstIdx[s.p] = []; order.push(s.p); } firstIdx[s.p].push(i + 1); });
+      Object.keys(p.places).forEach(function (k) {
+        if (firstIdx[k]) return;
+        var pl = p.places[k], sel = state.sel && state.sel.p === k, fd = pl.food;
+        if (fd && !sel && !picked(k) && (!state.food || eatHere.indexOf(k) < 0)) return;
+        var m = L.marker(pl.ll, { icon: pinIcon('<div class="pin' + (fd ? "" : " ghost") + (sel ? " sel" : "") + (picked(k) ? " picked" : "") + '">' + pl.i + (picked(k) ? wkB(k) : "") + (fd ? '<span class="pr">' + "$$$$".slice(0, fd.price) + "</span>" : "") + "</div>"), title: pl.n, zIndexOffset: sel || picked(k) ? 900 : 0 });
+        m.on("click", function () { if (WALK.on) return walkTap(k); state.sel = { p: k, i: null }; renderPane(); renderMap(); });
+        m.addTo(dyn);
+      });
+      order.forEach(function (k) {
+        var pl = p.places[k], sel = state.sel && state.sel.p === k, nums = firstIdx[k];
+        var m = L.marker(pl.ll, { icon: pinIcon('<div class="pin' + (sel ? " sel" : "") + (picked(k) ? " picked" : "") + '">' + pl.i + (picking ? (picked(k) ? wkB(k) : "") : '<span class="b">' + (nums.length > 2 ? nums[0] + "·" + nums[nums.length - 1] : nums.join("·")) + "</span>") + "</div>"), title: "Stop " + nums.join(" and ") + ": " + pl.n, zIndexOffset: sel ? 1000 : 400 });
+        m.on("click", function () {
+          if (WALK.on) return walkTap(k);
+          var cur = state.sel && state.sel.p === k && state.sel.i != null ? nums.indexOf(state.sel.i + 1) : -1;
+          state.sel = { p: k, i: nums[(cur + 1) % nums.length] - 1 }; renderPane(); renderMap();
+        });
+        m.addTo(dyn);
+      });
+      var g = cl[state.cluster];
+      WALK.area = g.ids;
+      fitKey = d.n + "/" + o.level + "/" + state.cluster + (picking ? "/walk" : "");
+      bounds = L.latLngBounds(g.ids.map(function (k) { return p.places[k].ll; }));
+      if (g.ids.length === 1) bounds = bounds.pad(0.5);
+    }
+    $("#mapbar").innerHTML = bar;
+    if (forceFit || fitKey !== lastFit) {
+      lastFit = fitKey;
+      map.fitBounds(bounds, { paddingTopLeft: picking ? [40, 72] : [56, 56], paddingBottomRight: picking ? [40, 212] : [56, 56], maxZoom: wd ? 16.5 : 9, animate: false });
+      if (d && d.options && bounds.getNorthEast().equals(bounds.getSouthWest())) map.setView(bounds.getCenter(), 14.5, { animate: false });
+    }
+    var sb = $("#mapsel"), sh = "";
+    if (state.sel && d && d.options) {
+      var so = option(d), spl = place(d, state.sel.p), si = state.sel.i;
+      sh = '<div class="ms-top"><span class="ms-n">' + (si != null ? '<span class="n">' + (si + 1) + "</span>" : "") + spl.i + " " + esc(spl.n) + '</span><button type="button" class="ms-x" id="ms-close" aria-label="Close">✕</button></div><div class="links">' + dirLinks(d, state.sel.p, si, so, true) + '<button type="button" class="gbtn ghost" id="ms-walk">' + (WALK.ids.indexOf(state.sel.p) < 0 ? "🧭 Add to walk" : "🧭 In my walk") + '</button><button type="button" class="gbtn ghost" id="ms-more">Details ↓</button></div>';
+    }
+    sb.innerHTML = sh; sb.hidden = !sh;
+    if (state.sel && d && d.options) {
+      var ll = L.latLng(place(d, state.sel.p).ll);
+      // Keep the stop clear of the stop sheet that covers the bottom of the map on phones.
+      var sheet = sh && !sb.hidden ? sb.offsetHeight : 0;
+      if (sheet) map.panInside(ll, { paddingTopLeft: [40, 60], paddingBottomRight: [40, sheet + 30], animate: true });
+      else if (!map.getBounds().pad(-0.12).contains(ll)) map.panTo(ll, { animate: true });
+    }
+    zoomClass();
+  }
+
+  /* ---------- Navigation ---------- */
+  function go(ch) {
+    var dayChanged = false;
+    if (ch.view) state.view = ch.view;
+    if (ch.day != null && ch.day !== state.day) { state.day = ch.day; state.sel = null; state.cluster = null; dayChanged = true; }
+    if (ch.level != null && state.day) { if (state.level[state.day] !== ch.level) { state.cluster = null; if (!("sel" in ch)) state.sel = null; } state.level[state.day] = ch.level; }
+    if ("sel" in ch) state.sel = ch.sel;
+    if (ch.sel) WALK.on = false;
+    if (ch.cluster != null) { state.cluster = ch.cluster; state.sel = null; }
+    $("#view-days").hidden = state.view !== "days";
+    $("#view-map").hidden = state.view !== "map";
+    $("#view-pack").hidden = state.view !== "pack";
+    $(".rail").hidden = state.view === "pack";
+    if (ch.view === "map" && ch.sel && state.day && place(dayN(state.day), ch.sel.p) && place(dayN(state.day), ch.sel.p).food) state.food = true;
+    $("#sw-days").setAttribute("aria-pressed", state.view === "days");
+    $("#sw-map").setAttribute("aria-pressed", state.view === "map");
+    $("#sw-pack").setAttribute("aria-pressed", state.view === "pack");
+    renderRail();
+    if (state.view === "days") { renderDays(); }
+    else if (state.view === "pack") { renderPack(); }
+    else { initMap(); renderPane(); if (map) { map.invalidateSize(false); renderMap(!!ch.view || dayChanged); } }
+    var name = state.view === "pack" ? "packing" : state.view === "days" ? (state.day ? "day-" + state.day : "overview") : (state.day ? "map-" + state.day : "map");
+    try { if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name); } catch (e) {}
+    if (ch.scrollTo) { var t = document.getElementById(ch.scrollTo); if (t) t.scrollIntoView({ block: "start", behavior: "auto" }); }
+    else if ((ch.view || dayChanged) && state.view !== "pack") { var top = $(".rail").getBoundingClientRect().top; if (top <= 1) window.scrollTo(0, $(".rail").offsetTop); }
+  }
+  function fromHash() {
+    var h = location.hash.slice(1), m;
+    if ((m = /^day-(\d+)$/.exec(h)) && dayN(+m[1])) go({ view: "days", day: +m[1] });
+    else if ((m = /^map-(\d+)$/.exec(h)) && dayN(+m[1])) go({ view: "map", day: +m[1] });
+    else if (h === "map") go({ view: "map", day: 0 });
+    else if (h === "packing" && PACK.length) go({ view: "pack" });
+    else if (h === "overview") go({ view: "days", day: 0 });
+    else { var now = TRIP.days.filter(isToday)[0]; go({ view: "days", day: state.day || (now ? now.n : 0) }); } // during the trip, open on today
+  }
+
+  document.addEventListener("click", function (e) {
+    if (e.target.closest("#pk-print")) return window.print();
+    if (e.target.closest("#walktoggle")) { WALK.on = true; return go({ sel: null }); }
+    if (e.target.closest("#ms-walk")) {
+      var wk = state.sel.p; WALK.on = true; go({ sel: null });
+      if (WALK.ids.indexOf(wk) < 0) walkTap(wk);
+      return;
+    }
+    if (e.target.closest("#foodtoggle")) { state.food = !state.food; if (!state.food && state.sel && state.sel.i == null && place(dayN(state.day), state.sel.p).food) state.sel = null; renderPane(); return renderMap(); }
+    if (e.target.closest("#step-copy")) { var sc = e.target.closest("#step-copy"); return void (navigator.clipboard ? navigator.clipboard.writeText($("#step-text").textContent) : Promise.reject()).then(function () { sc.textContent = "Copied"; }, function () { sc.textContent = "Select the text above to copy it"; }); }
+    var mb = e.target.closest("[data-meal]"); if (mb) { state.meal = mb.getAttribute("data-meal"); return renderDays(); }
+    var pb = e.target.closest("[data-price]"); if (pb) { var pn = pb.getAttribute("data-price"); state.price[pn] = !state.price[pn]; return renderDays(); }
+    if (e.target.closest("#wb-x")) { WALK.on = false; return renderMap(); }
+    if (e.target.closest("#wb-clear")) return walkSet([]);
+    if (e.target.closest("#wb-all")) return walkSet(walkPlan(dayN(state.day), WALK.area || []));
+    var up = e.target.closest("[data-unpick]"); if (up) return walkTap(up.getAttribute("data-unpick"));
+    if (e.target.closest("#ms-close")) return go({ sel: null });
+    if (e.target.closest("#ms-more")) { var oc = $('#pane .stopcard'); if (oc) oc.scrollIntoView({ block: "center", behavior: "smooth" }); return; }
+    if (e.target.closest("#pk-reset")) { try { localStorage.removeItem(KEY + "pack-" + PK_PERSON); } catch (err) {} return renderPack(); }
+    var pp = e.target.closest("[data-person]"); if (pp) { PK_PERSON = pp.getAttribute("data-person"); try { localStorage.setItem(KEY + "person", PK_PERSON); } catch (err) { /* private mode */ } return renderPack(); }
+    var t = e.target.closest("[data-view],[data-day],[data-go],[data-level],[data-step],[data-place],[data-cluster],[data-hz]");
+    if (!t || t.closest(".leaflet-marker-icon")) return;
+    var ds = t.dataset;
+    if (ds.hz != null) { state.hz = +ds.hz; return renderDays(); }
+    if (ds.view) return go({ view: ds.view });
+    if (ds.cluster != null) return go({ cluster: +ds.cluster });
+    if (ds.go === "days") return go({ view: "days", scrollTo: state.day && dayN(state.day).options ? "opt-" + state.day + "-" + state.level[state.day] : null });
+    if (ds.go === "map") {
+      var ch = { view: "map" }, d = state.day ? dayN(state.day) : null;
+      if (ds.level) ch.level = +ds.level;
+      if (ds.step != null && d) { var o = d.options.filter(function (x) { return x.level === +ds.level; })[0]; ch.sel = { p: o.steps[+ds.step].p, i: +ds.step }; }
+      else if (ds.place && d) { ch.sel = selFor(d, ds.place, d.options.filter(function (x) { return x.level === state.level[d.n]; })[0]); }
+      else ch.sel = null;
+      return go(ch);
+    }
+    if (ds.day != null) return go({ day: +ds.day });
+    if (ds.level) return go({ level: +ds.level });
+    if (ds.step != null) { var i = +ds.step, dd = dayN(state.day), oo = option(dd); return go({ sel: state.sel && state.sel.i === i ? null : { p: oo.steps[i].p, i: i } }); }
+    if (ds.place) { var d2 = dayN(state.day); return go({ sel: selFor(d2, ds.place, option(d2)) }); }
+  });
+  function selFor(d, pid, o) {
+    var idx = null; o.steps.forEach(function (s, i) { if (idx == null && s.p === pid) idx = i; });
+    return { p: pid, i: idx };
+  }
+  window.addEventListener("hashchange", fromHash);
+  window.addEventListener("resize", function () { if (map && state.view === "map") map.invalidateSize(false); });
+
+  $("#sample").hidden = !TRIP.sample;
+  $("#sw-pack").hidden = !PACK.length;
+  if (!PACK.length) $(".switch").style.gridTemplateColumns = "repeat(2, 1fr)";
+  $("#fine").innerHTML = (TRIP.notes || []).concat(
+    "Weather is from Open-Meteo: the live forecast once a date is within 16 days, and before that the " + WX_YEARS + " average for the same week. Clothing advice is worked out from the feels-like temperature, rain chance, wind and sun.",
+    "Safety information is from the US State Department, US embassies, the Department of Homeland Security, the CDC and the UK Foreign Office (Open Government Licence). It is a summary: the linked pages are the authority.",
+    "Restaurants, prices, opening times and transport change. Confirm anything you are relying on.",
+    "Walking figures are routed street distances plus a small allowance for wandering. Dotted lines are rides and are drawn straight. Streets and coastlines © OpenStreetMap contributors (ODbL), country outlines Natural Earth, walking legs FOSSGIS."
+  ).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("");
+  fromHash();
+  loadWx();
+  loadAdv();
+  setInterval(function () { loadWx(); loadAdv(); }, 3600000);
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) return saveBaseline();
+    rewatch();
+    if (Date.now() - wxLast > 3600000) { loadWx(); loadAdv(); }
+  });
+  window.addEventListener("pagehide", saveBaseline);
+  fetch("geo.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (g) {
+    GEO = g; drawBase();
+    if (state.view === "days") renderDays(); else if (state.view === "map") { renderPane(); renderMap(true); }
+  }).catch(function () { /* Map still works without the street layer: stops and straight legs only. */ });
+})();
+</script>
+</body>
+</html>

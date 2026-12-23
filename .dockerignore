@@ -1,0 +1,15 @@
+node_modules/
+cache/
+.venv/
+__pycache__/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+.DS_Store
+CLAUDE.local.md
+.git
+trip/intake.md
+docs
+test
