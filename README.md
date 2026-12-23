@@ -6,18 +6,84 @@ A private, phone-first web app for one trip: yours. Point your coding agent at t
 |---|---|---|
 | <img src="docs/screens/map.jpg" width="240" alt="Phone map of Porto with four chosen stops numbered in blue and a Google Maps button"> | <img src="docs/screens/food.jpg" width="240" alt="Restaurant cards with price tiers and a Highly recommended badge"> | <img src="docs/screens/safety.jpg" width="240" alt="Safety card with the State Department level, emergency number and embassy contacts"> |
 
-## Build yours with an agent
+## Build yours: copy, paste, answer questions
 
-1. On GitHub choose **Use this template → Create a new repository → Private**.
-   **Do not fork it.** A fork of a public repository can never be made private, and your repository will hold your dates and hotel.
-2. Open your new repository in Claude Code, Codex, Cursor or any agent that can run commands.
-3. Say:
+You don't need to code or have a GitHub account. On a computer, open Claude Code (or another agent that can run commands) in a new, empty folder. Then click the **copy button** in the top-right corner of this box and paste it in:
 
-   > Read AGENTS.md and build this for my trip. Ask me the questions first.
+```text
+Build me my own custom travel app for my trip, and put it online so I can use it on my
+phone. Use this framework as the starting point: https://github.com/SpartanFPV/trip-app-kit
 
-It will ask who is going, where you are staying, what is booked, how far people can walk, what you eat and what you want to spend. Have your booking confirmations handy. You can skip any question.
+I'm not technical. Use plain language, do the technical work yourself, and give me one step
+at a time when you need me. Explain what I'll see before I see it. If something fails, fix
+it yourself before asking me.
 
-**You do two things yourself:** choose the passphrase, in your own terminal, and sign in to your hosting account. An agent should never ask you for a password.
+SET UP
+1. Check whether this computer has Git, Node.js 22 or newer, and Python 3.9 or newer. If
+    something is missing, tell me what it is and why, then install it from its official
+    source once I say yes. Python is only for the drawn street map, so carry on without it
+    if it's a problem.
+2. Download the kit into a new folder called my-trip-app in my home folder, not in a synced
+    folder like iCloud, OneDrive or Dropbox. Tell me where it is.
+3. Right away, run "git remote remove origin" in that folder. My trip must never be
+    connected to the public project. I may not have a GitHub account and don't need one.
+    Keeping my copy only on this computer meets the kit's private-repository rule. Never put
+    my trip anywhere public.
+4. Read AGENTS.md and the files in docs, and follow them from start to finish.
+
+PLAN MY TRIP
+5. Interview me first using the kit's question list. Ask 4 or 5 questions at a time and
+    suggest an answer for each, so I can just say "yes" or "you pick". If I paste in
+    bookings, use those instead of asking again.
+6. Tell me the plan back in a few sentences and wait for my OK.
+7. Do real research and check it: opening and closing days on my dates, places that have
+    shut, restaurants in each price range, and embassy contacts from the embassy's own
+    website. Never guess. Tell me what you couldn't confirm.
+
+MAKE IT MINE
+8. Give it my own name and wording. Keep all the standard features (weather, safety and
+    embassy info, STEP, restaurants from $ to $$$$, packing, the phone map, and Google Maps
+    walking routes) unless I ask you to remove one. Then ask what I'd like to add or change.
+9. Run all the kit's checks and fix the problems. Look at every page yourself at phone size.
+    Then open the preview for me and keep changing it until I say I'm happy.
+
+PUT IT ONLINE
+10. Use Cloudflare's free plan unless I say otherwise. Walk me through creating the account
+    myself. Then have me open "Workers & Pages" in the Cloudflare dashboard once, because
+    that sets up my free web address. Change the app's name in wrangler.jsonc to something
+    that doesn't reveal my trip.
+11. Ask me before you publish. When I need to sign in to Cloudflare, start it and tell me
+    what to click.
+12. Never ask me to type a password or passphrase into this chat. When it's time to set
+    mine, tell me how to open a terminal window and give me one exact line to paste that
+    goes to my folder and runs the kit's passphrase command. Warn me that nothing shows on
+    screen while I type.
+13. Prove it's private: check that someone who isn't signed in gets a 401 and can't see
+    anything.
+
+FINISH
+14. Give me my web address, how to add it to my phone's home screen, how to share it with
+    the people traveling with me, what I still need to book and by when, and the link to
+    enroll in STEP.
+15. Tell me how to come back for changes, and help me make a private backup of my folder.
+
+Never put passport numbers, card numbers, confirmation codes, door codes or medical details
+in the app. Don't buy or book anything for me.
+
+Start now with step 1.
+```
+
+It asks about your trip, builds the app, shows it to you, and puts it online when you say so. "Not sure, you pick" is a fine answer to any question.
+
+**Only you should do three things:** create your free Cloudflare account, sign in to it, and choose your passphrase. Never type a password into the chat.
+
+<details>
+<summary><b>Rather keep your copy on GitHub?</b></summary>
+
+Choose **Use this template → Create a new repository → Private**, open it in your agent, and say: "Read AGENTS.md and build this for my trip. Ask me the questions first."
+
+**Do not fork it.** A fork of a public repository can never be made private, and your copy will hold your dates and hotel.
+</details>
 
 ## What every trip gets
 
