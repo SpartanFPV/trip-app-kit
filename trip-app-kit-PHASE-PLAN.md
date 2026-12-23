@@ -8,11 +8,11 @@ A template for a private, phone-first trip app. A person points their coding age
 ## 2. Phases
 | # | Phase | Goal | State | Evidence |
 |---|---|---|---|---|
-| 1 | Kit | Data-driven app, sample trip, agent instructions, Cloudflare and Docker hosts | building | |
+| 1 | Kit | Data-driven app, sample trip, agent instructions, Cloudflare and Docker hosts | shipped | A fresh agent built a Mexico City trip from AGENTS.md alone on 2026-12-23; its findings are fixed in "Fixes from the first outside build". Not yet run on a live Cloudflare address |
 | 2 | First outside trips | Two people build their own and report what confused their agent | planned | |
 
 ## 3. Current phase
-Done when an agent with no prior context can build a different trip from `AGENTS.md` alone and every check passes.
+Phase 2: get two real trips built, collect what confused their agents, and fix it here.
 
 ## 4. Decisions
 - **2026-12-23, trip data is one JSON file.** An agent can write and check it without touching code, and kit updates never collide with it.

@@ -354,25 +354,6 @@
      "q": "Time Out Market, Lisboa",
      "k": "Easy for picky eaters. Find a table before you queue."
     },
-    "ze_mouraria": {
-     "n": "Zé da Mouraria",
-     "ll": [
-      38.7161,
-      -9.13494
-     ],
-     "i": "🐟",
-     "d": "A small, loud lunch room with very large portions.",
-     "food": {
-      "meals": [
-       "lunch"
-      ],
-      "price": 2,
-      "cuisine": "Portuguese",
-      "dish": "Baked salt cod with chickpeas, one portion for two",
-      "reserve": "advised"
-     },
-     "q": "Zé da Mouraria, Lisboa"
-    },
     "ramiro": {
      "n": "Cervejaria Ramiro",
      "ll": [
@@ -394,7 +375,9 @@
       "reserve": "advised"
      },
      "q": "Cervejaria Ramiro, Avenida Almirante Reis, Lisboa",
-     "book": "Closed on Mondays."
+     "closed": [
+      "mon"
+     ]
     },
     "belcanto": {
      "n": "Belcanto",
@@ -416,7 +399,11 @@
       "why": "Two stars in the 2026 Michelin Guide.",
       "reserve": "required"
      },
-     "q": "Belcanto, Lisboa"
+     "q": "Belcanto, Lisboa",
+     "closed": [
+      "sun",
+      "mon"
+     ]
     },
     "piriquita": {
      "n": "Casa Piriquita",
@@ -608,7 +595,9 @@
       "reserve": "no"
      },
      "q": "Mercado do Bolhão, Porto",
-     "book": "Usually closed on Sundays."
+     "closed": [
+      "sun"
+     ]
     },
     "manteigaria": {
      "n": "Manteigaria Porto",
@@ -672,8 +661,10 @@
       "reserve": "no"
      },
      "q": "Cervejaria Gazela, Travessa de Cimo de Vila, Porto",
-     "book": "Closed on Sundays.",
-     "k": "Ask for one without the spicy sauce."
+     "k": "Ask for one without the spicy sauce.",
+     "closed": [
+      "sun"
+     ]
     },
     "santiago": {
      "n": "Café Santiago",
@@ -695,7 +686,10 @@
       "why": "One of the names locals argue over for the best francesinha.",
       "reserve": "no"
      },
-     "q": "Café Santiago, Rua de Passos Manuel, Porto"
+     "q": "Café Santiago, Rua de Passos Manuel, Porto",
+     "closed": [
+      "sun"
+     ]
     },
     "cantinho": {
      "n": "Cantinho do Avillez",
@@ -739,7 +733,11 @@
       "why": "Two stars in the 2026 Michelin Guide.",
       "reserve": "required"
      },
-     "q": "The Yeatman, Vila Nova de Gaia"
+     "q": "The Yeatman, Vila Nova de Gaia",
+     "closed": [
+      "sun",
+      "mon"
+     ]
     }
    }
   }
@@ -898,7 +896,7 @@
      "manteigaria"
     ],
     "lunch": [
-     "ze_mouraria"
+     "timeout"
     ],
     "dinner": [
      "ramiro"
@@ -1179,7 +1177,7 @@
    "ideas": [
     "Cards and a downloaded film for the train",
     "The tile pictures at São Bento, two minutes from the hotel",
-    "Hot dogs at Gazela, which is closed tomorrow"
+    "Hot dogs at Gazela or a francesinha at Café Santiago: both are closed tomorrow"
    ],
    "meals": {
     "lunch": [
@@ -1219,11 +1217,9 @@
      "manteigaria"
     ],
     "lunch": [
-     "santiago"
-    ],
-    "dinner": [
      "cantinho"
-    ]
+    ],
+    "note": "Several places close on Sundays, so check dinner before you set off"
    },
    "options": [
     {
@@ -1419,7 +1415,8 @@
        "id": "hat",
        "t": "Sun hat",
        "when": {
-        "warmAbove": 74
+        "warmAbove": 74,
+        "uvAbove": 5
        }
       },
       {
@@ -1489,7 +1486,8 @@
        "id": "hat",
        "t": "Sun hat",
        "when": {
-        "warmAbove": 72
+        "warmAbove": 72,
+        "uvAbove": 5
        }
       }
      ]

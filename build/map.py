@@ -215,6 +215,15 @@ def around(pts, pad):
     return (min(la) - pad, min(lo) - px, max(la) + pad, max(lo) + px)
 
 
+def framed(bb):
+    """Grow a box towards the shape of a phone screen and of a desktop map, so streets reach the edge of both."""
+    s, w, n, e = bb
+    c = max(0.2, math.cos(math.radians((s + n) / 2)))
+    h, wd = n - s, (e - w) * c
+    dy, dx = max(0, 1.5 * wd - h) / 2, max(0, 1.1 * h - wd) / 2 / c
+    return (s - dy, w - dx, n + dy, e + dx)
+
+
 def groups(places):
     """Places within 12 km of each other share one street map, so a day trip gets its own."""
     out = []
@@ -280,12 +289,17 @@ def main():
         for i, g in enumerate(groups(list(a["places"].values()))):
             sights = [p["ll"] for p in g if not p.get("hub")] or [p["ll"] for p in g]
             bb, near = around([p["ll"] for p in g], 0.008), around(sights, 0.005)
+            wide = framed(bb)
+            if max(wide[2] - wide[0], wide[3] - wide[1]) <= MAX_SPAN:
+                bb = wide
             if max(bb[2] - bb[0], bb[3] - bb[1]) > MAX_SPAN:
                 print(f"  {aid}: too spread out for a street map; pins and lines only")
                 continue
             if max(near[2] - near[0], near[3] - near[1]) > DETAIL_SPAN * 2:
                 lat, lon = sorted(p[0] for p in sights)[len(sights) // 2], sorted(p[1] for p in sights)[len(sights) // 2]
                 near = (lat - DETAIL_SPAN / 2, lon - DETAIL_SPAN / 2, lat + DETAIL_SPAN / 2, lon + DETAIL_SPAN / 2)
+            elif bb == wide:
+                near = framed(near)
             name = f"{aid}{i or ''}"
             try:
                 geo["areas"][name] = build_area(name, bb, near)

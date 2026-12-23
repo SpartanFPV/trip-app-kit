@@ -28,6 +28,9 @@ test("the checker catches the mistakes that matter", () => {
   breaks((t) => { t.days.pop(); }, /entries for 5 dates/);
   breaks((t) => { t.days[2].date = "2027-05-20"; }, /expected 2027-05-14/);
   breaks((t) => { t.days[0].intro = "TODO"; }, /TODO/);
+  breaks((t) => { t.days[4].meals.lunch = ["santiago"]; }, /"santiago" is closed that day/); // a Sunday
+  breaks((t) => { t.areas.porto.places.bridge.closed = ["2027-05-16"]; }, /must-see "bridge" is closed/);
+  breaks((t) => { t.areas.porto.places.bridge.closed = ["Sunday"]; }, /list of weekdays/);
   breaks((t) => { t.days[0].intro = "Passport no: X1234567"; }, /passport/);
   breaks((t) => { t.days[0].intro = "Card 4111 1111 1111 1111"; }, /card number/);
 });

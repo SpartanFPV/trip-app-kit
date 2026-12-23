@@ -344,7 +344,10 @@ a { color: var(--accent) }
 .gmini { font-size: 13px; font-weight: 600; text-decoration: none; padding: 4px 0 4px 6px; white-space: nowrap }
 .stopcard .links { gap: 8px }
 .lbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
-.loc-toggle { position: absolute; z-index: 800; right: 10px; top: 96px; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); box-shadow: var(--shadow); border-color: transparent }
+.mapcol { position: relative; min-width: 0 }
+.maptools { position: absolute; z-index: 800; right: 10px; top: 54px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px }
+@media (max-width: 900px) { .maptools { position: static; flex-flow: row wrap; justify-content: flex-start; margin-bottom: 8px } .maptools .chip { min-height: 40px } }
+.loc-toggle { cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); box-shadow: var(--shadow); border-color: transparent }
 .loc-toggle[aria-pressed="true"] { background: var(--me); color: var(--me-ink) }
 .loc-dot { position: absolute; transform: translate(-50%, -50%); width: 18px; height: 18px; border-radius: 50%; background: var(--me); border: 3px solid var(--me-ink); box-shadow: 0 0 0 1px rgba(0,0,0,.25), var(--shadow) }
 .loc-beam { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; opacity: 0; pointer-events: none; transition: transform .12s linear, opacity .2s; background: radial-gradient(circle, color-mix(in srgb, var(--pick) 80%, transparent) 8px, color-mix(in srgb, var(--pick) 45%, transparent) 34px, transparent 60px); clip-path: polygon(50% 50%, 18% 0, 82% 0) }
@@ -353,8 +356,8 @@ a { color: var(--accent) }
 .loc-ring { fill: var(--pick); fill-opacity: .12; stroke: var(--pick); stroke-opacity: .5; stroke-width: 1 }
 .mapsel { display: none }
 /* Build-your-own walk: tap pins in order, then hand the whole route to Google Maps. */
-.walk-toggle { position: absolute; z-index: 800; right: 10px; top: 54px; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); box-shadow: var(--shadow); border-color: transparent }
-.walk-toggle[hidden] { display: none }
+.walk-toggle { cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); box-shadow: var(--shadow); border-color: transparent }
+.walk-toggle[hidden] { display: none } .walk-toggle[aria-pressed="true"] { background: var(--me); color: var(--me-ink) }
 .walkbar:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; position: absolute; z-index: 860; left: 8px; right: 8px; bottom: 8px; max-width: 460px; background: var(--surface); border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow); border-top: 4px solid var(--pick) }
 .walkbar .wb-top { display: flex; justify-content: space-between; align-items: center; gap: 8px }
 .walkbar .wb-t { font-weight: 700; font-size: 15px }
@@ -363,7 +366,7 @@ a { color: var(--accent) }
 .walkbar .wb-list button { flex: none; max-width: 190px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 34px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: 600 13px/1.2 var(--f-body); cursor: pointer }
 .walkbar .wb-n { margin: 0; font-size: 13px; color: var(--ink-2, var(--ink)) }
 .walkbar .links { display: flex; flex-wrap: wrap; gap: 6px } .walkbar .gbtn { min-height: 38px; padding: 7px 11px; font-size: 13px }
-.mapwrap:has(.walkbar:not([hidden])) :is(.sat-toggle, .walk-toggle, .mapcredit) { display: none }
+.mapwrap:has(.walkbar:not([hidden])) :is(.sat-toggle, .mapcredit) { display: none }
 .pin.picked { outline: 3px solid var(--pick); outline-offset: 1px; opacity: 1 } .pin .b.wk { background: var(--me); color: var(--me-ink) }
 .rt-pick { fill: none; stroke: var(--pick); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .85 }
 .plan-card, .lunch-card { background: var(--surface-2); border-left: 4px solid var(--accent); padding: 16px 20px; margin-bottom: 20px; max-width: 78ch; display: grid; gap: 8px }
@@ -383,6 +386,7 @@ a { color: var(--accent) }
 .food-bar button.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
 .food-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 12px }
 .eat { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; font-size: 14px; min-width: 0 }
+.eat.shut h4 { color: var(--muted) }
 .eat.top { box-shadow: inset 4px 0 0 var(--l3) }
 .eat h4 { font-size: 16px; overflow-wrap: anywhere }
 .eat .meta { display: flex; flex-wrap: wrap; gap: 2px 10px; color: var(--muted); font-size: 13px }
@@ -391,7 +395,7 @@ a { color: var(--accent) }
 .tag.star { color: var(--l3); border-color: currentColor } .tag.today { background: var(--ink); color: var(--bg); border-color: var(--ink) } .tag.warn { color: var(--accent); border-color: currentColor }
 .price { font-weight: 700; letter-spacing: .02em; color: var(--ink); white-space: nowrap } .price i { font-style: normal; opacity: .28 }
 .pin .pr { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); padding: 0 4px; border-radius: 7px; background: var(--ink); color: var(--bg); font: 600 10px/14px var(--f-body) }
-.food-toggle { position: absolute; z-index: 800; right: 10px; top: 138px; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); box-shadow: var(--shadow); border-color: transparent }
+.food-toggle { cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); box-shadow: var(--shadow); border-color: transparent }
 .food-toggle[aria-pressed="true"] { background: var(--l3); color: var(--surface) }
 .alerts { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none } .alerts li { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: 8px; font-size: 14px } .alerts .dt { color: var(--muted); font-size: 13px }
 .safe .quote { border-left: 3px solid var(--line); padding-left: 10px; font-size: 14px }
@@ -447,16 +451,20 @@ a { color: var(--accent) }
     <section id="view-pack" hidden></section>
     <section id="view-map" hidden>
       <div class="mapview">
+        <div class="mapcol">
+          <div class="maptools">
+            <button type="button" class="chip walk-toggle" id="walktoggle" title="Pick several stops and open them as one walk in Google Maps">🧭 Plan a walk</button>
+            <button type="button" class="chip loc-toggle" id="loctoggle" aria-pressed="false" title="Show where you are on the map">📍 Me</button>
+            <button type="button" class="chip food-toggle" id="foodtoggle" aria-pressed="false" title="Show places to eat on the map" hidden>🍽️ Food</button>
+          </div>
         <div class="mapwrap">
           <div id="chart" class="far" role="application" aria-label="Map of the trip"></div>
           <div class="mapbar" id="mapbar"></div>
           <div class="mapsel" id="mapsel" hidden></div>
           <div class="walkbar" id="walkbar" hidden></div>
-          <button type="button" class="chip walk-toggle" id="walktoggle" title="Pick several stops and open them as one walk in Google Maps">🧭 Plan a walk</button>
-          <button type="button" class="chip loc-toggle" id="loctoggle" aria-pressed="false" title="Show where you are on the map">📍 Me</button>
-          <button type="button" class="chip food-toggle" id="foodtoggle" aria-pressed="false" title="Show places to eat on the map" hidden>🍽️ Food</button>
           <button type="button" class="chip sat-toggle" id="sattoggle" aria-pressed="false" title="Switch between the drawn map and satellite photos">🛰️ Satellite</button>
           <div class="mapcredit" id="mapcredit">© OpenStreetMap contributors · Natural Earth</div>
+        </div>
         </div>
         <aside class="pane" id="pane" aria-live="polite"></aside>
       </div>
@@ -476,7 +484,7 @@ a { color: var(--accent) }
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
   var MODES = {
-    walk: { l: "on foot", i: "🚶" }, taxi: { l: "by taxi", i: "🚕" }, car: { l: "by car", i: "🚗" }, shuttle: { l: "by shuttle", i: "🚌" },
+    walk: { l: "on foot", i: "🚶" }, taxi: { l: "by taxi", i: "🚕" }, ride: { l: "by ride-hail", i: "🚗" }, car: { l: "by car", i: "🚗" }, shuttle: { l: "by shuttle", i: "🚌" },
     bus: { l: "by bus", i: "🚌" }, tram: { l: "by tram", i: "🚋" }, metro: { l: "by metro", i: "🚇" }, train: { l: "by train", i: "🚆" },
     ferry: { l: "by ferry", i: "⛴️" }, bike: { l: "by bike", i: "🚲" }, lift: { l: "by lift", i: "🛗" }, ship: { l: "from the ship", i: "⚓" }
   };
@@ -508,7 +516,7 @@ a { color: var(--accent) }
   /*WX_DATA*/
   var WX = { live: null, updated: null, snap: false, tried: false };
   var ADV = { data: null, live: false, tried: false };
-  var state = { view: "days", day: 0, level: {}, sel: null, cluster: null, hz: null, meal: null, price: {}, food: false };
+  var state = { view: "days", day: 0, level: {}, sel: null, cluster: null, hz: null, meal: null, price: {}, diet: null, food: false };
   TRIP.days.forEach(function (d) { if (d.options) state.level[d.n] = d.pick; });
 
   function dayN(n) { return TRIP.days.filter(function (d) { return d.n === n; })[0]; }
@@ -525,7 +533,7 @@ a { color: var(--accent) }
   // Walking estimate: routed metres between stops + allowance per sight (more when you arrive by a ride).
   // Google Maps directions. With no origin, Google starts from the phone's own location.
   // Walking legs ask for walking directions, rides for driving or transit.
-  var GTRAVEL = { walk: "walking", lift: "walking", ship: "walking", taxi: "driving", car: "driving", shuttle: "driving", bus: "transit", tram: "transit", metro: "transit", train: "transit", ferry: "transit", bike: "bicycling" };
+  var GTRAVEL = { walk: "walking", lift: "walking", ship: "walking", taxi: "driving", ride: "driving", car: "driving", shuttle: "driving", bus: "transit", tram: "transit", metro: "transit", train: "transit", ferry: "transit", bike: "bicycling" };
   function gdir(to, from, by) {
     return "https://www.google.com/maps/dir/?api=1" + (from ? "&origin=" + from.ll[0] + "," + from.ll[1] : "") + "&destination=" + to.ll[0] + "," + to.ll[1] + "&travelmode=" + (GTRAVEL[by] || "walking");
   }
@@ -547,7 +555,7 @@ a { color: var(--accent) }
   function walkLabel(d, o) { var mi = walkMiles(d, o); return mi ? "≈ " + dist(mi) : "None"; }
   function rides(o) {
     var out = [], seen = {};
-    o.steps.forEach(function (s) { if (s.by !== "walk" && s.by !== "ship" && !seen[s.by]) { seen[s.by] = 1; out.push(s.by); } });
+    o.steps.forEach(function (s) { if (s.by !== "walk" && s.by !== "ship" && !seen[s.by]) { seen[s.by] = 1; out.push(s.by === "ride" ? "ride-hail" : s.by); } });
     return out.length ? out.join(", ") : "none";
   }
   function meter(n) { var h = ""; for (var i = 1; i <= 4; i++) h += '<i class="' + (i <= n ? "on" : "") + '"></i>'; return '<span class="meter" aria-hidden="true">' + h + "</span>"; }
@@ -575,7 +583,7 @@ a { color: var(--accent) }
   function tm(h, m) { return TRIP.units.clock === 24 ? (h < 10 ? "0" : "") + h + ":" + m : ((h + 11) % 12 + 1) + ":" + m + (h < 12 ? " AM" : " PM"); }
   function clock(t) { return tm(+t.slice(0, 2), t.slice(3, 5)); }
   function hourLbl(h) { return TRIP.units.clock === 24 ? (h < 10 ? "0" : "") + h + ":00" : ((h + 11) % 12 + 1) + (h < 12 ? " AM" : " PM"); }
-  function timeOf(d) { return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+  function timeOf(d) { return tm(d.getHours(), ("0" + d.getMinutes()).slice(-2)); }
   function wxIcon(w, code) {
     var c = code != null ? code : w.code;
     if (c == null) return w.pp >= 30 ? "🌦️" : "🌤️";
@@ -713,7 +721,7 @@ a { color: var(--accent) }
       if (bits.length) out.push("Day " + sp.day + " " + sp.name + ": " + bits.join(", "));
     });
     Object.keys(now.adv).forEach(function (c) { if (BASE.adv[c] != null && BASE.adv[c] !== now.adv[c]) out.push(c + " travel advisory: Level " + BASE.adv[c] + " → Level " + now.adv[c]); });
-    var when = new Date(BASE.t).toLocaleString([], { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+    var when = new Date(BASE.t).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" }) + ", " + timeOf(new Date(BASE.t));
     if (!Object.keys(now.wx).length) return "";
     return '<div class="changes" role="status"><b>' + (out.length ? "Changed since you last looked" : "Nothing important has changed since you last looked") + "</b> <span class=\"wx-note\">(" + esc(when) + " on this device)</span>" +
       (out.length ? "<ul>" + out.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "") + "</div>";
@@ -726,10 +734,10 @@ a { color: var(--accent) }
     var rows = H.list.map(function (x) {
       var w = wxOf(x.s), d = x.d, place = dayName(d);
       return '<button type="button" data-day="' + d.n + '"><span class="d num">Day ' + d.n + " · " + esc(d.label) + " · " + leadTxt(x.s) + "<b>" + esc(place) + "</b></span>" +
-        '<span class="t num">' + wxIcon(w) + " " + dg(w.hi) + " / " + dg(w.lo) + "<small>" + dg2(w.hi) + " / " + dg2(w.lo) + (METRIC ? " F" : " C") + " · feels " + dg(w.flo) + "–" + dg(w.fhi) + "</small></span>" +
+        '<span class="t num">' + wxIcon(w) + " " + dg(w.hi) + " / " + dg(w.lo) + "<small>" + dg2(w.hi) + " / " + dg2(w.lo) + (METRIC ? " F" : " C") + " · feels " + dg(w.flo) + "–" + dg(w.fhi) + " " + PU + "</small></span>" +
         '<span class="r num">' + esc(rangeTxt(w)) + "<small>Rain " + esc(rainTxt(w)) + (w.ens && w.ens.wet != null ? " · wet in " + w.ens.wet + "% of runs" : "") + "</small></span>" + confPill(w, x.s) + "</button>";
     }).join("");
-    var t = WX.updated ? new Date(WX.updated).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "";
+    var t = WX.updated ? timeOf(new Date(WX.updated)) : "";
     var src = live ? (WX.snap ? "Saved forecast" : "<b>● Live</b> · checked " + esc(t) + " · re-checks hourly") : "Typical weather for these dates";
     return '<section class="pack" aria-label="Forecast outlook"><div class="wx-head"><h3 class="sect-h" style="margin:0">Forecast outlook</h3><span class="wx-src">' + src + "</span></div>" +
       '<div class="hz" role="group" aria-label="How far ahead">' + chips + "</div>" + changesHtml() + '<div class="ol">' + rows + "</div>" +
@@ -749,8 +757,8 @@ a { color: var(--accent) }
       W.wet.length ? "Rain looks likely on day " + dayList(W.wet) + ": keep hooded rain jackets" + (TRIP.stroller ? " and the stroller rain cover" : "") + " in the day bag." : "No day looks wet yet. A thin hooded rain jacket each is still worth the space."
     ];
     var half = Math.ceil(days / 2), tops = Math.max(2, Math.ceil(days * 0.62)), low = Math.max(2, Math.ceil(days / 4));
-    var row = function (who, none, wash) { return "<tr><td><b>" + who + "</b></td><td>" + none + "</td><td>" + wash + "</td></tr>"; };
-    var counts = '<table class="counts"><thead><tr><th>Each</th><th>No laundry</th><th>One wash halfway</th></tr></thead><tbody>' +
+    var row = function (who, none, wash) { return "<tr><td><b>" + who + "</b></td><td>" + none + "</td>" + (days > 5 ? "<td>" + wash + "</td>" : "") + "</tr>"; };
+    var counts = '<table class="counts"><thead><tr><th>Each</th><th>No laundry</th>' + (days > 5 ? "<th>One wash halfway</th>" : "") + '</tr></thead><tbody>' +
       (grown ? row("Adult", days + " underwear and socks · " + tops + " tops · " + low + " trousers, shorts or skirts · 1 warm layer · 1 rain jacket", (half + 1) + " underwear and socks · " + Math.max(2, Math.ceil(days * 0.42)) + " tops · 2 bottoms · the rest the same") : "") +
       (young.length ? row("Child (" + young.map(function (t) { return t.age; }).join(" and ") + ")", (days + 2) + " tops, underwear and socks · " + Math.max(2, days - 2) + " bottoms · " + Math.max(1, Math.ceil(days / 4)) + " pyjamas · 1 warm layer · 1 rain jacket", (half + 2) + " tops, underwear and socks · " + Math.max(2, half) + " bottoms · the rest the same") : "") +
       "</tbody></table>";
@@ -814,7 +822,7 @@ a { color: var(--accent) }
   }
   function postHtml(P, a) {
     var mi = hav(P.ll, a.center) / 1609.34;
-    return "<p><b>" + esc(P.name) + '</b></p><p class="wx-note">' + esc(P.addr) + (mi > 3 ? " · about " + Math.round(TRIP.units.distance === "km" ? mi * 1.609 : mi) + " " + TRIP.units.distance + " from " + esc(a.name) : "") + "</p>" +
+    return "<p><b>" + esc(P.name) + '</b></p><p class="wx-note">' + esc(P.addr) + (mi > 12 ? " · about " + Math.round(TRIP.units.distance === "km" ? mi * 1.609 : mi) + " " + TRIP.units.distance + " from " + esc(a.name) : "") + "</p>" +
       "<p>Phone " + tel(P.tel) + "</p>" + (P.after ? "<p>After hours " + tel(P.after) + "</p>" : "") + (P.email ? '<p><a href="mailto:' + esc(P.email) + '">' + esc(P.email) + "</a></p>" : "") +
       (P.note ? '<p class="wx-note">' + esc(P.note) + "</p>" : "") +
       '<p class="wx-note">' + gLink(gdir(P, null, "taxi"), "Directions ↗", "gmini") + " · " + out(P.url, "official page") + ", checked " + esc(fmtDay(P.checked)) + "</p>";
@@ -823,7 +831,7 @@ a { color: var(--accent) }
   // null: the source could not be read. []: it answered and has nothing. Never shown as the same thing.
   function alertsHtml(c) {
     var s = safeOf(c), code = TRIP.countries[c].embassyCode; if (!code) return "";
-    var page = "https://" + code + ".usembassy.gov/category/alert/", h = '<div><p class="wx-sub">US embassy alerts' + oldNote(s, "alerts") + "</p>";
+    var page = "https://" + code + ".usembassy.gov/category/alert/", h = '<div><p class="wx-sub">US embassy alerts and messages' + oldNote(s, "alerts") + "</p>";
     if (!s.alerts) h += ADV.tried ? '<p>Could not be loaded. ' + out(page, "Read them at the embassy") + "</p>" : "<p>Loading…</p>";
     else if (!s.alerts.length) h += "<p>None in the last 60 days. " + out(page, "Earlier alerts") + "</p>";
     else h += '<ul class="alerts">' + s.alerts.map(function (a) { return '<li><span class="dt num">' + esc(fmtDay(a.date).replace(/ \d{4}$/, "")) + "</span>" + out(a.link, a.title) + "</li>"; }).join("") + "</ul>";
@@ -866,7 +874,7 @@ a { color: var(--accent) }
       var a = advOf(c), s = safeOf(c); if (a && a.level > worst) worst = a.level;
       var ps = TRIP.days.filter(function (d) { return d.area && port(d).country === c; }).map(function (d) { return port(d).name; }).filter(function (v, i, arr) { return arr.indexOf(v) === i; });
       return '<div class="' + (a ? "adv" + a.level : "") + '"><b>' + esc(c) + "</b><div>" + advBadge(a, c) + (a && a.reasons ? ' <span class="wx-note">due to ' + esc(a.reasons) + "</span>" : "") +
-        '<p class="wx-note">' + esc(ps.join(", ")) + " · emergencies " + tel(TRIP.countries[c].emergency[0].n) + (s.alerts ? " · " + (s.alerts.length ? s.alerts.length + " embassy alert" + (s.alerts.length > 1 ? "s" : "") + " in the last 60 days" : "no embassy alerts in the last 60 days") : "") + (s.health && s.health.length ? " · " + s.health.length + " CDC health notice" + (s.health.length > 1 ? "s" : "") : "") + "</p></div></div>";
+        '<p class="wx-note">' + esc(ps.join(", ")) + " · emergencies " + tel(TRIP.countries[c].emergency[0].n) + (s.alerts ? " · " + (s.alerts.length ? s.alerts.length + " embassy message" + (s.alerts.length > 1 ? "s" : "") + " in the last 60 days" : "no embassy messages in the last 60 days") : "") + (s.health && s.health.length ? " · " + s.health.length + " CDC health notice" + (s.health.length > 1 ? "s" : "") : "") + "</p></div></div>";
     }).join("");
     var nt = ADV.data && ADV.data.ntas;
     var general = (TRIP.safety || []).concat("Agree on a meeting point at every stop in case anyone gets separated.", "Keep a photo of every passport on two phones, stored offline.");
@@ -891,8 +899,12 @@ a { color: var(--accent) }
   function price(n) { return '<span class="price" title="' + esc(TRIP.priceGuide[n]) + ' per person" aria-label="Price ' + n + ' of 4">' + "$$$$".slice(0, n) + "<i>" + "$$$$".slice(n) + "</i></span>"; }
   function mealNow() { var h = new Date().getHours(); return h < 11 ? "breakfast" : h < 16 ? "lunch" : "dinner"; }
   function isToday(d) { var t = new Date(); return d.date === t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2); }
-  function eatTags(f, today) {
-    return '<div class="tags">' + (today ? '<span class="tag today">Today\'s pick</span>' : "") + (f.top ? '<span class="tag star">★ Highly recommended</span>' : "") + (f.reserve === "required" ? '<span class="tag warn">Booking needed</span>' : f.reserve === "advised" ? '<span class="tag">Book ahead</span>' : "") + (f.diet || []).map(function (x) { return '<span class="tag">' + esc(x) + "</span>"; }).join("") + "</div>";
+  // "closed" lists weekdays ("mon") and dates ("2027-01-01") a place is shut.
+  function shut(pl, d) { var c = pl.closed || []; return c.indexOf(d.wd.toLowerCase()) >= 0 ? "Closed " + new Date(d.date + "T12:00:00Z").toLocaleDateString("en-US", { weekday: "long", timeZone: "UTC" }) + "s" : c.indexOf(d.date) >= 0 ? "Closed on " + d.label : ""; }
+  // Too far to walk from where you sleep: say how far, and offer a ride instead.
+  function fromStay(d, pl) { var a = port(d), st = a.stay && a.places[a.stay]; return st ? hav(st.ll, pl.ll) : 0; }
+  function eatTags(f, today, closed) {
+    return '<div class="tags">' + (closed ? '<span class="tag warn">' + esc(closed) + "</span>" : "") + (today ? '<span class="tag today">Today\'s pick</span>' : "") + (f.top ? '<span class="tag star">★ Highly recommended</span>' : "") + (f.reserve === "required" ? '<span class="tag warn">Booking needed</span>' : f.reserve === "advised" ? '<span class="tag">Book ahead</span>' : "") + (f.diet || []).map(function (x) { return '<span class="tag">' + esc(x) + "</span>"; }).join("") + "</div>";
   }
   function eatBody(pl, withMeals) {
     var f = pl.food;
@@ -902,20 +914,22 @@ a { color: var(--accent) }
     if (!d.area) return "";
     var a = port(d), ids = foodIds(d), M = d.meals || {}; if (!ids.length) return "";
     var have = Object.keys(MEALS).filter(function (m) { return ids.some(function (k) { return a.places[k].food.meals.indexOf(m) >= 0; }); });
-    var meal = state.meal || (isToday(d) ? mealNow() : "lunch"); if (have.indexOf(meal) < 0) meal = have[0];
+    var meal = state.meal || (isToday(d) ? mealNow() : ["lunch", "dinner", "breakfast", "snack"].filter(function (m) { return (M[m] || []).length; })[0] || "lunch"); if (have.indexOf(meal) < 0) meal = have[0];
     var picks = M[meal] || [], anyP = [1, 2, 3, 4].some(function (n) { return state.price[n]; });
     var all = ids.filter(function (k) { return a.places[k].food.meals.indexOf(meal) >= 0; });
-    var list = all.filter(function (k) { return !anyP || state.price[a.places[k].food.price]; });
-    var rank = function (k) { var i = picks.indexOf(k); return i >= 0 ? i - 100 : (a.places[k].zone ? -50 : 0) + (a.places[k].food.top ? 0 : 10) + a.places[k].food.price; };
+    var list = all.filter(function (k) { return (!anyP || state.price[a.places[k].food.price]) && (!state.diet || (a.places[k].food.diet || []).indexOf(state.diet) >= 0); });
+    var diets = []; all.forEach(function (k) { (a.places[k].food.diet || []).forEach(function (x) { if (diets.indexOf(x) < 0) diets.push(x); }); });
+    if (state.diet && diets.indexOf(state.diet) < 0) diets.push(state.diet);
+    var rank = function (k) { var i = picks.indexOf(k); return shut(a.places[k], d) ? 1000 : i >= 0 ? i - 100 : (a.places[k].zone ? -50 : 0) + (a.places[k].food.top ? 0 : 10) + a.places[k].food.price; };
     list.sort(function (x, y) { return rank(x) - rank(y); });
     var tiers = [1, 2, 3, 4].filter(function (n) { return all.some(function (k) { return a.places[k].food.price === n; }); });
     return '<section class="food" id="food" aria-label="Places to eat"><div class="wx-head"><h3 class="sect-h" style="margin:0">Where to eat · ' + esc(a.name) + "</h3></div>" +
-      '<div class="food-bar"><div role="group" aria-label="Meal">' + have.map(function (m) { return '<button type="button" class="chip" data-meal="' + m + '" aria-pressed="' + (m === meal) + '">' + MEALS[m] + "</button>"; }).join("") + '</div><div role="group" aria-label="Price per person">' + [1, 2, 3, 4].map(function (n) { return '<button type="button" class="chip" data-price="' + n + '" aria-pressed="' + !!state.price[n] + '" title="' + esc(TRIP.priceGuide[n]) + ' per person">' + "$$$$".slice(0, n) + "</button>"; }).join("") + "</div></div>" +
+      '<div class="food-bar"><div role="group" aria-label="Meal">' + have.map(function (m) { return '<button type="button" class="chip" data-meal="' + m + '" aria-pressed="' + (m === meal) + '">' + MEALS[m] + "</button>"; }).join("") + '</div><div role="group" aria-label="Price per person">' + [1, 2, 3, 4].map(function (n) { return '<button type="button" class="chip" data-price="' + n + '" aria-pressed="' + !!state.price[n] + '" title="' + esc(TRIP.priceGuide[n]) + ' per person">' + "$$$$".slice(0, n) + "</button>"; }).join("") + "</div>" + (diets.length ? '<div role="group" aria-label="Diet">' + diets.map(function (x) { return '<button type="button" class="chip" data-diet="' + esc(x) + '" aria-pressed="' + (state.diet === x) + '">' + esc(x) + "</button>"; }).join("") + "</div>" : "") + "</div>" +
       '<p class="wx-note">Per person: ' + [1, 2, 3, 4].map(function (n) { return "$$$$".slice(0, n) + " " + esc(TRIP.priceGuide[n]); }).join(" · ") + (M.note ? ". " + esc(M.note) : "") + "</p>" +
       (list.length ? '<div class="food-list">' + list.map(function (k) {
-        var pl = a.places[k];
-        return '<article class="eat' + (pl.food.top ? " top" : "") + '"><h4>' + pl.i + " " + esc(pl.n) + "</h4>" + eatTags(pl.food, picks.indexOf(k) >= 0) + eatBody(pl) + '<p class="lbtns">' + gLink(gdir(pl, null, "walk"), "🚶 Walk there ↗") + '' + (d.options ? '<button type="button" class="btn small ghost" data-go="map" data-place="' + k + '">On our map</button>' : "") + "</p></article>";
-      }).join("") + "</div>" : "<p>Nothing at that price for " + esc(MEALS[meal].toLowerCase()) + " here. Available: " + tiers.map(function (n) { return "$$$$".slice(0, n); }).join(", ") + ".</p>") + "</section>";
+        var pl = a.places[k], no = shut(pl, d), m = fromStay(d, pl), far = m > 2500;
+        return '<article class="eat' + (pl.food.top && !no ? " top" : "") + (no ? " shut" : "") + '"><h4>' + pl.i + " " + esc(pl.n) + "</h4>" + eatTags(pl.food, picks.indexOf(k) >= 0, no) + eatBody(pl) + (far ? '<p class="wx-note">About ' + dist(m / 1609.34) + " from " + esc(a.places[a.stay].n) + "</p>" : "") + '<p class="lbtns">' + gLink(gdir(pl, null, far ? "taxi" : "walk"), far ? "🚗 Ride there ↗" : "🚶 Walk there ↗") + '' + (d.options ? '<button type="button" class="btn small ghost" data-go="map" data-place="' + k + '">On our map</button>' : "") + "</p></article>";
+      }).join("") + "</div>" : "<p>Nothing matches those filters for " + esc(MEALS[meal].toLowerCase()) + " here. Price tiers available: " + tiers.map(function (n) { return "$$$$".slice(0, n); }).join(", ") + ".</p>") + "</section>";
   }
 
   /* ---------- Packing ---------- */
@@ -932,7 +946,8 @@ a { color: var(--accent) }
       main: main, cold: cf(cold.w), coldAt: cold.s, warm: warm.w.fhi, warmAt: warm.s,
       wet: main.filter(function (x) { return isWet(x.w) || (x.w.ens && x.w.ens.wet >= 50); }),
       windy: main.filter(function (x) { return x.w.gust >= 35; }),
-      live: main.filter(function (x) { return x.w.src === "live"; }).length
+      live: main.filter(function (x) { return x.w.src === "live"; }).length,
+      uv: Math.round(Math.max.apply(null, main.map(function (x) { return x.w.uv || 0; })))
     };
   }
   function at(sp) { return "day " + sp.day + ", " + sp.name; }
@@ -940,16 +955,17 @@ a { color: var(--accent) }
   // An item's "when" says which weather makes it worth packing. Any one condition is enough; temperatures are in °F.
   function needed(it, W) {
     var c = it.when; if (!c || !W) return true;
-    return (c.coldBelow != null && W.cold < c.coldBelow) || (c.warmAbove != null && W.warm > c.warmAbove) || (c.wetDays != null && W.wet.length >= c.wetDays) || (c.windyDays != null && W.windy.length >= c.windyDays);
+    return (c.coldBelow != null && W.cold < c.coldBelow) || (c.warmAbove != null && W.warm > c.warmAbove) || (c.wetDays != null && W.wet.length >= c.wetDays) || (c.windyDays != null && W.windy.length >= c.windyDays) || (c.uvAbove != null && W.uv > c.uvAbove);
   }
   // Averages cannot promise a dry or calm day, so rain and wind items stay on the list until every day has a forecast.
-  function early(it, W) { return !!it.when && !!W && W.live < W.main.length && (it.when.wetDays != null || it.when.windyDays != null) && !needed(it, W); }
+  function early(it, W) { return !!it.when && !!W && W.live < W.main.length && (it.when.wetDays != null || it.when.windyDays != null || it.when.uvAbove != null) && !needed(it, W); }
   function because(it, W) {
     var c = it.when, b = [];
     if (c.coldBelow != null) b.push("coldest it feels is " + dg(W.cold) + " (" + at(W.coldAt) + ")");
     if (c.warmAbove != null) b.push("warmest it feels is " + dg(W.warm) + " (" + at(W.warmAt) + ")");
     if (c.wetDays != null) b.push(W.wet.length ? "wet: day " + dayList(W.wet) : "no day looks wet");
     if (c.windyDays != null) b.push(W.windy.length ? "very windy: day " + dayList(W.windy) : "no very windy day");
+    if (c.uvAbove != null) b.push(W.uv ? "strongest sun is UV " + W.uv : "no sun forecast yet");
     if (early(it, W)) b = ["the forecast does not reach every day yet; look again in the last week"];
     var t = b.join("; "); return t.charAt(0).toUpperCase() + t.slice(1) + "." + (it.why ? " " + it.why : "");
   }
@@ -959,7 +975,7 @@ a { color: var(--accent) }
   function renderPack() {
     var P = PACK.filter(function (p) { return p.id === PK_PERSON; })[0]; if (!P) return;
     var W = tripWx(), ticks = packTicks(P.id), done = 0, total = 0, rows = "";
-    var t = WX.updated ? new Date(WX.updated).toLocaleString([], { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }) : "";
+    var t = WX.updated ? new Date(WX.updated).toLocaleDateString([], { day: "numeric", month: "short" }) + ", " + timeOf(new Date(WX.updated)) : "";
     var src = W && W.live ? (WX.snap ? "Saved forecast" : "<b>● Live forecast</b> · checked " + esc(t) + " · re-checks hourly") : "Typical weather for these dates";
     var people = PACK.map(function (p) { return '<button type="button" class="chip" data-person="' + p.id + '" aria-pressed="' + (p.id === P.id) + '">' + esc(p.name) + "</button>"; }).join("");
     var wx = !W ? "" : '<section class="pk-card"><div class="wx-head"><h3 class="sect-h" style="margin:0">Weather check</h3><span class="wx-src">' + src + "</span></div>" +
@@ -1006,7 +1022,7 @@ a { color: var(--accent) }
       var o = d.options.filter(function (x) { return x.level === d.pick; })[0];
       return '<tr data-day="' + d.n + '"><td class="num">' + d.n + "</td><td>" + esc(d.label) + '</td><td class="port"><button type="button" data-day="' + d.n + '">' + esc(port(d).name) + '</button><div class="sub" style="font-family:var(--f-body);font-weight:400">' + esc(d.headline) + '</div></td><td class="num" style="white-space:nowrap">' + esc(d.hours) + "</td><td>" + wxCell(d) + '</td><td class="lv' + d.pick + '"><span class="lvl">Level ' + d.pick + "</span> " + meter(d.pick) + '<div class="sub">' + esc(o.title) + '</div></td><td><b>' + esc(d.must.title) + "</b></td></tr>";
     }).join("");
-    var lg = [1, 2, 3, 4].map(function (n) { return '<div class="lv' + n + '"><b>' + n + " · " + esc(LEVELS[n].name) + "</b><span>" + esc(LEVELS[n].blurb) + "</span></div>"; }).join("");
+    var lg = [1, 2, 3, 4].filter(function (n) { return TRIP.days.some(function (d) { return (d.options || []).some(function (o) { return o.level === n; }); }); }).map(function (n) { return '<div class="lv' + n + '"><b>' + n + " · " + esc(LEVELS[n].name) + "</b><span>" + esc(LEVELS[n].blurb) + "</span></div>"; }).join("");
     var stops = TRIP.days.filter(function (d) { return d.type === "stop"; }).map(function (d) { return d.area; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).length;
     return '<div class="dayhead"><p class="eyebrow num">' + esc(TRIP.days[0].label) + " – " + esc(TRIP.days[TRIP.days.length - 1].label) + "</p><h2>" + esc(TRIP.tagline || TRIP.days.length + " days, " + stops + " " + (stops === 1 ? T.stop : T.stops)) + '</h2><p class="intro">' + esc(TRIP.intro || "Every day out has a must-see, places to eat at different prices, and plans graded by effort. Pick a day above, or open the map to see a plan drawn out stop by stop.") + "</p></div>" +
       '<div class="legend">' + lg + "</div>" +
@@ -1053,7 +1069,7 @@ a { color: var(--accent) }
   function stopCard(d, pid, stepIdx, o) {
     var pl = place(d, pid), h = '<div class="stopcard">';
     if (stepIdx != null) h += '<p class="todo">' + esc(o.steps[stepIdx].t) + "</p>";
-    h += pl.food ? eatTags(pl.food, false) + eatBody(pl, true) : "<p>" + esc(pl.d) + "</p>";
+    h += pl.food ? eatTags(pl.food, false, shut(pl, d)) + eatBody(pl, true) : "<p>" + esc(pl.d) + "</p>";
     if (pl.k && !pl.food) h += '<div class="kid"><span aria-hidden="true">' + (KIDS.length ? "🧒" : "💡") + "</span><span><b>" + (KIDS.length ? "For the kids." : "Tip.") + "</b> " + esc(pl.k) + "</span></div>";
     h += '<div class="links">' + dirLinks(d, pid, stepIdx, o) + "</div></div>";
     return h;
@@ -1299,7 +1315,7 @@ a { color: var(--accent) }
   }
   function walkBar(d) {
     var el = $("#walkbar"), tg = $("#walktoggle"), n = WALK.ids.length;
-    tg.hidden = !d; tg.textContent = n ? "🧭 My walk (" + n + ")" : "🧭 Plan a walk";
+    tg.hidden = !d; tg.setAttribute("aria-pressed", String(WALK.on)); tg.textContent = n ? "🧭 My walk (" + n + ")" : "🧭 Plan a walk";
     if (!d || !WALK.on) { el.hidden = true; el.innerHTML = ""; return; }
     var old = $(".wb-list", el), sx = old ? old.scrollLeft : 0, hops = walkHops(d);
     var mi = hops.reduce(function (t, h) { return t + h.m; }, 0) / 1609.34, far = hops.some(function (h) { return h.m > 5000; });
@@ -1417,7 +1433,7 @@ a { color: var(--accent) }
   function go(ch) {
     var dayChanged = false;
     if (ch.view) state.view = ch.view;
-    if (ch.day != null && ch.day !== state.day) { state.day = ch.day; state.sel = null; state.cluster = null; dayChanged = true; }
+    if (ch.day != null && ch.day !== state.day) { state.day = ch.day; state.sel = null; state.cluster = null; state.meal = null; state.price = {}; dayChanged = true; } // a diet stays chosen: it belongs to the person, not the day
     if (ch.level != null && state.day) { if (state.level[state.day] !== ch.level) { state.cluster = null; if (!("sel" in ch)) state.sel = null; } state.level[state.day] = ch.level; }
     if ("sel" in ch) state.sel = ch.sel;
     if (ch.sel) WALK.on = false;
@@ -1451,7 +1467,7 @@ a { color: var(--accent) }
 
   document.addEventListener("click", function (e) {
     if (e.target.closest("#pk-print")) return window.print();
-    if (e.target.closest("#walktoggle")) { WALK.on = true; return go({ sel: null }); }
+    if (e.target.closest("#walktoggle")) { WALK.on = !WALK.on; return go({ sel: null }); }
     if (e.target.closest("#ms-walk")) {
       var wk = state.sel.p; WALK.on = true; go({ sel: null });
       if (WALK.ids.indexOf(wk) < 0) walkTap(wk);
@@ -1460,6 +1476,7 @@ a { color: var(--accent) }
     if (e.target.closest("#foodtoggle")) { state.food = !state.food; if (!state.food && state.sel && state.sel.i == null && place(dayN(state.day), state.sel.p).food) state.sel = null; renderPane(); return renderMap(); }
     if (e.target.closest("#step-copy")) { var sc = e.target.closest("#step-copy"); return void (navigator.clipboard ? navigator.clipboard.writeText($("#step-text").textContent) : Promise.reject()).then(function () { sc.textContent = "Copied"; }, function () { sc.textContent = "Select the text above to copy it"; }); }
     var mb = e.target.closest("[data-meal]"); if (mb) { state.meal = mb.getAttribute("data-meal"); return renderDays(); }
+    var db = e.target.closest("[data-diet]"); if (db) { var dv = db.getAttribute("data-diet"); state.diet = state.diet === dv ? null : dv; return renderDays(); }
     var pb = e.target.closest("[data-price]"); if (pb) { var pn = pb.getAttribute("data-price"); state.price[pn] = !state.price[pn]; return renderDays(); }
     if (e.target.closest("#wb-x")) { WALK.on = false; return renderMap(); }
     if (e.target.closest("#wb-clear")) return walkSet([]);

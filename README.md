@@ -23,7 +23,7 @@ It will ask who is going, where you are staying, what is booked, how far people 
 
 - **Day plans** in up to four effort levels, so there is always a lighter version for a tired or rainy day.
 - **Live weather**, hour by hour, with a confidence rating and what to wear. Until the forecast reaches your dates it shows the ten-year average.
-- **Where to eat** for breakfast, lunch, dinner and snacks, from **$ to $$$$**, with highly recommended picks, what to order and whether to book.
+- **Where to eat** for breakfast, lunch, dinner and snacks, from **$ to $$$$**, with highly recommended picks, what to order, whether to book, diet filters, and a clear tag on anything closed that day.
 - **Official safety information**, re-read every hour:
   - US State Department advisory level for each country
   - US embassy alerts, the same ones STEP members are emailed

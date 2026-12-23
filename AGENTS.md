@@ -25,7 +25,7 @@ Work through `trip/intake.md`. Ask in small groups, four or five questions at a 
 
 ### 3. Research
 For each area:
-- **Places**: the must-sees and things that fit their interests, ages, walking limit and season. Check closing days against the actual dates, and look for closures and renovations.
+- **Places**: the must-sees and things that fit their interests, ages, walking limit and season. Record closing days in `"closed"`; the checker then compares them with your dates. Look for closures and renovations too.
 - **Food**: for breakfast, lunch and dinner, at least two price tiers and at least one highly recommended place each area. Aim for six to ten. Respect every allergy and diet: only write "vegan" or "gluten-free" if the restaurant says so itself. `"top": true` needs a real reason in `"why"`: a guide listing, an award, or a consistent recommendation from more than one independent source.
 - **Safety**: follow [docs/SAFETY.md](docs/SAFETY.md). Embassy contacts come from the embassy's own page, read today.
 
@@ -37,7 +37,7 @@ Every field is described in [docs/TRIP-DATA.md](docs/TRIP-DATA.md); the sample i
 npm run check
 npm run geocheck
 ```
-Fix every error. Read every warning and fix it or tell the person why it stays. For places `geocheck` cannot find, set `"q"` to a better search, or open the place on a map and compare. Do not move a pin just to silence the check.
+Fix every error. Read every warning and fix it or tell the person why it stays. For places `geocheck` cannot find, set `"q"` to a better search, or open the place on a map and compare. Do not move a pin just to silence the check. "ADDRESS ONLY" means the street was found but not the restaurant: confirm it from its own site or a recent listing.
 
 ### 6. Build and look
 ```bash
@@ -47,7 +47,7 @@ npm run local
 ```
 `npm run map` can take several minutes when OpenStreetMap is busy; run it again and it carries on. If Python is missing, skip it.
 
-Open the link and look at the result at phone width (375 px): the overview, every day, every day's map, and packing. Check that pins sit where they should, restaurants match the meal and price filters, and each safety card shows a level, alerts and an embassy. If the build warns that a safety source could not be read, fix that name in `countries`. Then show the person and change what they want changed.
+The link works once; restart `npm run local` for a new one. Run one preview at a time, because previews on one computer share a sign-in. Open the link and look at the result at phone width (375 px): the overview, every day, every day's map, and packing. Check that pins sit where they should, restaurants match the meal and price filters, and each safety card shows a level, alerts and an embassy. If the build warns that a safety source could not be read, fix that name in `countries`. Then show the person and change what they want changed.
 
 ### 7. Publish
 Follow [docs/HOSTING.md](docs/HOSTING.md) for the host they chose. Afterwards prove the lock works: a request without signing in must return 401.

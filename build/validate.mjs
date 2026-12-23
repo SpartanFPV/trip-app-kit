@@ -2,10 +2,12 @@
 import { loadTrip, isDate, addDays, hav } from "./load.mjs";
 import { pathToFileURL } from "node:url";
 
-export const MODES = ["walk", "taxi", "car", "shuttle", "bus", "tram", "metro", "train", "ferry", "bike", "lift", "ship"];
+export const MODES = ["walk", "taxi", "ride", "car", "shuttle", "bus", "tram", "metro", "train", "ferry", "bike", "lift", "ship"];
 export const MEALS = ["breakfast", "lunch", "dinner", "snack"];
 const isLL = (x) => Array.isArray(x) && x.length === 2 && x.every(Number.isFinite) && Math.abs(x[0]) <= 90 && Math.abs(x[1]) <= 180 && !(x[0] === 0 && x[1] === 0);
 const isTz = (z) => { try { new Intl.DateTimeFormat("en", { timeZone: z }); return typeof z === "string"; } catch { return false; } };
+const DAYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
+const shut = (p, date) => !!p?.closed?.length && isDate(date) && (p.closed.includes(date) || p.closed.includes(DAYS[new Date(date + "T12:00:00Z").getUTCDay()]));
 const isUrl = (u) => typeof u === "string" && /^https:\/\/\S+$/.test(u);
 
 export function validate(trip) {
@@ -49,7 +51,7 @@ export function validate(trip) {
     if (!a.places || !Object.keys(a.places).length) { E(`${at}.places: empty`); continue; }
     if (a.stay && !a.places[a.stay]) E(`${at}.stay: "${a.stay}" is not one of its places`);
     if (!a.tips?.length) W(`${at}.tips: no local safety tips`);
-    const got = {}, tiers = new Set();
+    const got = {}, tiers = new Set(), unsure = [];
     for (const [pid, p] of Object.entries(a.places)) {
       const pa = `${at}.places.${pid}`;
       if (!/^[a-z][a-z0-9_]*$/.test(pid)) E(`${pa}: ids are lowercase letters, digits and underscores`);
@@ -57,6 +59,8 @@ export function validate(trip) {
       if (!isLL(p.ll)) { E(`${pa}.ll: needs [latitude, longitude]`); continue; }
       if (isLL(a.center) && hav(p.ll, a.center) > 25000 && !p.zone) E(`${pa}: ${Math.round(hav(p.ll, a.center) / 1000)} km from ${a.name}. If that is right, give it a "zone" name; if not, fix "ll"`);
       if (p.url && !isUrl(p.url)) E(`${pa}.url: must start with https://`);
+      if (p.closed && (!Array.isArray(p.closed) || p.closed.some((x) => !DAYS.includes(x) && !isDate(x)))) E(`${pa}.closed: a list of weekdays ("mon") or dates`);
+      if (p.food && !p.closed) unsure.push(pid);
       if (p.food) {
         const f = p.food;
         if (![1, 2, 3, 4].includes(f.price)) E(`${pa}.food.price: 1 to 4 ($ to $$$$)`);
@@ -68,6 +72,7 @@ export function validate(trip) {
         if (f.reserve && !["no", "advised", "required"].includes(f.reserve)) E(`${pa}.food.reserve: "no", "advised" or "required"`);
       }
     }
+    if (unsure.length) W(`${at}: closing days not confirmed for ${unsure.join(", ")}. Set "closed" to the days, or [] if open daily`);
     if (trip.days.some((d) => d.area === id && d.options)) {
       for (const m of ["breakfast", "lunch", "dinner"]) if (!got[m]) W(`${at}: nowhere to eat ${m}`);
       if (tiers.size < 2) W(`${at}: restaurants cover ${tiers.size} price tier(s); offer a cheaper and a dearer choice`);
@@ -93,12 +98,12 @@ export function validate(trip) {
     for (const m of Object.keys(d.meals || {})) {
       if (m === "note") continue;
       if (!MEALS.includes(m)) { E(`${at}.meals: "${m}" is not a meal`); continue; }
-      d.meals[m].forEach((p) => { has(p, m); if (a?.places[p] && !a.places[p].food) E(`${at}: ${m} "${p}" has no food details`); });
+      d.meals[m].forEach((p) => { has(p, m); if (a?.places[p] && !a.places[p].food) E(`${at}: ${m} "${p}" has no food details`); if (shut(a?.places[p], d.date)) E(`${at}: ${m} pick "${p}" is closed that day`); });
     }
     if (!d.options) { if (!d.ideas?.length) E(`${at}: give it "options" (plans) or, for a rest or travel day, "ideas"`); return; }
     if (!a) return E(`${at}: a day with options needs an area`);
     str(d, "hours", at);
-    if (!d.must?.title || !d.must?.text) E(`${at}.must: needs place, title and text`); else has(d.must.place, "must-see");
+    if (!d.must?.title || !d.must?.text) E(`${at}.must: needs place, title and text`); else { has(d.must.place, "must-see"); if (shut(a.places[d.must.place], d.date)) E(`${at}: the must-see "${d.must.place}" is closed that day`); }
     const levels = d.options.map((o) => o.level);
     if (levels.some((n, j) => ![1, 2, 3, 4].includes(n) || (j && n <= levels[j - 1]))) E(`${at}: option levels must be 1 to 4, easiest first, no repeats`);
     if (!levels.includes(d.pick)) E(`${at}.pick: ${d.pick} is not one of its option levels`);
@@ -108,7 +113,7 @@ export function validate(trip) {
       for (const k of ["title", "sum", "time"]) str(o, k, oa);
       if (!o.steps?.length) return E(`${oa}: no steps`);
       o.steps.forEach((s, j) => {
-        has(s.p, "step"); str(s, "t", `${oa} step ${j + 1}`);
+        has(s.p, "step"); if (shut(a.places[s.p], d.date)) E(`${oa} step ${j + 1}: "${s.p}" is closed that day`); str(s, "t", `${oa} step ${j + 1}`);
         if (!MODES.includes(s.by)) E(`${oa} step ${j + 1}: "by" must be one of ${MODES.join(", ")}`);
         const p = a.places[o.steps[j - 1]?.p], q = a.places[s.p];
         if (j && s.by === "walk" && isLL(p?.ll) && isLL(q?.ll) && hav(p.ll, q.ll) > 3500) W(`${oa} step ${j + 1}: a ${(hav(p.ll, q.ll) / 1000).toFixed(1)} km walk in a straight line`);
@@ -122,7 +127,7 @@ export function validate(trip) {
     (p.groups || []).forEach((g) => (g.items || []).forEach((it) => {
       if (!it.id || !it.t) E(`packing ${p.name} / ${g.h}: every item needs id and t`);
       if (seen.has(it.id)) E(`packing ${p.name}: item id "${it.id}" is used twice`); seen.add(it.id);
-      for (const k of Object.keys(it.when || {})) if (!["coldBelow", "warmAbove", "wetDays", "windyDays"].includes(k)) E(`packing ${p.name} / ${it.id}: unknown condition "${k}"`);
+      for (const k of Object.keys(it.when || {})) if (!["coldBelow", "warmAbove", "wetDays", "windyDays", "uvAbove"].includes(k)) E(`packing ${p.name} / ${it.id}: unknown condition "${k}"`);
     }));
   });
   if (!trip.packing?.length) W("packing: no packing lists, so the Packing tab is hidden");
