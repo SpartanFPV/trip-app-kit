@@ -1453,7 +1453,7 @@ a { color: var(--accent) }
     var name = state.view === "pack" ? "packing" : state.view === "days" ? (state.day ? "day-" + state.day : "overview") : (state.day ? "map-" + state.day : "map");
     try { if (location.hash.slice(1) !== name) history.replaceState(null, "", "#" + name); } catch (e) {}
     if (ch.scrollTo) { var t = document.getElementById(ch.scrollTo); if (t) t.scrollIntoView({ block: "start", behavior: "auto" }); }
-    else if ((ch.view || dayChanged) && state.view !== "pack") { var top = $(".rail").getBoundingClientRect().top; if (top <= 1) window.scrollTo(0, $(".rail").offsetTop); }
+    else if ((ch.view || dayChanged) && state.view !== "pack") { var y = $("main").getBoundingClientRect().top + window.scrollY - $(".rail").offsetHeight - 16; if (window.scrollY > y) window.scrollTo(0, y); } // measured from main: the rail is sticky, so its own offset moves with the scroll
   }
   function fromHash() {
     var h = location.hash.slice(1), m;
