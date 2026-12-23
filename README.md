@@ -34,6 +34,7 @@ It will ask who is going, where you are staying, what is booked, how far people 
   - local emergency numbers, and a STEP panel with your trip details ready to copy
 - **A phone map** with your location, a direction beam, satellite view and restaurant pins. Tap stops in any order and open the whole walk in **Google Maps**.
 - **Packing lists** per person, checked against the forecast.
+- **Light, medium and dark** colors, or match the phone. Each person's choice is remembered on their device.
 - **A private login**, with an optional passphrase per person.
 
 It works for city breaks, multi-stop trips and cruises. Units, clock and words follow your settings.

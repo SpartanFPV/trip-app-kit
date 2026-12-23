@@ -6,28 +6,60 @@
 <meta name="robots" content="noindex,nofollow">
 <title><!--TITLE--></title>
 <meta name="apple-mobile-web-app-title" content="<!--TITLE-->">
+<script>
+/* Light, medium or dark. "auto" follows the phone (light or dark). Runs before the first paint, so the page never flashes. */
+var THEME = (function () {
+  var KEY = "trip-theme", mq = window.matchMedia("(prefers-color-scheme: dark)"), pick = "auto";
+  try { pick = localStorage.getItem(KEY) || "auto"; } catch (e) { /* private mode */ }
+  function apply() {
+    var t = /^(light|medium|dark)$/.test(pick) ? pick : mq.matches ? "dark" : "light", root = document.documentElement;
+    root.setAttribute("data-theme", t);
+    var m = document.querySelector('meta[name="theme-color"]');
+    if (!m) { m = document.createElement("meta"); m.name = "theme-color"; document.head.appendChild(m); }
+    m.content = { light: "#edf2f5", medium: "#34475c", dark: "#0b1622" }[t]; /* each theme's --bg, for the phone's status bar */
+  }
+  if (mq.addEventListener) mq.addEventListener("change", apply);
+  apply();
+  return { get: function () { return /^(light|medium|dark)$/.test(pick) ? pick : "auto"; }, set: function (v) { pick = v; try { localStorage.setItem(KEY, v); } catch (e) { /* private mode */ } apply(); } };
+})();
+</script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Inter:wght@400;500;600&display=swap">
 <style>
 /* Layout concept: a daily planner. A day rail across the top drives two views:
    the written plan for the day, and the chart of that day with a detail pane on the right. */
-:root {
-  --bg: #edf2f5; --surface: #ffffff; --surface-2: #f5f8fa; --ink: #10233b; --muted: #55677b; --line: #d2dce4;
-  --accent: #c2304a; --accent-ink: #ffffff; --accent-soft: #fbe9ec;
-  --l1: #23857b; --l2: #3672bf; --l3: #b9770f; --l4: #c2304a;
-  --adv1: #23857b; --adv2: #9a6a00; --adv3: #c0570e; --adv4: #c2304a;
-  --sea: #cde3ee; --land: #f3eddd; --coast: #9db6c5; --road: #ffffff; --road-major: #efcf7c; --park: #cfe4c2; --beach: #f1dc9c; --track: #5b7f99;
-  --pin: #ffffff; --pin-ink: #10233b; --shadow: 0 1px 2px rgba(16,35,59,.10), 0 6px 18px rgba(16,35,59,.08);
+/* Three themes. Each is one full set of tokens; rules below use the tokens, never a color of their own (print and the satellite backdrop aside). Measured by npm run contrast. */
+/* theme: light */ :root {
+  --bg: #edf2f5; --surface: #ffffff; --surface-2: #f5f8fa; --ink: #10233b; --muted: #526478; --line: #d2dce4; --ctl: #74879a;
+  --accent: #b92a44; --accent-ink: #ffffff; --accent-soft: #fbe9ec;
+  --l1: #17716a; --l2: #2b63ab; --l3: #8a5600; --l4: #b92a44;
+  --adv1: #17716a; --adv2: #8a5600; --adv3: #ad4a06; --adv4: #b92a44;
+  --sea: #cde3ee; --land: #f3eddd; --coast: #9db6c5; --road: #ffffff; --road-major: #efcf7c; --park: #cfe4c2; --beach: #f1dc9c; --track: #4f7490;
+  --pin: #ffffff; --pin-ink: #10233b; --me: #1a6ad6; --me-ink: #ffffff; --pick: #1a6ad6; --stale: #66737f;
+  --shadow: 0 1px 2px rgba(16,35,59,.10), 0 6px 18px rgba(16,35,59,.08);
   --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --f-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-@media (prefers-color-scheme: dark) { :root {
-  --bg: #0b1622; --surface: #132235; --surface-2: #182a40; --ink: #e9eff6; --muted: #9fb1c5; --line: #26394f;
+  color-scheme: light }
+@media screen {
+/* theme: medium */ :root[data-theme="medium"] {
+  --bg: #34475c; --surface: #3e546b; --surface-2: #445b74; --ink: #f7fafd; --muted: #d3deea; --line: #5d758f; --ctl: #a3b6c9;
+  --accent: #ffc4cd; --accent-ink: #2b0d14; --accent-soft: #5a4456;
+  --l1: #97e4da; --l2: #c2dbfc; --l3: #f8d391; --l4: #ffc4cd;
+  --adv1: #97e4da; --adv2: #f8d391; --adv3: #ffc49a; --adv4: #ffc4cd;
+  --sea: #2d4d69; --land: #526679; --coast: #7f95aa; --road: #6d8196; --road-major: #a39a6c; --park: #4b7562; --beach: #857b5c; --track: #a9c6dc;
+  --pin: #34475c; --pin-ink: #f7fafd; --me: #a5d0ff; --me-ink: #0b1f36; --pick: #a5d0ff; --stale: #c3ccd5;
+  --shadow: 0 1px 2px rgba(0,0,0,.25), 0 6px 18px rgba(0,0,0,.2);
+  color-scheme: dark }
+/* theme: dark */ :root[data-theme="dark"] {
+  --bg: #0b1622; --surface: #132235; --surface-2: #182a40; --ink: #e9eff6; --muted: #9fb1c5; --line: #26394f; --ctl: #5f7894;
   --accent: #ff7088; --accent-ink: #1a0a0e; --accent-soft: #3a1b25;
   --l1: #4fc2b6; --l2: #74a8ee; --l3: #e6ac4a; --l4: #ff7088;
   --adv1: #4fc2b6; --adv2: #e6ac4a; --adv3: #f08a4b; --adv4: #ff7088;
   --sea: #0f2a41; --land: #26374a; --coast: #40566d; --road: #3b4e64; --road-major: #7d7550; --park: #23473a; --beach: #5b5335; --track: #7fa3bd;
-  --pin: #1b2f47; --pin-ink: #e9eff6; --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
-  color-scheme: dark } }
+  --pin: #1b2f47; --pin-ink: #e9eff6; --me: #1a6ad6; --me-ink: #ffffff; --pick: #58a0ff; --stale: #7b8794;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.35);
+  color-scheme: dark }
+}
+
 /*LEAFLET_CSS*/
 [hidden] { display: none !important }
 
@@ -298,7 +330,7 @@ a { color: var(--accent) }
 }
 /* Phones: the Day plans / Map / Packing switch becomes a tab bar along the bottom, always in reach. */
 @media (max-width: 620px) {
-  .switch { position: fixed; z-index: 1000; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(10px, env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(3, 1fr); box-shadow: 0 4px 24px rgba(16,35,59,.22); padding: 4px }
+  .switch { position: fixed; z-index: 1000; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(10px, env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(3, 1fr); box-shadow: var(--shadow); padding: 4px }
   .switch button { padding: 11px 6px; font-size: 15px }
   .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) }
   .rail button { min-width: 84px; padding: 6px 10px 7px }
@@ -313,17 +345,17 @@ a { color: var(--accent) }
 .stopcard .links { gap: 8px }
 .lbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 .loc-toggle { position: absolute; z-index: 800; right: 10px; top: 96px; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); box-shadow: var(--shadow); border-color: transparent }
-.loc-toggle[aria-pressed="true"] { background: #1a73e8; color: #fff }
-.loc-dot { position: absolute; transform: translate(-50%, -50%); width: 18px; height: 18px; border-radius: 50%; background: #1a73e8; border: 3px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25), var(--shadow) }
-.loc-beam { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; opacity: 0; pointer-events: none; transition: transform .12s linear, opacity .2s; background: radial-gradient(circle, rgba(26,115,232,.8) 8px, rgba(26,115,232,.45) 34px, rgba(26,115,232,0) 60px); clip-path: polygon(50% 50%, 18% 0, 82% 0) }
+.loc-toggle[aria-pressed="true"] { background: var(--me); color: var(--me-ink) }
+.loc-dot { position: absolute; transform: translate(-50%, -50%); width: 18px; height: 18px; border-radius: 50%; background: var(--me); border: 3px solid var(--me-ink); box-shadow: 0 0 0 1px rgba(0,0,0,.25), var(--shadow) }
+.loc-beam { position: absolute; left: -60px; top: -60px; width: 120px; height: 120px; opacity: 0; pointer-events: none; transition: transform .12s linear, opacity .2s; background: radial-gradient(circle, color-mix(in srgb, var(--pick) 80%, transparent) 8px, color-mix(in srgb, var(--pick) 45%, transparent) 34px, transparent 60px); clip-path: polygon(50% 50%, 18% 0, 82% 0) }
 .loc-beam.on { opacity: 1 }
-.stale .loc-dot { background: #7b8794 } .stale .loc-beam { display: none }
-.loc-ring { fill: #1a73e8; fill-opacity: .12; stroke: #1a73e8; stroke-opacity: .5; stroke-width: 1 }
+.stale .loc-dot { background: var(--stale) } .stale .loc-beam { display: none }
+.loc-ring { fill: var(--pick); fill-opacity: .12; stroke: var(--pick); stroke-opacity: .5; stroke-width: 1 }
 .mapsel { display: none }
 /* Build-your-own walk: tap pins in order, then hand the whole route to Google Maps. */
 .walk-toggle { position: absolute; z-index: 800; right: 10px; top: 54px; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink); box-shadow: var(--shadow); border-color: transparent }
 .walk-toggle[hidden] { display: none }
-.walkbar:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; position: absolute; z-index: 860; left: 8px; right: 8px; bottom: 8px; max-width: 460px; background: var(--surface); border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow); border-top: 4px solid #1a73e8 }
+.walkbar:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; position: absolute; z-index: 860; left: 8px; right: 8px; bottom: 8px; max-width: 460px; background: var(--surface); border-radius: 12px; padding: 10px 12px; box-shadow: var(--shadow); border-top: 4px solid var(--pick) }
 .walkbar .wb-top { display: flex; justify-content: space-between; align-items: center; gap: 8px }
 .walkbar .wb-t { font-weight: 700; font-size: 15px }
 .walkbar .wb-x { border: 0; background: var(--surface-2); color: var(--ink); border-radius: 50%; width: 36px; height: 36px; flex: none; font-size: 15px; cursor: pointer }
@@ -332,13 +364,13 @@ a { color: var(--accent) }
 .walkbar .wb-n { margin: 0; font-size: 13px; color: var(--ink-2, var(--ink)) }
 .walkbar .links { display: flex; flex-wrap: wrap; gap: 6px } .walkbar .gbtn { min-height: 38px; padding: 7px 11px; font-size: 13px }
 .mapwrap:has(.walkbar:not([hidden])) :is(.sat-toggle, .walk-toggle, .mapcredit) { display: none }
-.pin.picked { outline: 3px solid #1a73e8; outline-offset: 1px; opacity: 1 } .pin .b.wk { background: #1a73e8; color: #fff }
-.rt-pick { fill: none; stroke: #1a73e8; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .85 }
+.pin.picked { outline: 3px solid var(--pick); outline-offset: 1px; opacity: 1 } .pin .b.wk { background: var(--me); color: var(--me-ink) }
+.rt-pick { fill: none; stroke: var(--pick); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-opacity: .85 }
 .plan-card, .lunch-card { background: var(--surface-2); border-left: 4px solid var(--accent); padding: 16px 20px; margin-bottom: 20px; max-width: 78ch; display: grid; gap: 8px }
 .plan-card ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
 .plan-card li { display: grid; grid-template-columns: 4.6em 1fr; gap: 10px }
 .plan-card .tm { font-weight: 700; font-variant-numeric: tabular-nums }
-.lunch-card .lopt { border-top: 1px solid var(--line, rgba(127,127,127,.25)); padding-top: 10px; display: grid; gap: 4px }
+.lunch-card .lopt { border-top: 1px solid var(--line); padding-top: 10px; display: grid; gap: 4px }
 .lunch-card .lopt h4 { margin: 0; font-size: 1rem }
 .lunch-card .lopt p { margin: 0 }
 .lunch-card .lmeta { color: var(--muted); font-size: .92em }
@@ -365,6 +397,22 @@ a { color: var(--accent) }
 .safe .quote { border-left: 3px solid var(--line); padding-left: 10px; font-size: 14px }
 .safe pre { margin: 0; white-space: pre-wrap; font: inherit; font-size: 14px; background: var(--surface-2); border-radius: 8px; padding: 10px 12px }
 .banner { background: var(--accent-soft); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px }
+.safe a.gbtn:not(.ghost) { color: var(--bg) }
+/* Control outlines are strong enough to see in every theme; dividers stay quiet. */
+:is(button.chip, .btn.ghost, .gbtn.ghost, .switch, .rail button, .wb-list button, .theme-btn):not([aria-pressed="true"], [aria-current="true"]) { border-color: var(--ctl) }
+.leaflet-bar a, .leaflet-bar a:hover, .leaflet-bar a.leaflet-disabled { background: var(--surface); color: var(--ink); border-color: var(--line) } .leaflet-bar a.leaflet-disabled { opacity: .55 }
+.top { position: relative } .top > div:first-child { padding-right: 56px }
+.theme { position: absolute; z-index: 20; top: 0; right: 0 }
+.theme-btn { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--ctl); border-radius: 50%; background: var(--surface); color: var(--ink) }
+.theme-btn svg { width: 22px; height: 22px }
+.theme-menu { position: absolute; top: 50px; right: 0; width: 210px; background: var(--surface); border: 1px solid var(--ctl); border-radius: 12px; padding: 6px; box-shadow: var(--shadow); display: grid; gap: 2px }
+.theme-menu[hidden] { display: none }
+.theme-menu button { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--ink); text-align: left; font-weight: 600 }
+.theme-menu button:hover { background: var(--surface-2) } .theme-menu button[aria-checked="true"] { background: var(--ink); color: var(--bg) }
+.theme-menu i { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--ctl) }
+.theme-menu [data-theme-set="light"] i { background: #edf2f5 } .theme-menu [data-theme-set="medium"] i { background: #34475c } .theme-menu [data-theme-set="dark"] i { background: #0b1622 } .theme-menu [data-theme-set="auto"] i { background: linear-gradient(90deg, #edf2f5 50%, #0b1622 50%) }
+@media (min-width: 621px) { .top { padding-right: 60px } .top > div:first-child { padding-right: 0 } }
+@media print { .theme { display: none } }
 </style>
 </head>
 <body>
@@ -374,6 +422,15 @@ a { color: var(--accent) }
     <div>
       <h1><!--TITLE--></h1>
       <p class="meta"><!--SUBTITLE--></p>
+    </div>
+    <div class="theme">
+      <button type="button" class="theme-btn" id="themebtn" aria-haspopup="menu" aria-expanded="false" aria-controls="thememenu" aria-label="Colors: light, medium or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+      <div class="theme-menu" id="thememenu" role="menu" aria-label="Colors" hidden>
+        <button type="button" role="menuitemradio" data-theme-set="auto"><i aria-hidden="true"></i>Match phone<span class="tick" aria-hidden="true"></span></button>
+        <button type="button" role="menuitemradio" data-theme-set="light"><i aria-hidden="true"></i>Light<span class="tick" aria-hidden="true"></span></button>
+        <button type="button" role="menuitemradio" data-theme-set="medium"><i aria-hidden="true"></i>Medium<span class="tick" aria-hidden="true"></span></button>
+        <button type="button" role="menuitemradio" data-theme-set="dark"><i aria-hidden="true"></i>Dark<span class="tick" aria-hidden="true"></span></button>
+      </div>
     </div>
     <div class="switch" role="group" aria-label="View">
       <button type="button" id="sw-days" data-view="days" aria-pressed="true">Day plans</button>
@@ -1436,6 +1493,22 @@ a { color: var(--accent) }
     var idx = null; o.steps.forEach(function (s, i) { if (idx == null && s.p === pid) idx = i; });
     return { p: pid, i: idx };
   }
+  /* ---------- Colors ---------- */
+  var tb = $("#themebtn"), tm_ = $("#thememenu"), tItems = [].slice.call(tm_.children);
+  function themeMenu(open, focus) {
+    tm_.hidden = !open; tb.setAttribute("aria-expanded", String(open));
+    tItems.forEach(function (b) { var on = b.getAttribute("data-theme-set") === THEME.get(); b.setAttribute("aria-checked", String(on)); b.querySelector(".tick").textContent = on ? "✓" : ""; if (open && on) b.focus(); });
+    if (!open && focus) tb.focus();
+  }
+  tb.addEventListener("click", function () { themeMenu(tm_.hidden, true); });
+  tm_.addEventListener("click", function (e) { var b = e.target.closest("[data-theme-set]"); if (b) { THEME.set(b.getAttribute("data-theme-set")); themeMenu(false, true); } });
+  tm_.addEventListener("keydown", function (e) {
+    var i = tItems.indexOf(document.activeElement), n = tItems.length;
+    if (e.key === "Escape") themeMenu(false, true);
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); tItems[(i + (e.key === "ArrowDown" ? 1 : n - 1)) % n].focus(); }
+    else if (e.key === "Tab") themeMenu(false);
+  });
+  document.addEventListener("click", function (e) { if (!tm_.hidden && !e.target.closest(".theme")) themeMenu(false); });
   window.addEventListener("hashchange", fromHash);
   window.addEventListener("resize", function () { if (map && state.view === "map") map.invalidateSize(false); });
 

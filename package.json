@@ -13,6 +13,7 @@
     "map": "node build/map.mjs",
     "build": "node --max-http-header-size=65536 build/build.mjs",
     "test": "node --test test/*.test.mjs",
+    "contrast": "node build/contrast.mjs",
     "local": "node --max-http-header-size=65536 build/local.mjs",
     "start": "node --max-http-header-size=65536 --env-file-if-exists=.env server.mjs",
     "secrets": "node build/secrets.mjs",

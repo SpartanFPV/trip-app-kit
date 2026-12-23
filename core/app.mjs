@@ -73,9 +73,11 @@ const respond = (body, status, extra) => new Response(body, { status, headers: {
 
 function loginPage(error) {
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Sign in</title>
+<script>(function(){var t="auto";try{t=localStorage.getItem("trip-theme")||t}catch(e){}if(!/^(light|medium|dark)$/.test(t))t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t)})()</script>
 <style>
-:root{--bg:#edf2f5;--surface:#fff;--ink:#10233b;--muted:#55677b;--line:#d2dce4;--accent:#c2304a}
-@media (prefers-color-scheme:dark){:root{--bg:#0b1622;--surface:#132235;--ink:#e9eff6;--muted:#9fb1c5;--line:#26394f;--accent:#ff7088;color-scheme:dark}}
+:root{--bg:#edf2f5;--surface:#fff;--ink:#10233b;--muted:#526478;--line:#74879a;--accent:#b92a44;color-scheme:light}
+:root[data-theme="medium"]{--bg:#34475c;--surface:#3e546b;--ink:#f7fafd;--muted:#d3deea;--line:#a3b6c9;--accent:#ffc4cd;color-scheme:dark}
+:root[data-theme="dark"]{--bg:#0b1622;--surface:#132235;--ink:#e9eff6;--muted:#9fb1c5;--line:#5f7894;--accent:#ff7088;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:16px;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 form{width:100%;max-width:360px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;gap:14px}
 h1{margin:0;font-size:22px}p{margin:0;color:var(--muted);font-size:14px}.err{color:var(--accent);font-weight:600}

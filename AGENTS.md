@@ -73,4 +73,6 @@ Plans change. Edit `trip/trip.json`, then `npm run check`, `npm run build`, and 
 | `build/` | Checks, map drawing and the build. |
 | `site/`, `generated/` | Built. Never edit by hand. |
 
+To change colors, edit the three theme blocks at the top of `src/page.html` (and the matching ones in `loginPage` in `core/app.mjs`), then run `npm run contrast`. Every theme must pass.
+
 Run `npm test` after any change to code. Stop the preview server when you finish.
