@@ -32,7 +32,7 @@ Put their version and the new one in the first line.
 
 ```bash
 OLD=v1.0.0 NEW=v1.1.0
-git fetch --no-tags https://github.com/SpartanFPV/trip-app-kit "refs/tags/$OLD:refs/tags/$OLD" "refs/tags/$NEW:refs/tags/$NEW"
+git fetch --no-tags https://github.com/SpartanFPV/trip-app-kit "refs/tags/${OLD}:refs/tags/${OLD}" "refs/tags/${NEW}:refs/tags/${NEW}"
 git diff --binary "$OLD" "$NEW" -- . ':!trip' | git apply --3way
 ```
 
