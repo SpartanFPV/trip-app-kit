@@ -13,7 +13,8 @@ const breaks = (change, re) => { const t = fresh(); change(t); const { errors } 
 test("the sample trip is valid and its map is current", () => {
   assert.deepEqual(validate(fresh()).errors, []);
   assert.equal(JSON.parse(fs.readFileSync(path.join(SAMPLE, "geo.json"), "utf8")).key, mapKey(fresh()));
-  assert.equal(spotsOf(fresh()).length, 5);
+  assert.equal(spotsOf(fresh()).length, 6); // one a day, and Lisbon as well on the Sintra day
+  assert.deepEqual(spotsOf(fresh()).filter((s) => s.day === 3).map((s) => [s.name, !!s.away, !!s.base]), [["Sintra", true, false], ["Lisbon", false, true]]);
 });
 test("the checker catches the mistakes that matter", () => {
   breaks((t) => { t.days[1].options[0].steps[1].p = "nowhere"; }, /"nowhere" is not a place/);
@@ -27,6 +28,9 @@ test("the checker catches the mistakes that matter", () => {
   breaks((t) => { t.countries.Portugal.emergency = []; }, /emergency/);
   breaks((t) => { t.days.pop(); }, /entries for 5 dates/);
   breaks((t) => { t.days[2].date = "2027-05-20"; }, /expected 2027-05-14/);
+  breaks((t) => { t.days[1].options[0].start = "9 AM"; }, /24-hour time/);
+  breaks((t) => { t.days[1].options[0].steps[1].stay = "90"; }, /stay: whole minutes/);
+  breaks((t) => { t.areas.lisbon.places.castle.park = -5; }, /park: whole minutes/);
   breaks((t) => { t.days[0].intro = "TODO"; }, /TODO/);
   breaks((t) => { t.days[4].meals.lunch = ["santiago"]; }, /"santiago" is closed that day/); // a Sunday
   breaks((t) => { t.areas.porto.places.bridge.closed = ["2027-05-16"]; }, /must-see "bridge" is closed/);

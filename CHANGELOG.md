@@ -1,0 +1,22 @@
+# What changed
+
+Newest first. Each heading gives the version, the date and what kind of update it is:
+
+- **Security**: update now.
+- **Fix**: update if it touches something you use.
+- **Feature**: your choice.
+
+A new first number (2.0.0) means your trip file needs changes; the entry says which. To bring a copy up to date, follow [docs/UPDATING.md](docs/UPDATING.md).
+
+## 1.1.0 (2026-12-25) Feature
+
+- **Change the order of the stops on your phone.** Drag a stop by its handle. The stops exchange times, the walk and directions are redrawn, and each stop's temperature is looked up for its new time. No agent needed. Changes stay on that phone, and Undo brings the original plan back.
+- **Times on every stop.** Arrive, leave and the temperature, on the stop's existing line. Tap a stop on the map page to type in the real time; later stops shift to match. A ⚠️ marks two stops too far apart for the time between them.
+- **Weather for both places on a day trip**: where you are going, and where you started.
+- **Update check.** Ask your agent to "check the original repo for any major updates or fixes".
+
+After updating: add `"start"` to each plan and `"stay"` to its stops so times appear (docs/TRIP-DATA.md, "Times"). Without them everything else still works. Also mark hotels, stations and terminals with `"hub": true` so they stay first and last.
+
+## 1.0.0 (2026-12-23) Feature
+
+- First release: day plans by effort, live weather, official safety information, places to eat by price, packing, the phone map with Google Maps walks, a private login, and hosting on Cloudflare or your own server.

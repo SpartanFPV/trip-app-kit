@@ -58,6 +58,7 @@ export function validate(trip) {
       for (const k of ["n", "i", "d"]) str(p, k, pa);
       if (!isLL(p.ll)) { E(`${pa}.ll: needs [latitude, longitude]`); continue; }
       if (isLL(a.center) && hav(p.ll, a.center) > 25000 && !p.zone) E(`${pa}: ${Math.round(hav(p.ll, a.center) / 1000)} km from ${a.name}. If that is right, give it a "zone" name; if not, fix "ll"`);
+      if (p.park != null && !(Number.isInteger(p.park) && p.park >= 0 && p.park <= 120)) E(`${pa}.park: whole minutes, 0 to 120`);
       if (p.url && !isUrl(p.url)) E(`${pa}.url: must start with https://`);
       if (p.closed && (!Array.isArray(p.closed) || p.closed.some((x) => !DAYS.includes(x) && !isDate(x)))) E(`${pa}.closed: a list of weekdays ("mon") or dates`);
       if (p.food && !p.closed) unsure.push(pid);
@@ -112,8 +113,13 @@ export function validate(trip) {
       const oa = `${at} level ${o.level}`;
       for (const k of ["title", "sum", "time"]) str(o, k, oa);
       if (!o.steps?.length) return E(`${oa}: no steps`);
+      const mins = (x) => Number.isInteger(x) && x >= 0 && x <= 1440;
+      if (o.start != null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(o.start)) E(`${oa}.start: a 24-hour time such as "09:00"`);
+      if (!o.start) { if (o.steps.length > 1) W(`${oa}: no "start", so its stops show no times`); }
+      else o.steps.slice(1, -1).forEach((s, j) => { if (s.stay == null) W(`${oa} step ${j + 2}: no "stay" (minutes there)`); });
       o.steps.forEach((s, j) => {
         has(s.p, "step"); if (shut(a.places[s.p], d.date)) E(`${oa} step ${j + 1}: "${s.p}" is closed that day`); str(s, "t", `${oa} step ${j + 1}`);
+        for (const k of ["stay", "ride"]) if (s[k] != null && !mins(s[k])) E(`${oa} step ${j + 1}.${k}: whole minutes, 0 to 1440`);
         if (!MODES.includes(s.by)) E(`${oa} step ${j + 1}: "by" must be one of ${MODES.join(", ")}`);
         const p = a.places[o.steps[j - 1]?.p], q = a.places[s.p];
         if (j && s.by === "walk" && isLL(p?.ll) && isLL(q?.ll) && hav(p.ll, q.ll) > 3500) W(`${oa} step ${j + 1}: a ${(hav(p.ll, q.ll) / 1000).toFixed(1)} km walk in a straight line`);

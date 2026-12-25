@@ -59,6 +59,7 @@ A city, port or region, keyed by a short id.
 | `closed` | food | Days it is shut: `["mon"]`, dates such as `["2027-01-01"]`, or `[]` for open daily. The checker refuses a plan or meal pick on a closed day |
 | `book`, `url` | | Booking and opening-hours note; official website |
 | `hub` | | `true` for hotels, stations, airports and terminals |
+| `park` | | Minutes on foot from where a coach, shuttle or car has to stop |
 | `zone` | | Name of a day-trip town, **or a neighborhood too far to walk to**. Its restaurants then show only on days that go there. Needed over 25 km from the area's center; use a second area only if you also sleep there |
 | `q` | | What `npm run geocheck` searches for. `false` skips a private address |
 | `food` | | Makes it a place to eat |
@@ -82,10 +83,14 @@ A day has either `options` (a day out) or `ideas` (a rest, travel or sea day). A
 | `booked` | | `[{ "title", "text" }]`. Times yes, confirmation codes no |
 | `timeline` | | `[["8:30", "Breakfast"], …]` |
 | `kids`, `heads`, `dress` | | Highlights, warnings, a clothing note |
-| `weather` | | `{ "from": 9, "to": 18 }` limits the hours. Add `ll` and `name` for a day trip; add `tz` and `"sea": true` at sea |
+| `weather` | | `{ "from": 9, "to": 18 }` limits the hours. Add `ll` and `name` for a day trip, and over 20 km out the page shows both places' weather; add `tz` and `"sea": true` at sea |
 | `extraWeather` | | Another place that day: `[{ "label": "Leaving home", "name", "ll", "tz", "from", "to" }]` |
 
 An option: `{ "level": 1–4, "title", "sum", "time", "steps": [{ "p": place_id, "by": mode, "t": what to do }] }`. Levels run from easiest to biggest. `by` is how you get **to** that stop (required on the first step too, though not shown there): `walk`, `taxi`, `ride` (Uber and similar), `car`, `shuttle`, `bus`, `tram`, `metro`, `train`, `ferry`, `bike`, `lift`, `ship`.
+
+**Times.** Give each option a `"start"` ("09:00", always 24-hour here) and each step a `"stay"` in minutes: how long you are there. The app adds the travel between stops and shows arrive, leave and the temperature on each stop's own line. Where you know how long a leg takes, put it on the step it leads **to** as `"ride": 25`. On the first step, `"stay"` is the wait before setting off; on the last, leave it out. Check the result against bookings and opening hours in the preview.
+
+On their phone, people can drag stops into a new order and type in real times without you. Stops exchange times when they move, so the timetable holds and the weather is looked up again. The first and last stops stay put if they are `hub`s, so mark hotels, stations and terminals.
 
 ## packing
 

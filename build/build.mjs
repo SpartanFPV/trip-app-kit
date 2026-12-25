@@ -52,7 +52,7 @@ const css = fs.readFileSync(path.join(ROOT, "src", "leaflet.css"), "utf8").split
 const js = (x) => JSON.stringify(x).replace(/</g, "\\u003c").split(String.fromCharCode(0x2028)).join("\\u2028").split(String.fromCharCode(0x2029)).join("\\u2029");
 const html = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const parts = {
-  "/*LEAFLET_CSS*/": css, "/*TRIP_JS*/": `var TRIP = ${js({ ...trip, sample })};`,
+  "/*LEAFLET_CSS*/": css, "/*TRIP_JS*/": `var TRIP = ${js({ ...trip, sample, kit: JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version })};`,
   "/*WX_DATA*/": `var WX_SPOTS = ${js(config.spots)}, WX_CLIM = ${js(clim.spots)}, WX_YEARS = ${js(clim.years)};`,
   "<!--TITLE-->": html(trip.title), "<!--SUBTITLE-->": html(trip.subtitle),
 };

@@ -65,7 +65,7 @@ FINISH
 14. Give me my web address, how to add it to my phone's home screen, how to share it with
     the people traveling with me, what I still need to book and by when, and the link to
     enroll in STEP.
-15. Tell me how to come back for changes, and help me make a private backup of my folder.
+15. Tell me how to come back for changes, how to ask for updates to the kit, and help me make a private backup of my folder.
 
 Never put passport numbers, card numbers, confirmation codes, door codes or medical details
 in the app. Don't buy or book anything for me.
@@ -85,9 +85,22 @@ Choose **Use this template → Create a new repository → Private**, open it in
 **Do not fork it.** A fork of a public repository can never be made private, and your copy will hold your dates and hotel.
 </details>
 
+## Get updates later
+
+Open your trip's folder in your agent and say:
+
+```text
+Check the original repo for any major updates or fixes:
+https://github.com/SpartanFPV/trip-app-kit
+Follow its docs/UPDATING.md. Tell me what's new before you change anything.
+```
+
+It compares your version with this one, explains what is new, and asks before it changes or publishes anything. Your trip and your own changes are kept. The version is at the foot of the app, and [CHANGELOG.md](CHANGELOG.md) lists what changed.
+
 ## What every trip gets
 
 - **Day plans** in up to four effort levels, so there is always a lighter version for a tired or rainy day.
+- **Plans you can change on your phone.** Drag the stops into a new order and their times and temperatures update by themselves. Tap a stop on the map page to type in the real time.
 - **Live weather**, hour by hour, with a confidence rating and what to wear. Until the forecast reaches your dates it shows the ten-year average.
 - **Where to eat** for breakfast, lunch, dinner and snacks, from **$ to $$$$**, with highly recommended picks, what to order, whether to book, diet filters, and a clear tag on anything closed that day.
 - **Official safety information**, re-read every hour:
@@ -135,6 +148,7 @@ Steps for both are in [docs/HOSTING.md](docs/HOSTING.md). Do not put a real trip
 | `npm run geocheck` | Compares every place's coordinates with OpenStreetMap |
 | `npm run map` | Draws the street map (needs Python 3.9 or newer) |
 | `npm run build` | Builds the site |
+| `npm run update-check` | Tells you if this kit has a newer version than your copy |
 | `npm run local` | Previews it on your computer |
 | `npm run deploy` | Publishes to Cloudflare; refuses if your trip is in a public repository |
 

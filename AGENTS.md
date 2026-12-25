@@ -32,7 +32,7 @@ For each area:
 - **Safety**: follow [docs/SAFETY.md](docs/SAFETY.md). Embassy contacts come from the embassy's own page, read today.
 
 ### 4. Write `trip/trip.json`
-Every field is described in [docs/TRIP-DATA.md](docs/TRIP-DATA.md); the sample in `examples/lisbon-porto/` uses nearly all of them. Write for someone reading on a phone in the street: short sentences, what to do, how long it takes. For each day out give two to four plans, easiest first. A lighter day after a long flight and a buffer before anything with a fixed time are worth more than one more sight.
+Every field is described in [docs/TRIP-DATA.md](docs/TRIP-DATA.md); the sample in `examples/lisbon-porto/` uses nearly all of them. Write for someone reading on a phone in the street: short sentences, what to do, how long it takes. For each day out give two to four plans, easiest first, each with a `"start"` and minutes at each stop (`"stay"`). A lighter day after a long flight and a buffer before anything with a fixed time are worth more than one more sight.
 
 ### 5. Check
 ```bash
@@ -62,7 +62,10 @@ Suggest they open the site on each phone, sign in once and add it to the home sc
 Tell them, briefly: the address, what you could not confirm, what needs booking and by when, and to enroll in STEP. Offer to re-check the embassy contacts, closures and restaurants in the week before they leave.
 
 ## During the trip
-Plans change. Edit `trip/trip.json`, then `npm run check`, `npm run build`, and deploy with their go-ahead. If places or walks changed, run `npm run map` before building. Weather and safety update by themselves.
+Plans change. For a new order or a different time, they do not need you: they drag the stops or type the time on their phone. For anything else, edit `trip/trip.json`, then `npm run check`, `npm run build`, and deploy with their go-ahead. If places or walks changed, run `npm run map` before building. Weather and safety update by themselves.
+
+## Updates to the kit
+When they ask to "check the original repo for any major updates or fixes", follow [docs/UPDATING.md](docs/UPDATING.md). The original is https://github.com/SpartanFPV/trip-app-kit. Only download from it: never add it as a remote or push to it. Leave `version` in `package.json` alone; it says which version of the kit this copy has.
 
 ## Changing the code
 

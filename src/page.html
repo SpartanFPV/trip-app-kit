@@ -124,6 +124,7 @@ a { color: var(--accent) }
 .opts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start }
 .opt { background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--lv); border-radius: 4px 4px 12px 12px; padding: 16px 18px 18px; display: grid; gap: 10px; min-width: 0 }
 .opt.pick { box-shadow: var(--shadow) }
+.opt { scroll-margin-top: 80px }
 .lv1 { --lv: var(--l1) } .lv2 { --lv: var(--l2) } .lv3 { --lv: var(--l3) } .lv4 { --lv: var(--l4) }
 .opt-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
 .lvl { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--lv) }
@@ -143,6 +144,20 @@ a { color: var(--accent) }
 .steps .pl:hover { text-decoration-color: var(--accent) }
 .mode { font-size: 12px; color: var(--muted); white-space: nowrap }
 .steps .txt { font-size: 14px; color: var(--muted) }
+/* Drag a stop by its handle to change the order. Only the handle takes the touch, so the page still scrolls. */
+.steps li.mv { grid-template-columns: 24px minmax(0, 1fr) 44px } .steps li.mv .txt { grid-column: 2 }
+.grip { width: 44px; min-height: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); font: 700 20px/1 var(--f-body); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+.grip:hover { background: var(--surface-2); color: var(--ink) }
+.steps .grip { grid-column: 3; grid-row: 1 / span 2; align-self: center }
+.psteps li.mv { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start } .psteps li.mv .stopcard { grid-column: 1 / -1 }
+li.drag { position: relative; z-index: 5; background: var(--surface); border-radius: 8px; outline: 2px solid var(--accent); outline-offset: 3px; box-shadow: var(--shadow) }
+li.drag .grip { cursor: grabbing }
+.tset { display: flex; flex-wrap: wrap; gap: 6px 14px } .tset label { font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px }
+.tset input { font: 600 16px/1.2 var(--f-body); min-height: 40px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink) }
+.mode b, .pstep .nm small b { color: var(--ink); font-weight: 700 }
+.gmini .ds { display: none } @media (max-width: 480px) { .steps .where { gap: 0 4px; line-height: 1.35 } .steps .gmini { padding: 6px 0; margin-block: -6px } .steps .txt { line-height: 1.4 } .psteps li.mv { grid-template-columns: minmax(0, 1fr) 30px } .psteps li.mv .grip { margin-left: -14px; position: relative } .psteps li.mv .pstep { padding-right: 0 } .gmini .dl { display: none } .gmini .ds { display: inline } }
+.wxl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.ordernote { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; font-size: 13px; color: var(--muted) }
 .opt .btn { justify-self: start; margin-top: 4px }
 
 /* Weather */
@@ -523,12 +538,144 @@ a { color: var(--accent) }
   function port(d) { return TRIP.areas[d.area]; }
   function place(d, id) { return port(d).places[id]; }
   function option(d) { var o = d.options.filter(function (x) { return x.level === state.level[d.n]; })[0]; return o || d.options[0]; }
+  /* ---------- Order of the stops ----------
+     A plan's stops can be dragged into the order the day really takes. Kept per phone, per plan. The start and the
+     end stay put when they are hubs (hotel, station, terminal). o.base is the published plan; a saved order is dropped if that changes. */
+  function sig(o) { return o.base.map(function (s) { return s.p; }).join(">"); }
+  function orderKey(d, o) { return KEY + "order-" + d.n + "-" + o.level; }
+  function movable(d, o) {
+    var tr = function (s) { return place(d, s.p).hub; }, a = 1, z = o.base.length - 1;
+    while (a <= z && tr(o.base[a])) a++;
+    while (z > a && tr(o.base[z])) z--;
+    return z > a ? [a, z] : null;
+  }
+  function setOrder(d, o, ids) {
+    var span = movable(d, o), n = o.base.length;
+    var ok = span && Array.isArray(ids) && ids.length === n && ids.every(function (b, i) {
+      return b === Math.floor(b) && b >= 0 && b < n && ids.indexOf(b) === i && ((i >= span[0] && i <= span[1]) || b === i);
+    });
+    if (!ok) ids = o.base.map(function (s, i) { return i; });
+    var ride = ["ride", "taxi", "car", "bus", "metro", "tram"].filter(function (m) { return o.base.some(function (s) { return s.by === m; }); })[0] || "taxi";
+    o.moved = ids.some(function (b, i) { return b !== i; });
+    o.steps = ids.map(function (b, i) {
+      var s = o.base[b], by = s.by;
+      // A leg the plan did not have: on foot when it is short, otherwise the way this plan gets about.
+      if (i && ids[i - 1] !== b - 1) by = hav(place(d, o.base[ids[i - 1]].p).ll, place(d, s.p).ll) * 1.3 > 1500 ? (by === "walk" || by === "lift" ? ride : by) : "walk";
+      return { p: s.p, t: s.t, by: by, b: b };
+    });
+  }
+  function saveOrder(d, o, ids) {
+    var sel = state.day === d.n && state.level[d.n] === o.level && state.sel && state.sel.i != null ? o.steps[state.sel.i].b : null;
+    setOrder(d, o, ids);
+    if (sel != null) o.steps.forEach(function (s, i) { if (s.b === sel) state.sel.i = i; });
+    try {
+      if (o.moved) localStorage.setItem(orderKey(d, o), JSON.stringify({ sig: sig(o), ids: ids })); else localStorage.removeItem(orderKey(d, o));
+    } catch (e) { /* private mode: the order lasts until the page is closed */ }
+  }
+  // Every manual rearrangement (drag or arrow keys) goes through here: the stop at position `from` moves to position `to`.
+  // Times belong to the position, not the stop, so the stops exchange times and the day's timetable stays as it was.
+  // The redraw then reads the forecast again for each stop at its new hour. Returns false when the move is not allowed.
+  function rearrange(d, o, from, to) {
+    if (from === to || !canMove(d, o, from) || !canMove(d, o, to)) return false;
+    var ids = o.steps.map(function (s) { return s.b; });
+    ids.splice(to, 0, ids.splice(from, 1)[0]);
+    saveOrder(d, o, ids);
+    if (!WX.live || WX.snap || Date.now() - wxLast > 600000) loadWx(); // an old or missing forecast is fetched again
+    return true;
+  }
+  TRIP.days.forEach(function (d) {
+    (d.options || []).forEach(function (o) {
+      var v = null; o.base = o.steps; setOrder(d, o, null); o.pub = o.steps;
+      try { v = JSON.parse(localStorage.getItem(orderKey(d, o)) || "null"); } catch (e) { v = null; }
+      setOrder(d, o, v && v.sig === sig(o) ? v.ids : null);
+    });
+  });
+  /* ---------- Times at each stop ----------
+     A plan's "start", each step's "stay" and any known "ride" (minutes) come from the trip file. In the published order they make
+     the day's timetable: one arrive-leave slot per position. Reordering the stops never changes the slots. A time typed
+     in on this phone (kept by position, minutes after midnight) replaces that slot's time and shifts the later slots. */
+  function timeKey(d, o) { return KEY + "times-" + d.n + "-" + o.level; }
+  function hm(t) { var m = /^(\d{1,2}):(\d{2})$/.exec(t || ""); return m ? +m[1] * 60 + +m[2] : null; }
+  TRIP.days.forEach(function (d) {
+    (d.options || []).forEach(function (o) {
+      var v = null; o.set = {};
+      o.plan = o.start ? { start: o.start, stay: o.base.map(function (s) { return s.stay || 0; }), ride: o.base.map(function (s) { return s.ride; }) } : null;
+      try { v = JSON.parse(localStorage.getItem(timeKey(d, o)) || "null"); } catch (e) { v = null; }
+      if (!o.plan || !v || v.sig !== sig(o) || !v.set || typeof v.set !== "object") return;
+      o.set = v.set;
+    });
+  });
+  function saveTimes(d, o) {
+    try {
+      if (Object.keys(o.set).length) localStorage.setItem(timeKey(d, o), JSON.stringify({ sig: sig(o), set: o.set })); else localStorage.removeItem(timeKey(d, o));
+    } catch (e) { /* private mode */ }
+  }
+  function travelMin(d, o, steps, i) {
+    var s = steps[i], q = steps[i - 1], a = place(d, q.p), b = place(d, s.p);
+    if (s.p === q.p) return 0;
+    if (s.b === q.b + 1 && o.plan.ride[s.b] != null) return o.plan.ride[s.b];
+    var r = leg(d, q.p, s.p), m = r ? r.m : hav(a.ll, b.ll) * 1.3;
+    if (s.by === "walk" || s.by === "lift") return Math.max(2, m / (KIDS.length ? 60 : 75)); // metres a minute
+    // Rides: getting on and off, then traffic. "park" is the walk from where vehicles have to stop.
+    m = hav(a.ll, b.ll) * 1.3;
+    return (m > 20000 ? 20 + m / 1000 : 8 + m / 300) + (/^(bus|shuttle|car)$/.test(s.by) ? (a.park || 0) + (b.park || 0) : 0);
+  }
+  function schedule(d, o) {
+    if (!o.plan) return null;
+    var t = hm(o.plan.start), late = 0, out = [];
+    o.pub.forEach(function (s, i) {
+      if (i) t += travelMin(d, o, o.pub, i);
+      var set = o.set[i] || {}, a = t + late, stay = o.plan.stay[i] || 0;
+      if (set.a != null) a = set.a;
+      var x = { a: a, d: a + stay, sa: set.a != null, sd: set.d != null && set.d >= a, stay: stay > 0 };
+      if (x.sd) x.d = set.d;
+      t += stay; late = x.d - t;
+      // Exchanged stops can leave less time than the trip between them takes.
+      if (i) { x.need = travelMin(d, o, o.steps, i); x.gap = a - out[i - 1].d; x.tight = x.need > x.gap + 5; }
+      out.push(x);
+    });
+    return out;
+  }
+  function r5(m, set) { return set ? m : Math.round(m / 5) * 5; }
+  function hhmm(m) { return ("0" + Math.floor(m / 60) % 24).slice(-2) + ":" + ("0" + m % 60).slice(-2); }
+  function slotTime(m, set) { var v = r5(m, set), t = TRIP.units.clock === 24 ? hhmm(v) : (Math.floor(v / 60) + 11) % 12 + 1 + ":" + ("0" + v % 60).slice(-2); return set ? "<b>" + t + "</b>" : t; }
+  // The forecast for the nearest weather spot to this stop, at the hour you are there.
+  function tempAt(d, pid, min) {
+    var ll = place(d, pid).ll, sp = spotsFor(d.n).slice().sort(function (a, b) { return hav(a.ll, ll) - hav(b.ll, ll); })[0];
+    if (!sp || hav(sp.ll, ll) > 30000) return "";
+    var h = wxOf(sp).hours.filter(function (x) { return x.h === Math.round(min / 60); })[0];
+    return h ? " · " + dg(h.t) + (h.pp >= 40 ? " 💧" : "") : "";
+  }
+  // One short line per stop: how you get there, arrive–leave, temperature. Without times it says how you get there.
+  function stopLine(d, o, sc, i) {
+    var s = o.steps[i], M = MODES[s.by];
+    if (!sc) return i ? M.i + " " + M.l : "";
+    var x = sc[i], last = i === o.steps.length - 1, stay = x.stay || x.sd;
+    var t = !i ? "leave " + slotTime(x.d, x.sd) : last && !stay ? "arrive " + slotTime(x.a, x.sa) : slotTime(x.a, x.sa) + (stay ? "–" + slotTime(x.d, x.sd) : "");
+    return '<span role="img" aria-label="' + (i ? M.l : "start") + '">' + M.i + "</span> " + t + tempAt(d, s.p, (x.a + x.d) / 2) + (x.tight ? ' <span role="img" aria-label="Not enough travel time">⚠️</span>' : "");
+  }
+  function timeEdit(d, o, i) {
+    var sc = schedule(d, o); if (!sc) return "";
+    var x = sc[i], f = function (k, label, m, set) { return "<label>" + label + ' <input type="time" data-time="' + k + '" data-slot="' + i + '" value="' + hhmm(r5(m, set)) + '"></label>'; };
+    return '<div class="tset">' + (i ? f("a", "Arrive", x.a, x.sa) : "") + f("d", "Leave", x.d, x.sd) + "</div>" + (x.tight ? '<p class="wx-note">⚠️ Getting here takes about ' + r5(x.need) + " minutes, but the plan leaves " + Math.max(0, r5(x.gap)) + ". Change a time or the order.</p>" : "");
+  }
+  function canMove(d, o, i) { var m = movable(d, o); return !!m && i >= m[0] && i <= m[1]; }
+  function gripHtml(d, s) { return '<button type="button" class="grip" aria-label="Move ' + esc(place(d, s.p).n) + '. Drag, or use the up and down arrow keys." title="Drag to change the order">⠿</button>'; }
+  function orderNote(d, o) {
+    if (!movable(d, o)) return "";
+    return '<p class="ordernote" data-order-level="' + o.level + '">' + (o.moved || Object.keys(o.set).length ? '<span>Your changes, saved on this phone.</span><button type="button" class="btn small ghost" data-order-reset="' + o.level + '">Undo</button>' : "<span>" + (o.plan ? "Estimated times · tap to set · drag ⠿ to move" : "Drag ⠿ to reorder.") + "</span>") + "</p>";
+  }
   function hav(a, b) {
     var R = 6371000, p1 = a[0] * Math.PI / 180, p2 = b[0] * Math.PI / 180, dl = (b[1] - a[1]) * Math.PI / 180;
     var h = Math.pow(Math.sin((p2 - p1) / 2), 2) + Math.cos(p1) * Math.cos(p2) * Math.pow(Math.sin(dl / 2), 2);
     return 2 * R * Math.asin(Math.sqrt(h));
   }
-  function leg(d, a, b) { return GEO && GEO.routes[d.area + "|" + a + ">" + b]; }
+  // A walk is the same streets in either direction, so a reordered plan can use a route drawn the other way round.
+  function leg(d, a, b) {
+    if (!GEO) return null;
+    var k = d.area + "|", r = GEO.routes[k + a + ">" + b], v = GEO.routes[k + b + ">" + a];
+    return r || (v ? { m: v.m, g: v.g.slice().reverse() } : null);
+  }
 
   // Walking estimate: routed metres between stops + allowance per sight (more when you arrive by a ride).
   // Google Maps directions. With no origin, Google starts from the phone's own location.
@@ -650,11 +797,13 @@ a { color: var(--accent) }
   function wxCell(d) {
     var sp = spotsFor(d.n)[0]; if (!sp) return "—";
     var w = wxOf(sp);
-    return '<span class="wx-cell num">' + wxIcon(w) + " " + dg(w.hi) + " / " + dg(w.lo) + '<span class="sub">' + (w.src === "live" ? "forecast" : "typical") + (isWet(w) ? " · rain likely" : "") + "</span></span>";
+    return '<span class="wx-cell num">' + wxIcon(w) + " " + dg(w.hi) + " / " + dg(w.lo) + '<span class="sub">' + (sp.away ? esc(sp.name) + " · " : "") + (w.src === "live" ? "forecast" : "typical") + (isWet(w) ? " · rain likely" : "") + "</span></span>";
   }
   function wxLine(d) {
-    var sp = spotsFor(d.n)[0]; if (!sp) return "";
+    var sps = spotsFor(d.n), sp = sps[0]; if (!sp) return "";
     var w = wxOf(sp);
+    // A day trip: where you are going first, then where you started, on the one line.
+    if (sp.away) return '<p class="sub num wxl">' + sps.filter(function (x) { return x.away || x.base; }).map(function (x) { var e = wxOf(x); return "<b>" + esc(x.name) + "</b> " + wxIcon(e) + " " + dg(e.hi) + "/" + dg(e.lo) + (e.pp >= 20 && e.src === "live" ? " 💧" + e.pp + "%" : ""); }).join(" · ") + "</p>";
     return '<p class="sub num">' + wxIcon(w) + " " + dg(w.hi) + " / " + dg(w.lo) + " " + PU + " · rain " + esc(rainTxt(w)) + " · " + (w.src === "live" ? "forecast" : "typical") + "</p>";
   }
   // Days from today (on this device's calendar) to a spot's date.
@@ -1002,7 +1151,7 @@ a { color: var(--accent) }
     var all = document.querySelectorAll("#view-pack [data-tick]"), n = 0; for (var i = 0; i < all.length; i++) if (all[i].checked) n++;
     var c = $("#pk-count"); if (c) c.textContent = n + " of " + all.length;
   });
-  function refreshView() { if (state.view === "days") renderDays(); else if (state.view === "pack") renderPack(); else renderPane(); }
+  function refreshView() { if (DRAG || editing()) return; if (state.view === "days") renderDays(); else if (state.view === "pack") renderPack(); else renderPane(); }
 
   /* ---------- Day rail ---------- */
   function renderRail() {
@@ -1032,16 +1181,18 @@ a { color: var(--accent) }
       '<div class="ov-wrap"><table class="ov"><thead><tr><th>Day</th><th>Date</th><th>Where</th><th>' + esc(T.hours) + '</th><th>Weather</th><th>Our pick</th><th>Must-see</th></tr></thead><tbody>' + rows + "</tbody></table></div>" +
       '<p style="margin-top:16px"><button type="button" class="btn" data-go="map">See the whole route on the map →</button></p>';
   }
-  function stepHtml(d, o, s, i) {
-    var pl = place(d, s.p), md = MODES[s.by];
-    return '<li><div class="where"><button type="button" class="pl" data-go="map" data-level="' + o.level + '" data-step="' + i + '" title="Show on the map">' + pl.i + " " + esc(pl.n) + '</button><span class="mode">' + (i ? md.i + " " + md.l : "") + "</span>" + (i && s.p !== o.steps[i - 1].p ? gLink(gdir(pl, place(d, o.steps[i - 1].p), s.by), "Directions ↗", "gmini") : "") + '</div><div class="txt">' + esc(s.t) + "</div></li>";
+  function stepHtml(d, o, s, i, sc) {
+    var pl = place(d, s.p), mv = canMove(d, o, i);
+    return '<li data-i="' + i + '"' + (mv ? ' class="mv"' : "") + '><div class="where"><button type="button" class="pl" data-go="map" data-level="' + o.level + '" data-step="' + i + '" title="Show on the map">' + pl.i + " " + esc(pl.n) + '</button><span class="mode num">' + (!i && sc && !sc[0].sd && /\d:\d\d/.test(s.t) ? "" : stopLine(d, o, sc, i)) + "</span>" + (i && s.p !== o.steps[i - 1].p ? gLink(gdir(pl, place(d, o.steps[i - 1].p), s.by), '<span class="dl">Directions</span><span class="ds">Route</span> ↗', "gmini") : "") + '</div><div class="txt">' + esc(s.t) + "</div>" + (mv ? gripHtml(d, s) : "") + "</li>";
   }
   function optHtml(d, o) {
-    return '<article class="opt lv' + o.level + (o.level === d.pick ? " pick" : "") + '" id="opt-' + d.n + "-" + o.level + '"><div class="opt-top"><span class="lvl">Level ' + o.level + " · " + esc(LEVELS[o.level].name) + "</span>" + meter(o.level) + (o.level === d.pick ? '<span class="pickchip">Our pick</span>' : "") + "</div><h4>" + esc(o.title) + '</h4><p class="sum">' + esc(o.sum) + '</p><div class="stats"><div><span>On foot</span> <b class="num">' + walkLabel(d, o) + '</b></div><div><span>' + esc(T.out) + '</span> <b class="num">' + esc(o.time) + "</b></div><div><span>Rides</span> <b>" + esc(rides(o)) + '</b></div></div><ol class="steps">' + o.steps.map(function (s, i) { return stepHtml(d, o, s, i); }).join("") + '</ol><button type="button" class="btn small" data-go="map" data-level="' + o.level + '">See this plan on the map →</button></article>';
+    var sc = schedule(d, o);
+    return '<article class="opt lv' + o.level + (o.level === d.pick ? " pick" : "") + '" id="opt-' + d.n + "-" + o.level + '"><div class="opt-top"><span class="lvl">Level ' + o.level + " · " + esc(LEVELS[o.level].name) + "</span>" + meter(o.level) + (o.level === d.pick ? '<span class="pickchip">Our pick</span>' : "") + "</div><h4>" + esc(o.title) + '</h4><p class="sum">' + esc(o.sum) + '</p><div class="stats"><div><span>On foot</span> <b class="num">' + walkLabel(d, o) + '</b></div><div><span>' + esc(T.out) + '</span> <b class="num">' + esc(o.time) + "</b></div><div><span>Rides</span> <b>" + esc(rides(o)) + '</b></div></div>' + orderNote(d, o) + '<ol class="steps" data-order="' + o.level + '">' + o.steps.map(function (s, i) { return stepHtml(d, o, s, i, sc); }).join("") + '</ol><button type="button" class="btn small" data-go="map" data-level="' + o.level + '">See this plan on the map →</button></article>';
   }
   function planCard(d) {
     if (!d.timeline) return "";
-    return '<aside class="plan-card"><p class="eyebrow">' + esc(d.timelineTitle || "Your day, hour by hour") + "</p><ol>" + d.timeline.map(function (r) { return '<li><span class="tm num">' + esc(r[0]) + "</span><span>" + esc(r[1]) + "</span></li>"; }).join("") + "</ol></aside>";
+    var o = d.options && option(d), foot = !o || !movable(d, o) ? "" : (o.moved ? '<p class="sub">You changed the order of the stops, so this list may not match. Go by your own list.</p>' : "") + '<p><button type="button" class="btn small ghost" data-go="days">Change the order of the stops ↓</button></p>';
+    return '<aside class="plan-card"><p class="eyebrow">' + esc(d.timelineTitle || "Your day, hour by hour") + "</p><ol>" + d.timeline.map(function (r) { return '<li><span class="tm num">' + esc(r[0]) + "</span><span>" + esc(r[1]) + "</span></li>"; }).join("") + "</ol>" + foot + "</aside>";
   }
   function stayBtn(d) {
     var a = d.area && port(d), st = a && a.stay && a.places[a.stay]; if (!st) return "";
@@ -1068,7 +1219,7 @@ a { color: var(--accent) }
   /* ---------- Map pane ---------- */
   function stopCard(d, pid, stepIdx, o) {
     var pl = place(d, pid), h = '<div class="stopcard">';
-    if (stepIdx != null) h += '<p class="todo">' + esc(o.steps[stepIdx].t) + "</p>";
+    if (stepIdx != null) h += '<p class="todo">' + esc(o.steps[stepIdx].t) + "</p>" + timeEdit(d, o, stepIdx);
     h += pl.food ? eatTags(pl.food, false, shut(pl, d)) + eatBody(pl, true) : "<p>" + esc(pl.d) + "</p>";
     if (pl.k && !pl.food) h += '<div class="kid"><span aria-hidden="true">' + (KIDS.length ? "🧒" : "💡") + "</span><span><b>" + (KIDS.length ? "For the kids." : "Tip.") + "</b> " + esc(pl.k) + "</span></div>";
     h += '<div class="links">' + dirLinks(d, pid, stepIdx, o) + "</div></div>";
@@ -1093,13 +1244,13 @@ a { color: var(--accent) }
       if (d.type === "rest") {
         h = '<div><p class="eyebrow num">Day ' + d.n + " · " + esc(d.label) + "</p><h2>" + esc(d.headline) + '</h2><p class="sub">' + esc(d.intro) + "</p>" + wxLine(d) + '</div><ul class="ideas">' + d.ideas.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>";
       } else {
-        var o = option(d), p = port(d), used = {};
+        var o = option(d), p = port(d), used = {}, sc = schedule(d, o);
         o.steps.forEach(function (s) { used[s.p] = 1; });
         h = '<div><p class="eyebrow num">Day ' + d.n + " · " + esc(d.label) + " · " + esc(d.hours) + "</p><h2>" + esc(p.name) + "</h2>" + wxLine(d) + '</div><div class="seg" style="grid-template-columns:repeat(' + d.options.length + ', 1fr)" role="group" aria-label="Effort level">' + d.options.map(function (x) {
           return '<button type="button" class="lv' + x.level + '" data-level="' + x.level + '" aria-pressed="' + (x.level === o.level) + '"><b>' + x.level + "</b>" + esc(LEVELS[x.level].name) + "</button>";
-        }).join("") + '</div><div class="lv' + o.level + '"><h3 style="font-size:19px">' + esc(o.title) + (o.level === d.pick ? ' <span class="pickchip" style="vertical-align:middle;font-family:var(--f-body)">Our pick</span>' : "") + '</h3><p class="sub" style="margin-top:4px">' + esc(o.sum) + '</p><div class="stats" style="margin-top:10px"><div><span>On foot</span> <b class="num">' + walkLabel(d, o) + '</b></div><div><span>' + esc(T.out) + '</span> <b class="num">' + esc(o.time) + '</b></div></div></div><ol class="psteps lv' + o.level + '">' + o.steps.map(function (s, i) {
-          var pl = place(d, s.p), open = state.sel && state.sel.i === i;
-          return '<li><button type="button" class="pstep" data-step="' + i + '" aria-expanded="' + !!open + '"><span class="n">' + (i + 1) + '</span><span aria-hidden="true">' + pl.i + '</span><span class="nm">' + esc(pl.n) + "<small>" + (i ? MODES[s.by].i + " " + MODES[s.by].l : "Start") + "</small></span></button>" + (open ? stopCard(d, s.p, i, o) : "") + "</li>";
+        }).join("") + '</div><div class="lv' + o.level + '"><h3 style="font-size:19px">' + esc(o.title) + (o.level === d.pick ? ' <span class="pickchip" style="vertical-align:middle;font-family:var(--f-body)">Our pick</span>' : "") + '</h3><p class="sub" style="margin-top:4px">' + esc(o.sum) + '</p><div class="stats" style="margin-top:10px"><div><span>On foot</span> <b class="num">' + walkLabel(d, o) + '</b></div><div><span>' + esc(T.out) + '</span> <b class="num">' + esc(o.time) + '</b></div></div></div>' + orderNote(d, o) + '<ol class="psteps lv' + o.level + '" data-order="' + o.level + '">' + o.steps.map(function (s, i) {
+          var pl = place(d, s.p), open = state.sel && state.sel.i === i, mv = canMove(d, o, i);
+          return '<li data-i="' + i + '"' + (mv ? ' class="mv"' : "") + '><button type="button" class="pstep" data-step="' + i + '" aria-expanded="' + !!open + '"><span class="n">' + (i + 1) + '</span><span aria-hidden="true">' + pl.i + '</span><span class="nm">' + esc(pl.n) + '<small class="num">' + (stopLine(d, o, sc, i) || "Start") + "</small></span></button>" + (mv ? gripHtml(d, s) : "") + (open ? stopCard(d, s.p, i, o) : "") + "</li>";
         }).join("") + "</ol>";
         var here = foodIds(d), others = Object.keys(p.places).filter(function (k) { return !used[k] && (!p.places[k].food || here.indexOf(k) >= 0); }), selHere = function (ks) { return state.sel && state.sel.i == null && ks.indexOf(state.sel.p) >= 0; };
         [["Also here", others.filter(function (k) { return !p.places[k].food; })], ["Places to eat", others.filter(function (k) { return p.places[k].food; })]].forEach(function (g) {
@@ -1467,6 +1618,7 @@ a { color: var(--accent) }
 
   document.addEventListener("click", function (e) {
     if (e.target.closest("#pk-print")) return window.print();
+    var rs = e.target.closest("[data-order-reset]"); if (rs) { var ro = optOf(rs.getAttribute("data-order-reset")); ro.set = {}; saveTimes(dayN(state.day), ro); saveOrder(dayN(state.day), optOf(rs.getAttribute("data-order-reset")), null); return afterOrder(); }
     if (e.target.closest("#walktoggle")) { WALK.on = !WALK.on; return go({ sel: null }); }
     if (e.target.closest("#ms-walk")) {
       var wk = state.sel.p; WALK.on = true; go({ sel: null });
@@ -1506,6 +1658,74 @@ a { color: var(--accent) }
     if (ds.step != null) { var i = +ds.step, dd = dayN(state.day), oo = option(dd); return go({ sel: state.sel && state.sel.i === i ? null : { p: oo.steps[i].p, i: i } }); }
     if (ds.place) { var d2 = dayN(state.day); return go({ sel: selFor(d2, ds.place, option(d2)) }); }
   });
+  document.addEventListener("change", function (e) {
+    var k = e.target.getAttribute && e.target.getAttribute("data-time"); if (!k) return;
+    var d = dayN(state.day), o = option(d), b = e.target.getAttribute("data-slot"), v = hm(e.target.value), x = o.set[b] || {};
+    if (v == null) delete x[k]; else x[k] = v;
+    if (Object.keys(x).length) o.set[b] = x; else delete o.set[b];
+    saveTimes(d, o); e.target.dataset.dirty = "1";
+  });
+  document.addEventListener("focusout", function (e) {
+    if (!e.target.dataset || !e.target.dataset.dirty) return;
+    delete e.target.dataset.dirty;
+    setTimeout(function () { if (!editing()) afterOrder(); }, 0);
+  });
+  function editing() { var a = document.activeElement; return !!(a && a.getAttribute && a.getAttribute("data-time")); }
+  /* ---------- Drag to reorder ---------- */
+  var DRAG = null;
+  function optOf(level) { return dayN(state.day).options.filter(function (x) { return x.level === +level; })[0]; }
+  function afterOrder() { if (state.view === "days") renderDays(); else { renderPane(); renderMap(); } }
+  function dragFrame() {
+    if (!DRAG) return;
+    var g = DRAG, li = g.li, ol = li.parentNode;
+    if (!li.isConnected) { DRAG = null; return; }
+    // Scroll when the finger nears an edge: the stop list itself where it scrolls (desktop map), else the page.
+    var pane = li.closest("#pane"), box = pane && pane.scrollHeight > pane.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(pane).overflowY) ? pane : null;
+    var r = box ? box.getBoundingClientRect() : { top: 60, bottom: window.innerHeight - 70 };
+    // Faster the closer to the edge, and only once the finger has moved that way: a stop picked up near an edge stays put.
+    var up = r.top + 50 - g.y, dn = g.y - (r.bottom - 50);
+    var v = up > 0 && g.y < g.y0 - 8 ? -Math.ceil(Math.min(up, 50) / 6) : dn > 0 && g.y > g.y0 + 8 ? Math.ceil(Math.min(dn, 50) / 6) : 0;
+    if (v) { if (box) box.scrollTop += v; else window.scrollBy(0, v); }
+    // The dragged stop never leaves its place in the page (that would drop the touch); its neighbours step over it.
+    li.style.transform = "";
+    for (var prev = li.previousElementSibling; prev && prev.classList.contains("mv"); prev = li.previousElementSibling) {
+      var a = prev.getBoundingClientRect(); if (g.y - g.off >= a.top + a.height / 2) break;
+      ol.insertBefore(prev, li.nextSibling);
+    }
+    for (var next = li.nextElementSibling; next && next.classList.contains("mv"); next = li.nextElementSibling) {
+      var b = next.getBoundingClientRect(); if (g.y - g.off + li.offsetHeight <= b.top + b.height / 2) break;
+      ol.insertBefore(next, li);
+    }
+    li.style.transform = "translateY(" + (g.y - g.off - li.getBoundingClientRect().top) + "px)";
+    g.raf = requestAnimationFrame(dragFrame);
+  }
+  function dragEnd(keep) {
+    if (!DRAG) return;
+    var g = DRAG, ol = g.li.parentNode; DRAG = null; cancelAnimationFrame(g.raf);
+    if (keep && g.li.isConnected) {
+      var o = optOf(ol.getAttribute("data-order"));
+      rearrange(dayN(state.day), o, +g.li.getAttribute("data-i"), [].indexOf.call(ol.children, g.li));
+    }
+    afterOrder();
+  }
+  document.addEventListener("pointerdown", function (e) {
+    var gr = e.target.closest(".grip"); if (!gr || DRAG || e.button) return;
+    var li = gr.closest("li");
+    DRAG = { li: li, id: e.pointerId, y: e.clientY, y0: e.clientY, off: e.clientY - li.getBoundingClientRect().top };
+    li.classList.add("drag"); DRAG.raf = requestAnimationFrame(dragFrame);
+  });
+  document.addEventListener("pointermove", function (e) { if (DRAG && e.pointerId === DRAG.id) DRAG.y = e.clientY; });
+  document.addEventListener("pointerup", function (e) { if (DRAG && e.pointerId === DRAG.id) { DRAG.y = e.clientY; cancelAnimationFrame(DRAG.raf); dragFrame(); dragEnd(true); } });
+  document.addEventListener("pointercancel", function (e) { if (DRAG && e.pointerId === DRAG.id) dragEnd(false); });
+  document.addEventListener("keydown", function (e) {
+    if (DRAG && e.key === "Escape") return dragEnd(false);
+    var gr = e.target.closest && e.target.closest(".grip"), up = e.key === "ArrowUp"; if (!gr || DRAG || (!up && e.key !== "ArrowDown")) return;
+    e.preventDefault();
+    var li = gr.closest("li"), lv = li.parentNode.getAttribute("data-order"), d = dayN(state.day), o = optOf(lv), i = +li.getAttribute("data-i"), j = i + (up ? -1 : 1);
+    if (!rearrange(d, o, i, j)) return;
+    afterOrder();
+    var again = $('ol[data-order="' + lv + '"] li[data-i="' + j + '"] .grip', $(state.view === "days" ? "#view-days" : "#pane")); if (again) again.focus();
+  });
   function selFor(d, pid, o) {
     var idx = null; o.steps.forEach(function (s, i) { if (idx == null && s.p === pid) idx = i; });
     return { p: pid, i: idx };
@@ -1536,7 +1756,8 @@ a { color: var(--accent) }
     "Weather is from Open-Meteo: the live forecast once a date is within 16 days, and before that the " + WX_YEARS + " average for the same week. Clothing advice is worked out from the feels-like temperature, rain chance, wind and sun.",
     "Safety information is from the US State Department, US embassies, the Department of Homeland Security, the CDC and the UK Foreign Office (Open Government Licence). It is a summary: the linked pages are the authority.",
     "Restaurants, prices, opening times and transport change. Confirm anything you are relying on.",
-    "Walking figures are routed street distances plus a small allowance for wandering. Dotted lines are rides and are drawn straight. Streets and coastlines © OpenStreetMap contributors (ODbL), country outlines Natural Earth, walking legs FOSSGIS."
+    "Walking figures are routed street distances plus a small allowance for wandering. Dotted lines are rides and are drawn straight. Streets and coastlines © OpenStreetMap contributors (ODbL), country outlines Natural Earth, walking legs FOSSGIS.",
+    "Trip App Kit " + TRIP.kit + "."
   ).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("");
   fromHash();
   loadWx();
