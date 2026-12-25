@@ -787,6 +787,7 @@
      "title": "Rossio and back",
      "sum": "Fresh air, a snack and bed.",
      "time": "1 hr",
+     "start": "14:30",
      "steps": [
       {
        "p": "hotel",
@@ -796,7 +797,8 @@
       {
        "p": "rossio",
        "by": "walk",
-       "t": "Five minutes, flat."
+       "t": "Five minutes, flat.",
+       "stay": 45
       },
       {
        "p": "hotel",
@@ -810,6 +812,7 @@
      "title": "Down to the river",
      "sum": "Through the center to the water, then dinner at the food hall.",
      "time": "3 hrs",
+     "start": "14:30",
      "steps": [
       {
        "p": "hotel",
@@ -819,17 +822,20 @@
       {
        "p": "rossio",
        "by": "walk",
-       "t": "Walk the wave pavement."
+       "t": "Walk the wave pavement.",
+       "stay": 30
       },
       {
        "p": "comercio",
        "by": "walk",
-       "t": "Down Rua Augusta and under the arch to the river steps."
+       "t": "Down Rua Augusta and under the arch to the river steps.",
+       "stay": 45
       },
       {
        "p": "timeout",
        "by": "walk",
-       "t": "Along the river to dinner. Everyone chooses their own."
+       "t": "Along the river to dinner. Everyone chooses their own.",
+       "stay": 90
       },
       {
        "p": "hotel",
@@ -908,6 +914,7 @@
      "title": "Just the castle",
      "sum": "Up by taxi, down on foot, afternoon off.",
      "time": "4 hrs",
+     "start": "09:15",
      "steps": [
       {
        "p": "hotel",
@@ -917,17 +924,20 @@
       {
        "p": "castle",
        "by": "taxi",
-       "t": "Be there for opening."
+       "t": "Be there for opening.",
+       "stay": 90
       },
       {
        "p": "portas_sol",
        "by": "walk",
-       "t": "Rooftops, river and a drink."
+       "t": "Rooftops, river and a drink.",
+       "stay": 45
       },
       {
        "p": "se",
        "by": "walk",
-       "t": "Downhill to the cathedral."
+       "t": "Downhill to the cathedral.",
+       "stay": 30
       },
       {
        "p": "hotel",
@@ -941,6 +951,7 @@
      "title": "Castle and sharks",
      "sum": "The castle, Alfama on foot, then the big aquarium.",
      "time": "9 hrs",
+     "start": "09:15",
      "steps": [
       {
        "p": "hotel",
@@ -950,27 +961,32 @@
       {
        "p": "castle",
        "by": "taxi",
-       "t": "Be there for opening."
+       "t": "Be there for opening.",
+       "stay": 90
       },
       {
        "p": "portas_sol",
        "by": "walk",
-       "t": "Rooftops, river and a drink."
+       "t": "Rooftops, river and a drink.",
+       "stay": 45
       },
       {
        "p": "se",
        "by": "walk",
-       "t": "Downhill to the cathedral."
+       "t": "Downhill to the cathedral.",
+       "stay": 30
       },
       {
        "p": "comercio",
        "by": "walk",
-       "t": "Flat to the river."
+       "t": "Flat to the river.",
+       "stay": 75
       },
       {
        "p": "oceanario",
        "by": "taxi",
-       "t": "Fifteen minutes. Allow two hours inside."
+       "t": "Fifteen minutes. Allow two hours inside.",
+       "stay": 120
       },
       {
        "p": "hotel",
@@ -984,6 +1000,7 @@
      "title": "Castle and Belém",
      "sum": "The old town, then the monastery, the tower and the original tarts.",
      "time": "10 hrs",
+     "start": "09:15",
      "steps": [
       {
        "p": "hotel",
@@ -993,32 +1010,38 @@
       {
        "p": "castle",
        "by": "taxi",
-       "t": "Be there for opening."
+       "t": "Be there for opening.",
+       "stay": 90
       },
       {
        "p": "portas_sol",
        "by": "walk",
-       "t": "Rooftops and river."
+       "t": "Rooftops and river.",
+       "stay": 40
       },
       {
        "p": "comercio",
        "by": "walk",
-       "t": "Down through Alfama."
+       "t": "Down through Alfama.",
+       "stay": 75
       },
       {
        "p": "jeronimos",
        "by": "tram",
-       "t": "Tram 15 along the river."
+       "t": "Tram 15 along the river.",
+       "stay": 75
       },
       {
        "p": "pasteis_belem",
        "by": "walk",
-       "t": "Tarts, sitting down at the back."
+       "t": "Tarts, sitting down at the back.",
+       "stay": 30
       },
       {
        "p": "belem_tower",
        "by": "walk",
-       "t": "Flat along the river. Timed slot if you want to go in."
+       "t": "Flat along the river. Timed slot if you want to go in.",
+       "stay": 45
       },
       {
        "p": "hotel",
@@ -1080,6 +1103,7 @@
      "title": "The palace in town",
      "sum": "The train, the white palace, pastries and home.",
      "time": "5 hrs",
+     "start": "09:10",
      "steps": [
       {
        "p": "rossio_station",
@@ -1089,27 +1113,33 @@
       {
        "p": "sintra_station",
        "by": "train",
-       "t": "About 40 minutes, to the end of the line."
+       "t": "About 40 minutes, to the end of the line.",
+       "stay": 5,
+       "ride": 40
       },
       {
        "p": "sintra_palace",
        "by": "walk",
-       "t": "A level walk into town."
+       "t": "A level walk into town.",
+       "stay": 90
       },
       {
        "p": "piriquita",
        "by": "walk",
-       "t": "Warm almond pastries."
+       "t": "Warm almond pastries.",
+       "stay": 60
       },
       {
        "p": "sintra_station",
        "by": "walk",
-       "t": "Back the same way."
+       "t": "Back the same way.",
+       "stay": 10
       },
       {
        "p": "rossio_station",
        "by": "train",
-       "t": "Home."
+       "t": "Home.",
+       "ride": 40
       }
      ]
     },
@@ -1118,41 +1148,51 @@
      "title": "Pena and the spiral well",
      "sum": "Up to Pena by taxi, down to lunch, then the garden with the tunnels.",
      "time": "9 hrs",
+     "start": "09:10",
      "steps": [
       {
        "p": "rossio_station",
        "by": "walk",
-       "t": "Be on a train by 9."
+       "t": "Be on a train soon after 9."
       },
       {
        "p": "sintra_station",
        "by": "train",
-       "t": "About 40 minutes, to the end of the line."
+       "t": "About 40 minutes, to the end of the line.",
+       "stay": 5,
+       "ride": 40
       },
       {
        "p": "pena",
        "by": "taxi",
-       "t": "Straight up for the timed entry."
+       "t": "Straight up for the timed entry.",
+       "stay": 105,
+       "ride": 20
       },
       {
        "p": "tascantiga",
        "by": "taxi",
-       "t": "Down to town for lunch."
+       "t": "Down to town for lunch.",
+       "stay": 60,
+       "ride": 15
       },
       {
        "p": "regaleira",
        "by": "walk",
-       "t": "Down the spiral well and out through the tunnels."
+       "t": "Down the spiral well and out through the tunnels.",
+       "stay": 90
       },
       {
        "p": "sintra_station",
        "by": "walk",
-       "t": "Back through town."
+       "t": "Back through town.",
+       "stay": 10
       },
       {
        "p": "rossio_station",
        "by": "train",
-       "t": "Home."
+       "t": "Home.",
+       "ride": 40
       }
      ]
     }
@@ -1227,6 +1267,7 @@
      "title": "Tiles and the river",
      "sum": "The station, the cathedral terrace and the waterfront.",
      "time": "3 hrs",
+     "start": "09:15",
      "steps": [
       {
        "p": "hotel",
@@ -1236,17 +1277,20 @@
       {
        "p": "sao_bento",
        "by": "walk",
-       "t": "The tile hall."
+       "t": "The tile hall.",
+       "stay": 20
       },
       {
        "p": "cathedral",
        "by": "walk",
-       "t": "A short climb to the terrace."
+       "t": "A short climb to the terrace.",
+       "stay": 45
       },
       {
        "p": "ribeira",
        "by": "walk",
-       "t": "Steps down to the river."
+       "t": "Steps down to the river.",
+       "stay": 90
       },
       {
        "p": "hotel",
@@ -1260,6 +1304,7 @@
      "title": "Over the bridge",
      "sum": "Tiles, the bridge's top deck, the great view and the cable car.",
      "time": "6 hrs",
+     "start": "09:15",
      "steps": [
       {
        "p": "hotel",
@@ -1269,32 +1314,38 @@
       {
        "p": "sao_bento",
        "by": "walk",
-       "t": "The tile hall."
+       "t": "The tile hall.",
+       "stay": 20
       },
       {
        "p": "cathedral",
        "by": "walk",
-       "t": "A short climb to the terrace."
+       "t": "A short climb to the terrace.",
+       "stay": 45
       },
       {
        "p": "bridge",
        "by": "walk",
-       "t": "Across on the upper deck."
+       "t": "Across on the upper deck.",
+       "stay": 30
       },
       {
        "p": "pilar",
        "by": "walk",
-       "t": "The view back over everything."
+       "t": "The view back over everything.",
+       "stay": 30
       },
       {
        "p": "cable_car",
        "by": "walk",
-       "t": "Ride down to the river."
+       "t": "Ride down to the river.",
+       "stay": 15
       },
       {
        "p": "ribeira",
        "by": "walk",
-       "t": "Back over by the little boat, or on the bridge's lower deck."
+       "t": "Back over by the little boat, or on the bridge's lower deck.",
+       "stay": 90
       },
       {
        "p": "hotel",
@@ -1308,6 +1359,7 @@
      "title": "Tower, bridge and gardens",
      "sum": "All of that, plus the tower and the peacock gardens.",
      "time": "9 hrs",
+     "start": "09:15",
      "steps": [
       {
        "p": "hotel",
@@ -1317,37 +1369,44 @@
       {
        "p": "clerigos",
        "by": "walk",
-       "t": "Up the tower before the queue."
+       "t": "Up the tower before the queue.",
+       "stay": 45
       },
       {
        "p": "sao_bento",
        "by": "walk",
-       "t": "The tile hall."
+       "t": "The tile hall.",
+       "stay": 20
       },
       {
        "p": "cathedral",
        "by": "walk",
-       "t": "A short climb to the terrace."
+       "t": "A short climb to the terrace.",
+       "stay": 45
       },
       {
        "p": "bridge",
        "by": "walk",
-       "t": "Across on the upper deck."
+       "t": "Across on the upper deck.",
+       "stay": 20
       },
       {
        "p": "cable_car",
        "by": "walk",
-       "t": "Ride down to the river."
+       "t": "Ride down to the river.",
+       "stay": 15
       },
       {
        "p": "ribeira",
        "by": "walk",
-       "t": "Back over by the little boat, or on the bridge's lower deck."
+       "t": "Back over by the little boat, or on the bridge's lower deck.",
+       "stay": 90
       },
       {
        "p": "crystal",
        "by": "taxi",
-       "t": "Peacocks, playground and sunset."
+       "t": "Peacocks, playground and sunset.",
+       "stay": 75
       },
       {
        "p": "hotel",

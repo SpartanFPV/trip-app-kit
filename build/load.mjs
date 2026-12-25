@@ -33,7 +33,10 @@ export function spotsOf(trip) {
   trip.days.forEach((d, i) => {
     const a = d.area ? trip.areas[d.area] : null, w = d.weather || {};
     const ll = w.ll || a?.center, tz = w.tz || a?.tz;
-    if (ll && tz) out.push({ k: "d" + (i + 1), day: i + 1, date: d.date, name: w.name || a.name, ll, tz, from: w.from ?? 8, to: w.to ?? 21, ...(w.sea ? { sea: true } : {}) });
+    // A day trip more than 20 km out: weather for there first, and for where you started.
+    const away = !!(w.ll && a && !w.sea && hav(w.ll, a.center) > 20000);
+    if (ll && tz) out.push({ k: "d" + (i + 1), day: i + 1, date: d.date, name: w.name || a.name, ll, tz, from: w.from ?? 8, to: w.to ?? 21, ...(w.sea ? { sea: true } : {}), ...(away ? { away: true } : {}) });
+    if (away) out.push({ k: `d${i + 1}b`, day: i + 1, date: d.date, name: a.name, ll: a.center, tz: a.tz, from: w.from ?? 8, to: w.to ?? 21, base: true, extra: "Where you start" });
     (d.extraWeather || []).forEach((x, j) => out.push({ k: `d${i + 1}x${j + 1}`, day: i + 1, date: d.date, name: x.name, ll: x.ll, tz: x.tz, from: x.from ?? 6, to: x.to ?? 21, extra: x.label }));
   });
   return out;

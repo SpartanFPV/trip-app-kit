@@ -1,6 +1,6 @@
 {
   "name": "trip-app-kit",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "A private, phone-first trip app you make your own: day plans, live weather, official safety information, places to eat by price, and a map that hands walks to Google Maps.",
@@ -12,6 +12,7 @@
     "geocheck": "node build/geocheck.mjs",
     "map": "node build/map.mjs",
     "build": "node --max-http-header-size=65536 build/build.mjs",
+    "update-check": "node build/update-check.mjs",
     "test": "node --test test/*.test.mjs",
     "contrast": "node build/contrast.mjs",
     "local": "node --max-http-header-size=65536 build/local.mjs",
