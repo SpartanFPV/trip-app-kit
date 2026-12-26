@@ -10,6 +10,7 @@ A template for a private, phone-first trip app. A person points their coding age
 |---|---|---|---|---|
 | 1 | Kit | Data-driven app, sample trip, agent instructions, Cloudflare and Docker hosts | shipped | A fresh agent built a Mexico City trip from AGENTS.md alone on 2026-12-23; its findings are fixed in "Fixes from the first outside build". Not yet run on a live Cloudflare address |
 | 1.1 | Change it on the phone | Reorder stops, times and weather per stop, versions and an update procedure | shipped | Tag `v1.1.0`; browser-tested at 393 and 360 px, update procedure run on two kinds of 1.0.0 copy |
+| 1.2 | Add and remove stops on the phone | Any place on the day's map can join a plan | in progress | Ships when merged and tagged `v1.2.0` |
 | 2 | First outside trips | Two people build their own and report what confused their agent | planned | |
 
 ## 3. Current phase
