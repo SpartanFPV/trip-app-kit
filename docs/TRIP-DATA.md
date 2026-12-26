@@ -55,6 +55,7 @@ A city, port or region, keyed by a short id.
 | Field | Needed | Notes |
 |---|---|---|
 | `n`, `i`, `d`, `ll` | yes | Name, one emoji, one-line description, coordinates |
+| `g` | food | What Google Maps should open: name, street and city, such as `"Cervejaria Ramiro, Avenida Almirante Reis, Lisboa"`. Links then open the place's own listing, with its hours and reviews. Leave it out only when Google has no clear listing (a shuttle stop, a pier); the link then drops a pin at `ll` |
 | `k` | | Tip for the children, or for everyone if there are none |
 | `closed` | food | Days it is shut: `["mon"]`, dates such as `["2027-01-01"]`, or `[]` for open daily. The checker refuses a plan or meal pick on a closed day |
 | `book`, `url` | | Booking and opening-hours note; official website |
@@ -90,7 +91,7 @@ An option: `{ "level": 1–4, "title", "sum", "time", "steps": [{ "p": place_id,
 
 **Times.** Give each option a `"start"` ("09:00", always 24-hour here) and each step a `"stay"` in minutes: how long you are there. The app adds the travel between stops and shows arrive, leave and the temperature on each stop's own line. Where you know how long a leg takes, put it on the step it leads **to** as `"ride": 25`. On the first step, `"stay"` is the wait before setting off; on the last, leave it out. Check the result against bookings and opening hours in the preview.
 
-On their phone, people can drag stops into a new order and type in real times without you. Stops exchange times when they move, so the timetable holds and the weather is looked up again. The first and last stops stay put if they are `hub`s, so mark hotels, stations and terminals.
+On their phone, people can drag stops into a new order, add any other place on that day's map, take stops out, and type in real times without you. An added place borrows its words and minutes from another plan that day that visits it, so list good extras in `places` even when no plan uses them. Stops exchange times when they move, so the timetable holds and the weather is looked up again. The first and last stops stay put if they are `hub`s, so mark hotels, stations and terminals.
 
 ## packing
 

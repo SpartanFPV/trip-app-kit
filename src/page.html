@@ -157,6 +157,7 @@ li.drag .grip { cursor: grabbing }
 .mode b, .pstep .nm small b { color: var(--ink); font-weight: 700 }
 .gmini .ds { display: none } @media (max-width: 480px) { .steps .where { gap: 0 4px; line-height: 1.35 } .steps .gmini { padding: 6px 0; margin-block: -6px } .steps .txt { line-height: 1.4 } .psteps li.mv { grid-template-columns: minmax(0, 1fr) 30px } .psteps li.mv .grip { margin-left: -14px; position: relative } .psteps li.mv .pstep { padding-right: 0 } .gmini .dl { display: none } .gmini .ds { display: inline } }
 .wxl { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.late { flex-basis: 100%; color: var(--ink); font-weight: 600 }
 .ordernote { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0; font-size: 13px; color: var(--muted) }
 .opt .btn { justify-self: start; margin-top: 4px }
 
@@ -543,33 +544,45 @@ li.drag .grip { cursor: grabbing }
      end stay put when they are hubs (hotel, station, terminal). o.base is the published plan; a saved order is dropped if that changes. */
   function sig(o) { return o.base.map(function (s) { return s.p; }).join(">"); }
   function orderKey(d, o) { return KEY + "order-" + d.n + "-" + o.level; }
-  function movable(d, o) {
-    var tr = function (s) { return place(d, s.p).hub; }, a = 1, z = o.base.length - 1;
+  // The start, and the hubs at each end, are fixed. Everything between them can move, be removed, or be joined by a new stop.
+  function ends(d, o) {
+    var tr = function (s) { return place(d, s.p).hub; }, n = o.base.length, a = 1, z = n - 1;
     while (a <= z && tr(o.base[a])) a++;
-    while (z > a && tr(o.base[z])) z--;
-    return z > a ? [a, z] : null;
+    while (z >= a && tr(o.base[z])) z--;
+    return a > z ? [1, Math.max(0, n - 2)] : [a, n - 1 - z];
   }
-  function setOrder(d, o, ids) {
-    var span = movable(d, o), n = o.base.length;
-    var ok = span && Array.isArray(ids) && ids.length === n && ids.every(function (b, i) {
-      return b === Math.floor(b) && b >= 0 && b < n && ids.indexOf(b) === i && ((i >= span[0] && i <= span[1]) || b === i);
+  function movable(d, o) { var e = ends(d, o), z = o.steps.length - 1 - e[1]; return z > e[0] ? [e[0], z] : null; }
+  function canRemove(d, o, i) { var e = ends(d, o); return i >= e[0] && i < o.steps.length - e[1]; }
+  // ids is the order of the stops: a number is a published stop, "+place" one added on this phone. slots goes with it
+  // once stops have been added or removed: minutes to get to each position and minutes there.
+  function setOrder(d, o, ids, slots) {
+    var e = ends(d, o), n = o.base.length;
+    var ok = Array.isArray(ids) && ids.length >= e[0] + e[1] && ids.every(function (b, i) {
+      if (ids.indexOf(b) !== i) return false;
+      if (i < e[0]) return b === i;
+      if (i >= ids.length - e[1]) return b === n - (ids.length - i);
+      return typeof b === "string" ? b[0] === "+" && !!port(d).places[b.slice(1)] : b === Math.floor(b) && b >= e[0] && b < n - e[1];
     });
-    if (!ok) ids = o.base.map(function (s, i) { return i; });
+    if (ok && slots) ok = Array.isArray(slots) && slots.length === ids.length && slots.every(function (x) { return x && x.r >= 0 && x.s >= 0; });
+    if (ok && !slots) ok = ids.length === n && ids.every(function (b) { return typeof b === "number"; });
+    if (!ok) { ids = o.base.map(function (s, i) { return i; }); slots = null; }
     var ride = ["ride", "taxi", "car", "bus", "metro", "tram"].filter(function (m) { return o.base.some(function (s) { return s.by === m; }); })[0] || "taxi";
-    o.moved = ids.some(function (b, i) { return b !== i; });
+    o.moved = ids.length !== n || ids.some(function (b, i) { return b !== i; });
+    o.slots = o.moved && slots || null;
+    var at = function (b) { return typeof b === "string" ? { p: b.slice(1), by: "walk", t: addedText(d, b.slice(1)) } : o.base[b]; };
     o.steps = ids.map(function (b, i) {
-      var s = o.base[b], by = s.by;
+      var s = at(b), by = s.by;
       // A leg the plan did not have: on foot when it is short, otherwise the way this plan gets about.
-      if (i && ids[i - 1] !== b - 1) by = hav(place(d, o.base[ids[i - 1]].p).ll, place(d, s.p).ll) * 1.3 > 1500 ? (by === "walk" || by === "lift" ? ride : by) : "walk";
+      if (i && ids[i - 1] !== b - 1) by = hav(place(d, at(ids[i - 1]).p).ll, place(d, s.p).ll) * 1.3 > 1500 ? (by === "walk" || by === "lift" ? ride : by) : "walk";
       return { p: s.p, t: s.t, by: by, b: b };
     });
   }
-  function saveOrder(d, o, ids) {
+  function saveOrder(d, o, ids, slots) {
     var sel = state.day === d.n && state.level[d.n] === o.level && state.sel && state.sel.i != null ? o.steps[state.sel.i].b : null;
-    setOrder(d, o, ids);
-    if (sel != null) o.steps.forEach(function (s, i) { if (s.b === sel) state.sel.i = i; });
+    setOrder(d, o, ids, slots);
+    if (sel != null) { var si = o.steps.map(function (s) { return s.b; }).indexOf(sel); if (si < 0) state.sel = null; else state.sel.i = si; }
     try {
-      if (o.moved) localStorage.setItem(orderKey(d, o), JSON.stringify({ sig: sig(o), ids: ids })); else localStorage.removeItem(orderKey(d, o));
+      if (o.moved) localStorage.setItem(orderKey(d, o), JSON.stringify({ sig: sig(o), ids: ids, slots: o.slots })); else localStorage.removeItem(orderKey(d, o));
     } catch (e) { /* private mode: the order lasts until the page is closed */ }
   }
   // Every manual rearrangement (drag or arrow keys) goes through here: the stop at position `from` moves to position `to`.
@@ -579,7 +592,7 @@ li.drag .grip { cursor: grabbing }
     if (from === to || !canMove(d, o, from) || !canMove(d, o, to)) return false;
     var ids = o.steps.map(function (s) { return s.b; });
     ids.splice(to, 0, ids.splice(from, 1)[0]);
-    saveOrder(d, o, ids);
+    saveOrder(d, o, ids, o.slots);
     if (!WX.live || WX.snap || Date.now() - wxLast > 600000) loadWx(); // an old or missing forecast is fetched again
     return true;
   }
@@ -587,7 +600,7 @@ li.drag .grip { cursor: grabbing }
     (d.options || []).forEach(function (o) {
       var v = null; o.base = o.steps; setOrder(d, o, null); o.pub = o.steps;
       try { v = JSON.parse(localStorage.getItem(orderKey(d, o)) || "null"); } catch (e) { v = null; }
-      setOrder(d, o, v && v.sig === sig(o) ? v.ids : null);
+      if (v && v.sig === sig(o)) setOrder(d, o, v.ids, v.slots);
     });
   });
   /* ---------- Times at each stop ----------
@@ -620,12 +633,65 @@ li.drag .grip { cursor: grabbing }
     m = hav(a.ll, b.ll) * 1.3;
     return (m > 20000 ? 20 + m / 1000 : 8 + m / 300) + (/^(bus|shuttle|car)$/.test(s.by) ? (a.park || 0) + (b.park || 0) : 0);
   }
+  function pubSlots(d, o) { return o.pub.map(function (s, i) { return { r: i ? travelMin(d, o, o.pub, i) : 0, s: o.plan.stay[i] || 0 }; }); }
+  /* ---------- Adding and removing stops ----------
+     Any place on the day's map can join a plan, and any stop between the fixed ends can leave it. A stop brings its own
+     slot, so the ones after it move later, or earlier when it goes. Another plan that visits the place lends its words and minutes. */
+  function addedText(d, pid) {
+    var t = "Added on this phone.";
+    (d.options || []).forEach(function (q) { (q.base || q.steps).forEach(function (s) { if (s.p === pid) t = s.t; }); });
+    return t;
+  }
+  function isFood(pl) { return !!pl.food; }
+  function stayFor(d, pid) {
+    var pl = place(d, pid), m = isFood(pl) ? 60 : 30;
+    (d.options || []).forEach(function (q) { if (q.plan) q.base.forEach(function (s, i) { if (s.p === pid && q.plan.stay[i]) m = q.plan.stay[i]; }); });
+    return m;
+  }
+  function canAdd(d, o, pid) { return o.base.length > 1 && !o.steps.some(function (s) { return s.p === pid; }); }
+  function shiftSet(o, at, by) { // typed times stay with their slots
+    var n = {}; Object.keys(o.set).forEach(function (k) { if (by < 0 && +k === at) return; n[+k >= at ? +k + by : k] = o.set[k]; }); o.set = n;
+  }
+  function editStops(d, o, i, pid) {
+    var ids = o.steps.map(function (s) { return s.b; }), sl = o.plan ? (o.slots || pubSlots(d, o)).slice() : ids.map(function () { return { r: 0, s: 0 }; });
+    // A published stop that was taken out comes back as itself, so undoing by hand really is the published plan.
+    var own = o.base.map(function (s, j) { return s.p === pid && ids.indexOf(j) < 0 ? j : -1; }).filter(function (j) { return j >= 0; })[0];
+    if (pid) { ids.splice(i, 0, own != null ? own : "+" + pid); sl.splice(i, 0, { r: 0, s: o.plan ? stayFor(d, pid) : 0 }); } else { ids.splice(i, 1); sl.splice(i, 1); }
+    shiftSet(o, i, pid ? 1 : -1);
+    setOrder(d, o, ids, sl);
+    if (o.plan && o.slots) (pid ? [i, i + 1] : [i]).forEach(function (j) { if (j && o.slots[j]) o.slots[j] = { r: Math.round(travelMin(d, o, o.steps, j)), s: o.slots[j].s }; });
+    saveOrder(d, o, ids, o.slots); saveTimes(d, o);
+    if (!WX.live || WX.snap || Date.now() - wxLast > 600000) loadWx();
+  }
+  // Goes in where it adds the least distance, but after the plan's first stop, which is often booked. Food goes near 12:30.
+  // On the day itself, never before a stop you have already reached.
+  function addStop(d, o, pid) {
+    if (!canAdd(d, o, pid)) return -1;
+    var e = ends(d, o), end = o.steps.length - e[1], sc = schedule(d, o), sp = spotsFor(d.n)[0], now = new Date(), best = -1, least = Infinity;
+    var m = sp && leadDays(sp) === 0 ? now.getHours() * 60 + now.getMinutes() : -1, ll = place(d, pid).ll;
+    for (var i = Math.min(e[0] + 1, end); i <= end; i++) {
+      if (sc && i < end && sc[i].a <= m) continue;
+      var a = place(d, o.steps[i - 1].p).ll, b = o.steps[i] && place(d, o.steps[i].p).ll, x = hav(a, ll) + (b ? hav(ll, b) - hav(a, b) : 0);
+      if (sc && isFood(place(d, pid))) x = Math.abs(sc[i - 1].d - 750);
+      if (x < least) { least = x; best = i; }
+    }
+    editStops(d, o, best, pid);
+    return best;
+  }
+  function removeStop(d, o, i) { if (!canRemove(d, o, i)) return false; editStops(d, o, i, null); return true; }
+  // On a cruise, a plan that gets back with under an hour to spare says so.
+  function lateBack(d, o, sc) {
+    if (!sc || !(ends(d, o)[1] && CRUISE)) return "";
+    var m = /[–-]\s*(\d{1,2}):?(\d{2})?\s*(AM|PM)?\s*$/i.exec(d.hours || ""); if (!m) return "";
+    var leave = (m[3] ? +m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0) : +m[1]) * 60 + +(m[2] || 0), back = sc[sc.length - 1].a;
+    return back > leave - 60 ? '<span class="late">⚠️ Back at ' + slotTime(back) + ". The ship leaves at " + slotTime(leave) + ".</span>" : "";
+  }
   function schedule(d, o) {
     if (!o.plan) return null;
     var t = hm(o.plan.start), late = 0, out = [];
-    o.pub.forEach(function (s, i) {
-      if (i) t += travelMin(d, o, o.pub, i);
-      var set = o.set[i] || {}, a = t + late, stay = o.plan.stay[i] || 0;
+    (o.slots || pubSlots(d, o)).forEach(function (q, i) {
+      t += q.r;
+      var set = o.set[i] || {}, a = t + late, stay = q.s;
       if (set.a != null) a = set.a;
       var x = { a: a, d: a + stay, sa: set.a != null, sd: set.d != null && set.d >= a, stay: stay > 0 };
       if (x.sd) x.d = set.d;
@@ -662,8 +728,13 @@ li.drag .grip { cursor: grabbing }
   function canMove(d, o, i) { var m = movable(d, o); return !!m && i >= m[0] && i <= m[1]; }
   function gripHtml(d, s) { return '<button type="button" class="grip" aria-label="Move ' + esc(place(d, s.p).n) + '. Drag, or use the up and down arrow keys." title="Drag to change the order">⠿</button>'; }
   function orderNote(d, o) {
-    if (!movable(d, o)) return "";
-    return '<p class="ordernote" data-order-level="' + o.level + '">' + (o.moved || Object.keys(o.set).length ? '<span>Your changes, saved on this phone.</span><button type="button" class="btn small ghost" data-order-reset="' + o.level + '">Undo</button>' : "<span>" + (o.plan ? "Estimated times · tap to set · drag ⠿ to move" : "Drag ⠿ to reorder.") + "</span>") + "</p>";
+    var own = o.moved || Object.keys(o.set).length;
+    if (!movable(d, o) && !own) return "";
+    return '<p class="ordernote" data-order-level="' + o.level + '">' + (own ? '<span>Your changes, saved on this phone.</span><button type="button" class="btn small ghost" data-order-reset="' + o.level + '">Undo</button>' : "<span>" + (o.plan ? "Estimated times · tap to set · drag ⠿ to move" : "Drag ⠿ to reorder.") + "</span>") + (own ? lateBack(d, o, schedule(d, o)) : "") + "</p>";
+  }
+  function editBtn(d, o, pid, i, short) {
+    if (i == null) return canAdd(d, o, pid) ? '<button type="button" class="gbtn" data-add="' + pid + '">＋ Add to plan</button>' : "";
+    return canRemove(d, o, i) ? '<button type="button" class="gbtn ghost" data-remove="' + i + '">' + (short ? "− Remove" : "− Remove from plan") + "</button>" : "";
   }
   function hav(a, b) {
     var R = 6371000, p1 = a[0] * Math.PI / 180, p2 = b[0] * Math.PI / 180, dl = (b[1] - a[1]) * Math.PI / 180;
@@ -681,8 +752,10 @@ li.drag .grip { cursor: grabbing }
   // Google Maps directions. With no origin, Google starts from the phone's own location.
   // Walking legs ask for walking directions, rides for driving or transit.
   var GTRAVEL = { walk: "walking", lift: "walking", ship: "walking", taxi: "driving", ride: "driving", car: "driving", shuttle: "driving", bus: "transit", tram: "transit", metro: "transit", train: "transit", ferry: "transit", bike: "bicycling" };
+  // A place with `g` opens as its own Google Maps listing; without one, Google drops a pin at its coordinates.
+  function gq(pl) { return pl.g ? encodeURIComponent(pl.g).replace(/'/g, "%27") : pl.ll[0] + "," + pl.ll[1]; }
   function gdir(to, from, by) {
-    return "https://www.google.com/maps/dir/?api=1" + (from ? "&origin=" + from.ll[0] + "," + from.ll[1] : "") + "&destination=" + to.ll[0] + "," + to.ll[1] + "&travelmode=" + (GTRAVEL[by] || "walking");
+    return "https://www.google.com/maps/dir/?api=1" + (from ? "&origin=" + gq(from) : "") + "&destination=" + gq(to) + "&travelmode=" + (GTRAVEL[by] || "walking");
   }
   function gLink(href, label, cls) { return '<a class="' + (cls || "gbtn") + '" href="' + href + '" target="_blank" rel="noopener">' + label + "</a>"; }
   function walkMiles(d, o) {
@@ -1151,7 +1224,13 @@ li.drag .grip { cursor: grabbing }
     var all = document.querySelectorAll("#view-pack [data-tick]"), n = 0; for (var i = 0; i < all.length; i++) if (all[i].checked) n++;
     var c = $("#pk-count"); if (c) c.textContent = n + " of " + all.length;
   });
-  function refreshView() { if (DRAG || editing()) return; if (state.view === "days") renderDays(); else if (state.view === "pack") renderPack(); else renderPane(); }
+  function refreshView() {
+    if (DRAG || editing()) return;
+    var f = document.activeElement, li = f && f.closest && f.closest(".grip") && f.closest("li"), at = li && [li.parentNode.getAttribute("data-order"), li.getAttribute("data-i")];
+    if (state.view === "days") renderDays(); else if (state.view === "pack") renderPack(); else renderPane();
+    if (at) focusGrip(at[0], at[1]); // a forecast arriving must not take the handle away from someone using the arrow keys
+  }
+  function focusGrip(level, i) { var g = $('ol[data-order="' + level + '"] li[data-i="' + i + '"] .grip', $(state.view === "days" ? "#view-days" : "#pane")); if (g) g.focus({ preventScroll: true }); }
 
   /* ---------- Day rail ---------- */
   function renderRail() {
@@ -1191,7 +1270,7 @@ li.drag .grip { cursor: grabbing }
   }
   function planCard(d) {
     if (!d.timeline) return "";
-    var o = d.options && option(d), foot = !o || !movable(d, o) ? "" : (o.moved ? '<p class="sub">You changed the order of the stops, so this list may not match. Go by your own list.</p>' : "") + '<p><button type="button" class="btn small ghost" data-go="days">Change the order of the stops ↓</button></p>';
+    var o = d.options && option(d), foot = !o || !movable(d, o) ? "" : (o.moved ? '<p class="sub">You changed the stops, so this list may not match. Go by your own list.</p>' : "") + '<p><button type="button" class="btn small ghost" data-go="days">Change the order of the stops ↓</button></p>';
     return '<aside class="plan-card"><p class="eyebrow">' + esc(d.timelineTitle || "Your day, hour by hour") + "</p><ol>" + d.timeline.map(function (r) { return '<li><span class="tm num">' + esc(r[0]) + "</span><span>" + esc(r[1]) + "</span></li>"; }).join("") + "</ol>" + foot + "</aside>";
   }
   function stayBtn(d) {
@@ -1222,7 +1301,7 @@ li.drag .grip { cursor: grabbing }
     if (stepIdx != null) h += '<p class="todo">' + esc(o.steps[stepIdx].t) + "</p>" + timeEdit(d, o, stepIdx);
     h += pl.food ? eatTags(pl.food, false, shut(pl, d)) + eatBody(pl, true) : "<p>" + esc(pl.d) + "</p>";
     if (pl.k && !pl.food) h += '<div class="kid"><span aria-hidden="true">' + (KIDS.length ? "🧒" : "💡") + "</span><span><b>" + (KIDS.length ? "For the kids." : "Tip.") + "</b> " + esc(pl.k) + "</span></div>";
-    h += '<div class="links">' + dirLinks(d, pid, stepIdx, o) + "</div></div>";
+    h += '<div class="links">' + (stepIdx == null ? editBtn(d, o, pid, null) : "") + dirLinks(d, pid, stepIdx, o) + (stepIdx == null ? "" : editBtn(d, o, pid, stepIdx)) + "</div></div>";
     return h;
   }
   // Directions buttons for a stop: from the previous stop on the plan, from where the phone is now, and the place itself.
@@ -1230,7 +1309,7 @@ li.drag .grip { cursor: grabbing }
     var pl = place(d, pid), h = "";
     if (stepIdx) { var s = o.steps[stepIdx], prev = place(d, o.steps[stepIdx - 1].p); if (o.steps[stepIdx - 1].p !== pid) h += gLink(gdir(pl, prev, s.by), MODES[s.by].i + " From " + (short ? "stop " + stepIdx : esc(prev.n)) + " ↗"); }
     h += gLink(gdir(pl, null, "walk"), short ? "🚶 From me ↗" : "🚶 From where I am ↗");
-    h += gLink("https://www.google.com/maps/search/?api=1&query=" + pl.ll[0] + "," + pl.ll[1], short ? "Maps ↗" : "Open in Google Maps ↗", "gbtn ghost");
+    h += gLink("https://www.google.com/maps/search/?api=1&query=" + gq(pl), short ? "Maps ↗" : "Open in Google Maps ↗", "gbtn ghost");
     return h;
   }
   function renderPane() {
@@ -1253,8 +1332,9 @@ li.drag .grip { cursor: grabbing }
           return '<li data-i="' + i + '"' + (mv ? ' class="mv"' : "") + '><button type="button" class="pstep" data-step="' + i + '" aria-expanded="' + !!open + '"><span class="n">' + (i + 1) + '</span><span aria-hidden="true">' + pl.i + '</span><span class="nm">' + esc(pl.n) + '<small class="num">' + (stopLine(d, o, sc, i) || "Start") + "</small></span></button>" + (mv ? gripHtml(d, s) : "") + (open ? stopCard(d, s.p, i, o) : "") + "</li>";
         }).join("") + "</ol>";
         var here = foodIds(d), others = Object.keys(p.places).filter(function (k) { return !used[k] && (!p.places[k].food || here.indexOf(k) >= 0); }), selHere = function (ks) { return state.sel && state.sel.i == null && ks.indexOf(state.sel.p) >= 0; };
-        [["Also here", others.filter(function (k) { return !p.places[k].food; })], ["Places to eat", others.filter(function (k) { return p.places[k].food; })]].forEach(function (g) {
+        [["Also here · tap one to add it", others.filter(function (k) { return !p.places[k].food; })], ["Places to eat · tap one to add it", others.filter(function (k) { return p.places[k].food; })]].forEach(function (g) {
           if (!g[1].length) return;
+          if (o.base.length < 2) g[0] = g[0].split(" · ")[0];
           h += '<div><h3 class="sect-h">' + g[0] + '</h3><div class="also">' + g[1].map(function (k) { return '<button type="button" class="chip" data-place="' + k + '" aria-pressed="' + !!(state.sel && state.sel.i == null && state.sel.p === k) + '">' + p.places[k].i + " " + esc(p.places[k].n) + (p.places[k].food ? " · " + "$$$$".slice(0, p.places[k].food.price) : "") + "</button>"; }).join("") + "</div>" + (selHere(g[1]) ? stopCard(d, state.sel.p, null, o).replace('class="stopcard"', 'class="stopcard" style="margin-left:0;margin-top:10px"') : "") + "</div>";
         });
         h += '<div class="must" style="margin:0"><p class="eyebrow">The must-see</p><p><b>' + esc(d.must.title) + '.</b> <button type="button" class="pl" data-place="' + d.must.place + '" style="border:0;background:none;padding:0;color:var(--accent);text-decoration:underline">Find it on the map</button></p></div>';
@@ -1461,7 +1541,7 @@ li.drag .grip { cursor: grabbing }
     });
   }
   function walkUrl(d) {
-    var pts = WALK.ids.map(function (k) { var ll = place(d, k).ll; return ll[0] + "," + ll[1]; }), dest = pts.pop();
+    var pts = WALK.ids.map(function (k) { return gq(place(d, k)); }), dest = pts.pop();
     return "https://www.google.com/maps/dir/?api=1&destination=" + dest + (pts.length ? "&waypoints=" + pts.join("%7C") : "") + "&travelmode=walking";
   }
   function walkBar(d) {
@@ -1567,7 +1647,7 @@ li.drag .grip { cursor: grabbing }
     var sb = $("#mapsel"), sh = "";
     if (state.sel && d && d.options) {
       var so = option(d), spl = place(d, state.sel.p), si = state.sel.i;
-      sh = '<div class="ms-top"><span class="ms-n">' + (si != null ? '<span class="n">' + (si + 1) + "</span>" : "") + spl.i + " " + esc(spl.n) + '</span><button type="button" class="ms-x" id="ms-close" aria-label="Close">✕</button></div><div class="links">' + dirLinks(d, state.sel.p, si, so, true) + '<button type="button" class="gbtn ghost" id="ms-walk">' + (WALK.ids.indexOf(state.sel.p) < 0 ? "🧭 Add to walk" : "🧭 In my walk") + '</button><button type="button" class="gbtn ghost" id="ms-more">Details ↓</button></div>';
+      sh = '<div class="ms-top"><span class="ms-n">' + (si != null ? '<span class="n">' + (si + 1) + "</span>" : "") + spl.i + " " + esc(spl.n) + '</span><button type="button" class="ms-x" id="ms-close" aria-label="Close">✕</button></div><div class="links">' + (si == null ? editBtn(d, so, state.sel.p, null, true) : "") + dirLinks(d, state.sel.p, si, so, true) + (si == null ? "" : editBtn(d, so, state.sel.p, si, true)) + '<button type="button" class="gbtn ghost" id="ms-walk">' + (WALK.ids.indexOf(state.sel.p) < 0 ? "🧭 Add to walk" : "🧭 In my walk") + '</button><button type="button" class="gbtn ghost" id="ms-more">Details ↓</button></div>';
     }
     sb.innerHTML = sh; sb.hidden = !sh;
     if (state.sel && d && d.options) {
@@ -1619,6 +1699,14 @@ li.drag .grip { cursor: grabbing }
   document.addEventListener("click", function (e) {
     if (e.target.closest("#pk-print")) return window.print();
     var rs = e.target.closest("[data-order-reset]"); if (rs) { var ro = optOf(rs.getAttribute("data-order-reset")); ro.set = {}; saveTimes(dayN(state.day), ro); saveOrder(dayN(state.day), optOf(rs.getAttribute("data-order-reset")), null); return afterOrder(); }
+    var ad = e.target.closest("[data-add]"), rm = e.target.closest("[data-remove]");
+    if (ad || rm) {
+      var ed = dayN(state.day), eo = option(ed), pos = ad ? addStop(ed, eo, ad.getAttribute("data-add")) : -1;
+      if (rm) removeStop(ed, eo, +rm.getAttribute("data-remove"));
+      go({ sel: ad && pos >= 0 ? { p: eo.steps[pos].p, i: pos } : null });
+      var on = ad && !ad.closest("#mapsel") && $('.psteps li[data-i="' + pos + '"]'); if (on) on.scrollIntoView({ block: "center", behavior: "smooth" });
+      return;
+    }
     if (e.target.closest("#walktoggle")) { WALK.on = !WALK.on; return go({ sel: null }); }
     if (e.target.closest("#ms-walk")) {
       var wk = state.sel.p; WALK.on = true; go({ sel: null });
@@ -1724,7 +1812,7 @@ li.drag .grip { cursor: grabbing }
     var li = gr.closest("li"), lv = li.parentNode.getAttribute("data-order"), d = dayN(state.day), o = optOf(lv), i = +li.getAttribute("data-i"), j = i + (up ? -1 : 1);
     if (!rearrange(d, o, i, j)) return;
     afterOrder();
-    var again = $('ol[data-order="' + lv + '"] li[data-i="' + j + '"] .grip', $(state.view === "days" ? "#view-days" : "#pane")); if (again) again.focus();
+    focusGrip(lv, j);
   });
   function selFor(d, pid, o) {
     var idx = null; o.steps.forEach(function (s, i) { if (idx == null && s.p === pid) idx = i; });

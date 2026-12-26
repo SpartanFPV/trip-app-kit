@@ -8,6 +8,16 @@ Newest first. Each heading gives the version, the date and what kind of update i
 
 A new first number (2.0.0) means your trip file needs changes; the entry says which. To bring a copy up to date, follow [docs/UPDATING.md](docs/UPDATING.md).
 
+## 1.2.0 (2026-12-26) Feature
+
+- **Add places to a plan on your phone.** On the map page, tap a sight or restaurant that is not in the plan, then "Add to plan". It goes in after the first stop, where it adds the least distance; restaurants go near lunchtime. Later stops move to make room. Drag it if you want it elsewhere.
+- **Take a stop out** with "Remove from plan". Undo brings the original plan back.
+- On a cruise, a changed plan warns when it gets you back less than an hour before the ship leaves.
+- **Google Maps opens the place itself**, with its hours and reviews, instead of a dropped pin. This uses a new optional field, `"g"`, on each place.
+- Fix: the arrow keys keep working on a stop's handle when a new forecast arrives.
+
+After updating: add `"g"` to your restaurants and sights (see [docs/TRIP-DATA.md](docs/TRIP-DATA.md)) and check that each one opens the right place. Places without it still open as a pin. Hotels, stations and terminals marked `"hub": true` at the start and end of a plan cannot be removed.
+
 ## 1.1.0 (2026-12-25) Feature
 
 - **Change the order of the stops on your phone.** Drag a stop by its handle. The stops exchange times, the walk and directions are redrawn, and each stop's temperature is looked up for its new time. No agent needed. Changes stay on that phone, and Undo brings the original plan back.
