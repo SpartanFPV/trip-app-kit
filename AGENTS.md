@@ -14,6 +14,11 @@ You are turning this kit into one person's private trip app. Their trip lives en
 6. **Keep the default features.** Weather, safety, embassy contacts, food by price tier, the phone map and the Google Maps walk all stay unless the person asks you to remove one.
 7. **Some things never go in the app**, even behind the login: passport and card numbers, booking confirmation codes, door codes, medical details, and military or employer details such as unit, clearance or reason for travel.
 
+8. **Every copy shows its version**, in the header and at the foot of every page: `v1.2.0 (3f9a1c)`. The first part is the kit version; the code changes whenever the page, the trip or the map does. The build stops if either place is missing. Never remove, hide or hard-code it.
+
+## When something looks wrong
+Ask for the version first, or read it off their screenshot. Compare it with the `version:` line `npm run build` prints. If the first part is older, a known fix may be waiting: run `npm run update-check`. If only the code differs, their phone is not showing what you have here: it was not deployed, or the page needs reloading. Only then start debugging.
+
 ## Steps
 
 ### 1. Set up

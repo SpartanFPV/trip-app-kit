@@ -79,6 +79,7 @@ a { color: var(--accent) }
 .top { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; margin-bottom: 16px }
 .top h1 { font-size: clamp(26px, 4vw, 38px); font-weight: 700; letter-spacing: -.01em }
 .top .meta { color: var(--muted); margin-top: 4px }
+.ver { white-space: nowrap; font-variant-numeric: tabular-nums; user-select: all; -webkit-user-select: all }
 .switch { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px }
 .switch button { border: 0; background: none; padding: 8px 18px; border-radius: 999px; font-weight: 600 }
 .switch button[aria-pressed="true"] { background: var(--ink); color: var(--bg) }
@@ -441,7 +442,7 @@ li.drag .grip { cursor: grabbing }
   <header class="top">
     <div>
       <h1><!--TITLE--></h1>
-      <p class="meta"><!--SUBTITLE--></p>
+      <p class="meta"><!--SUBTITLE--> · <span class="ver"><!--VERSION--></span></p>
     </div>
     <div class="theme">
       <button type="button" class="theme-btn" id="themebtn" aria-haspopup="menu" aria-expanded="false" aria-controls="thememenu" aria-label="Colors: light, medium or dark"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
@@ -487,7 +488,7 @@ li.drag .grip { cursor: grabbing }
     </section>
   </main>
 
-  <footer class="fine" id="fine"></footer>
+  <footer class="fine"><p><!--BUILD--></p><div id="fine" style="display:contents"></div></footer>
 </div>
 
 <script src="leaflet.js"></script>
@@ -1845,7 +1846,7 @@ li.drag .grip { cursor: grabbing }
     "Safety information is from the US State Department, US embassies, the Department of Homeland Security, the CDC and the UK Foreign Office (Open Government Licence). It is a summary: the linked pages are the authority.",
     "Restaurants, prices, opening times and transport change. Confirm anything you are relying on.",
     "Walking figures are routed street distances plus a small allowance for wandering. Dotted lines are rides and are drawn straight. Streets and coastlines © OpenStreetMap contributors (ODbL), country outlines Natural Earth, walking legs FOSSGIS.",
-    "Trip App Kit " + TRIP.kit + "."
+    "Made with Trip App Kit."
   ).map(function (x) { return "<p>" + esc(x) + "</p>"; }).join("");
   fromHash();
   loadWx();

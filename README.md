@@ -95,7 +95,7 @@ https://github.com/SpartanFPV/trip-app-kit
 Follow its docs/UPDATING.md. Tell me what's new before you change anything.
 ```
 
-It compares your version with this one, explains what is new, and asks before it changes or publishes anything. Your trip and your own changes are kept. The version is at the foot of the app, and [CHANGELOG.md](CHANGELOG.md) lists what changed.
+It compares your version with this one, explains what is new, and asks before it changes or publishes anything. Your trip and your own changes are kept. The version is at the top and foot of every page of the app, and [CHANGELOG.md](CHANGELOG.md) lists what changed.
 
 ## What every trip gets
 

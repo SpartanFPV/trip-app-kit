@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ROOT, loadTrip, configOf, mapKey } from "./load.mjs";
 import { validate } from "./validate.mjs";
+import { stamp } from "./stamp.mjs";
 import { climate } from "./climate.mjs";
 import { getForecast } from "../core/weather.mjs";
 import { getSafety } from "../core/safety.mjs";
@@ -52,7 +53,7 @@ const css = fs.readFileSync(path.join(ROOT, "src", "leaflet.css"), "utf8").split
 const js = (x) => JSON.stringify(x).replace(/</g, "\\u003c").split(String.fromCharCode(0x2028)).join("\\u2028").split(String.fromCharCode(0x2029)).join("\\u2029");
 const html = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const parts = {
-  "/*LEAFLET_CSS*/": css, "/*TRIP_JS*/": `var TRIP = ${js({ ...trip, sample, kit: JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version })};`,
+  "/*LEAFLET_CSS*/": css, "/*TRIP_JS*/": `var TRIP = ${js({ ...trip, sample })};`,
   "/*WX_DATA*/": `var WX_SPOTS = ${js(config.spots)}, WX_CLIM = ${js(clim.spots)}, WX_YEARS = ${js(clim.years)};`,
   "<!--TITLE-->": html(trip.title), "<!--SUBTITLE-->": html(trip.subtitle),
 };
@@ -61,7 +62,12 @@ for (const [k, v] of Object.entries(parts)) {
   if (!page.includes(k)) throw new Error("src/page.html has lost its marker " + k);
   page = page.split(k).join(v);
 }
-fs.writeFileSync(path.join(site, "index.html"), page);
+// The version is on every page, in the header and the footer, as plain HTML so it shows even when a script fails.
+// The build code changes whenever the page, the trip or the drawn map does, so a screenshot says exactly what it shows.
+const version = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
+const stamped = stamp(page, version, fs.existsSync(geo) ? fs.readFileSync(geo) : "", new Date());
+fs.writeFileSync(path.join(site, "index.html"), stamped.page);
 // Leaflet is served from this site, behind the login, instead of a public CDN; package-lock.json pins it by hash.
 fs.copyFileSync(path.join(ROOT, "node_modules", "leaflet", "dist", "leaflet.js"), path.join(site, "leaflet.js"));
 console.log("site/: " + fs.readdirSync(site).join(", "));
+console.log("version: " + stamped.label);

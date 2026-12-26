@@ -54,7 +54,7 @@ npm run build
 npm run local
 ```
 
-Look at the overview, one day and its map at phone width. The version at the foot of the page should be the new one. Then commit.
+Look at the overview, one day and its map at phone width. The version at the top of the page should be the new one, and match the `version:` line the build printed. Then commit.
 
 ## 7. Publish
 

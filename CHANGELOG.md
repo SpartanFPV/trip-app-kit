@@ -14,6 +14,7 @@ A new first number (2.0.0) means your trip file needs changes; the entry says wh
 - **Take a stop out** with "Remove from plan". Undo brings the original plan back.
 - On a cruise, a changed plan warns when it gets you back less than an hour before the ship leaves.
 - **Google Maps opens the place itself**, with its hours and reviews, instead of a dropped pin. This uses a new optional field, `"g"`, on each place.
+- **The version shows on every page**, in the header and at the foot, with a code that changes on every edit to the page, trip or map. Put it in any problem report; a screenshot of the top of the page is enough. The build stops if it is missing.
 - Fix: the arrow keys keep working on a stop's handle when a new forecast arrives.
 
 After updating: add `"g"` to your restaurants and sights (see [docs/TRIP-DATA.md](docs/TRIP-DATA.md)) and check that each one opens the right place. Places without it still open as a pin. Hotels, stations and terminals marked `"hub": true` at the start and end of a plan cannot be removed.
