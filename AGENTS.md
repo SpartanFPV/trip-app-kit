@@ -41,6 +41,8 @@ npm run geocheck
 ```
 Fix every error. Read every warning and fix it or tell the person why it stays. For places `geocheck` cannot find, set `"q"` to a better search, or open the place on a map and compare. Do not move a pin just to silence the check. "ADDRESS ONLY" means the street was found but not the restaurant: confirm it from its own site or a recent listing.
 
+Give every restaurant and sight a `"g"` (name, street, city) so its links open the real Google Maps listing. Open `https://www.google.com/maps/search/?api=1&query=` plus the text and confirm it lands on the right place, not a namesake or another branch. If it is unclear, leave `"g"` out and the link drops a pin instead.
+
 ### 6. Build and look
 ```bash
 npm run map

@@ -51,7 +51,7 @@ export function validate(trip) {
     if (!a.places || !Object.keys(a.places).length) { E(`${at}.places: empty`); continue; }
     if (a.stay && !a.places[a.stay]) E(`${at}.stay: "${a.stay}" is not one of its places`);
     if (!a.tips?.length) W(`${at}.tips: no local safety tips`);
-    const got = {}, tiers = new Set(), unsure = [];
+    const got = {}, tiers = new Set(), unsure = [], pinned = [];
     for (const [pid, p] of Object.entries(a.places)) {
       const pa = `${at}.places.${pid}`;
       if (!/^[a-z][a-z0-9_]*$/.test(pid)) E(`${pa}: ids are lowercase letters, digits and underscores`);
@@ -59,6 +59,8 @@ export function validate(trip) {
       if (!isLL(p.ll)) { E(`${pa}.ll: needs [latitude, longitude]`); continue; }
       if (isLL(a.center) && hav(p.ll, a.center) > 25000 && !p.zone) E(`${pa}: ${Math.round(hav(p.ll, a.center) / 1000)} km from ${a.name}. If that is right, give it a "zone" name; if not, fix "ll"`);
       if (p.park != null && !(Number.isInteger(p.park) && p.park >= 0 && p.park <= 120)) E(`${pa}.park: whole minutes, 0 to 120`);
+      if (p.g != null && (typeof p.g !== "string" || !/[^\s\d.,-]/.test(p.g))) E(`${pa}.g: the place's name, street and city as Google Maps knows it, not coordinates`);
+      if (p.food && !p.g) pinned.push(pid);
       if (p.url && !isUrl(p.url)) E(`${pa}.url: must start with https://`);
       if (p.closed && (!Array.isArray(p.closed) || p.closed.some((x) => !DAYS.includes(x) && !isDate(x)))) E(`${pa}.closed: a list of weekdays ("mon") or dates`);
       if (p.food && !p.closed) unsure.push(pid);
@@ -73,6 +75,7 @@ export function validate(trip) {
         if (f.reserve && !["no", "advised", "required"].includes(f.reserve)) E(`${pa}.food.reserve: "no", "advised" or "required"`);
       }
     }
+    if (pinned.length) W(`${at}: Google Maps opens a dropped pin, not the restaurant, for ${pinned.join(", ")}. Set "g" to its name, street and city if Google lists it`);
     if (unsure.length) W(`${at}: closing days not confirmed for ${unsure.join(", ")}. Set "closed" to the days, or [] if open daily`);
     if (trip.days.some((d) => d.area === id && d.options)) {
       for (const m of ["breakfast", "lunch", "dinner"]) if (!got[m]) W(`${at}: nowhere to eat ${m}`);

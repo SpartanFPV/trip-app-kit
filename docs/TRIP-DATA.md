@@ -55,6 +55,7 @@ A city, port or region, keyed by a short id.
 | Field | Needed | Notes |
 |---|---|---|
 | `n`, `i`, `d`, `ll` | yes | Name, one emoji, one-line description, coordinates |
+| `g` | food | What Google Maps should open: name, street and city, such as `"Cervejaria Ramiro, Avenida Almirante Reis, Lisboa"`. Links then open the place's own listing, with its hours and reviews. Leave it out only when Google has no clear listing (a shuttle stop, a pier); the link then drops a pin at `ll` |
 | `k` | | Tip for the children, or for everyone if there are none |
 | `closed` | food | Days it is shut: `["mon"]`, dates such as `["2027-01-01"]`, or `[]` for open daily. The checker refuses a plan or meal pick on a closed day |
 | `book`, `url` | | Booking and opening-hours note; official website |

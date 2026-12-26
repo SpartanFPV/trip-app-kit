@@ -752,8 +752,10 @@ li.drag .grip { cursor: grabbing }
   // Google Maps directions. With no origin, Google starts from the phone's own location.
   // Walking legs ask for walking directions, rides for driving or transit.
   var GTRAVEL = { walk: "walking", lift: "walking", ship: "walking", taxi: "driving", ride: "driving", car: "driving", shuttle: "driving", bus: "transit", tram: "transit", metro: "transit", train: "transit", ferry: "transit", bike: "bicycling" };
+  // A place with `g` opens as its own Google Maps listing; without one, Google drops a pin at its coordinates.
+  function gq(pl) { return pl.g ? encodeURIComponent(pl.g).replace(/'/g, "%27") : pl.ll[0] + "," + pl.ll[1]; }
   function gdir(to, from, by) {
-    return "https://www.google.com/maps/dir/?api=1" + (from ? "&origin=" + from.ll[0] + "," + from.ll[1] : "") + "&destination=" + to.ll[0] + "," + to.ll[1] + "&travelmode=" + (GTRAVEL[by] || "walking");
+    return "https://www.google.com/maps/dir/?api=1" + (from ? "&origin=" + gq(from) : "") + "&destination=" + gq(to) + "&travelmode=" + (GTRAVEL[by] || "walking");
   }
   function gLink(href, label, cls) { return '<a class="' + (cls || "gbtn") + '" href="' + href + '" target="_blank" rel="noopener">' + label + "</a>"; }
   function walkMiles(d, o) {
@@ -1307,7 +1309,7 @@ li.drag .grip { cursor: grabbing }
     var pl = place(d, pid), h = "";
     if (stepIdx) { var s = o.steps[stepIdx], prev = place(d, o.steps[stepIdx - 1].p); if (o.steps[stepIdx - 1].p !== pid) h += gLink(gdir(pl, prev, s.by), MODES[s.by].i + " From " + (short ? "stop " + stepIdx : esc(prev.n)) + " ↗"); }
     h += gLink(gdir(pl, null, "walk"), short ? "🚶 From me ↗" : "🚶 From where I am ↗");
-    h += gLink("https://www.google.com/maps/search/?api=1&query=" + pl.ll[0] + "," + pl.ll[1], short ? "Maps ↗" : "Open in Google Maps ↗", "gbtn ghost");
+    h += gLink("https://www.google.com/maps/search/?api=1&query=" + gq(pl), short ? "Maps ↗" : "Open in Google Maps ↗", "gbtn ghost");
     return h;
   }
   function renderPane() {
@@ -1539,7 +1541,7 @@ li.drag .grip { cursor: grabbing }
     });
   }
   function walkUrl(d) {
-    var pts = WALK.ids.map(function (k) { var ll = place(d, k).ll; return ll[0] + "," + ll[1]; }), dest = pts.pop();
+    var pts = WALK.ids.map(function (k) { return gq(place(d, k)); }), dest = pts.pop();
     return "https://www.google.com/maps/dir/?api=1&destination=" + dest + (pts.length ? "&waypoints=" + pts.join("%7C") : "") + "&travelmode=walking";
   }
   function walkBar(d) {
