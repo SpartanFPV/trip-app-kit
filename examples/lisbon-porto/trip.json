@@ -115,6 +115,7 @@
      "i": "✈️",
      "d": "About 20 minutes from the center by metro or taxi.",
      "hub": true,
+     "g": "Aeroporto Humberto Delgado, Lisboa",
      "q": "Aeroporto Humberto Delgado, Lisboa"
     },
     "rossio": {
@@ -125,6 +126,7 @@
      ],
      "i": "⛲",
      "d": "The city's main square, paved in black and white waves.",
+     "g": "Praça Dom Pedro IV, Lisboa",
      "q": "Praça Dom Pedro IV, Lisboa",
      "k": "Walk the wave pattern without stepping on a white stone."
     },
@@ -136,6 +138,7 @@
      ],
      "i": "🏛️",
      "d": "A huge riverfront square, open to the water on one side.",
+     "g": "Praça do Comércio, Lisboa",
      "q": "Praça do Comércio, Lisboa",
      "k": "Steps go straight down into the river. Hold hands."
     },
@@ -147,6 +150,7 @@
      ],
      "i": "⛪",
      "d": "The fortress-like cathedral at the foot of Alfama.",
+     "g": "Sé de Lisboa",
      "q": "Sé de Lisboa"
     },
     "portas_sol": {
@@ -157,6 +161,7 @@
      ],
      "i": "🌅",
      "d": "A terrace over Alfama's rooftops and the river.",
+     "g": "Miradouro das Portas do Sol, Lisboa",
      "q": "Miradouro das Portas do Sol, Lisboa"
     },
     "castle": {
@@ -167,6 +172,7 @@
      ],
      "i": "🏰",
      "d": "Walls and towers to climb, above the old town.",
+     "g": "Castelo de São Jorge, Lisboa",
      "q": "Castelo de São Jorge, Lisboa",
      "k": "Look for the peacocks that live inside the walls.",
      "url": "https://castelodesaojorge.pt/en/"
@@ -179,6 +185,7 @@
      ],
      "i": "🐠",
      "d": "One very large central tank with four ocean habitats around it.",
+     "g": "Oceanário de Lisboa",
      "q": "Oceanário de Lisboa",
      "k": "Find the sea otters.",
      "url": "https://www.oceanario.pt/en/"
@@ -191,6 +198,7 @@
      ],
      "i": "⛪",
      "d": "A vast carved-stone monastery from the age of the navigators.",
+     "g": "Mosteiro dos Jerónimos, Lisboa",
      "q": "Mosteiro dos Jerónimos, Lisboa"
     },
     "belem_tower": {
@@ -201,6 +209,7 @@
      ],
      "i": "🗼",
      "d": "A small fortress at the edge of the river. Entry is by timed slot.",
+     "g": "Torre de Belém, Lisboa",
      "q": "Torre de Belém, Lisboa",
      "k": "Look for the carved rhinoceros under one of the turrets."
     },
@@ -213,6 +222,7 @@
      "i": "🚆",
      "d": "Direct trains to Sintra.",
      "hub": true,
+     "g": "Estação do Rossio, Lisboa",
      "q": "Lisboa - Rossio, Praça dos Restauradores, Lisboa"
     },
     "sintra_station": {
@@ -225,6 +235,7 @@
      "d": "End of the line from Rossio.",
      "hub": true,
      "zone": "Sintra",
+     "g": "Estação de Sintra",
      "q": "Estação de Sintra"
     },
     "pena": {
@@ -236,6 +247,7 @@
      "i": "🏰",
      "d": "A red and yellow hilltop palace in a forest park.",
      "zone": "Sintra",
+     "g": "Palácio Nacional da Pena, Sintra",
      "q": "Palácio Nacional da Pena, Sintra",
      "k": "It looks like a toy castle. Find the sea monster over the gate.",
      "url": "https://www.parquesdesintra.pt/en/",
@@ -250,6 +262,7 @@
      "i": "🌀",
      "d": "Gardens with tunnels, grottoes and a spiral well you walk down inside.",
      "zone": "Sintra",
+     "g": "Quinta da Regaleira, Sintra",
      "q": "Quinta da Regaleira, Sintra",
      "k": "Bring a small torch for the tunnels."
     },
@@ -262,6 +275,7 @@
      "i": "👑",
      "d": "The white palace with two giant chimneys in the middle of town.",
      "zone": "Sintra",
+     "g": "Palácio Nacional de Sintra",
      "q": "Palácio Nacional de Sintra"
     },
     "manteigaria": {
@@ -284,6 +298,7 @@
       "why": "You can watch the tarts being made through the glass.",
       "reserve": "no"
      },
+     "g": "Manteigaria, Rua do Loreto, Lisboa",
      "q": "Manteigaria, Rua do Loreto, Lisboa"
     },
     "brasileira": {
@@ -304,6 +319,7 @@
       "dish": "Coffee and toast at the bar, which costs less than a table outside",
       "reserve": "no"
      },
+     "g": "A Brasileira, Lisboa",
      "q": "A Brasileira, Lisboa"
     },
     "pasteis_belem": {
@@ -326,6 +342,7 @@
       "why": "The bakery the tart is named after, open since 1837.",
       "reserve": "no"
      },
+     "g": "Pastéis de Belém, Lisboa",
      "q": "Pastéis de Belém, Lisboa",
      "k": "There is a big seated area behind the counter: skip the pavement queue."
     },
@@ -351,6 +368,7 @@
       "dish": "One plate each from different counters, shared",
       "reserve": "no"
      },
+     "g": "Time Out Market, Lisboa",
      "q": "Time Out Market, Lisboa",
      "k": "Easy for picky eaters. Find a table before you queue."
     },
@@ -374,6 +392,7 @@
       "why": "On the World's 50 Best Discovery list.",
       "reserve": "advised"
      },
+     "g": "Cervejaria Ramiro, Avenida Almirante Reis, Lisboa",
      "q": "Cervejaria Ramiro, Avenida Almirante Reis, Lisboa",
      "closed": [
       "mon"
@@ -399,6 +418,7 @@
       "why": "Two stars in the 2026 Michelin Guide.",
       "reserve": "required"
      },
+     "g": "Belcanto, Lisboa",
      "q": "Belcanto, Lisboa",
      "closed": [
       "sun",
@@ -424,6 +444,7 @@
       "reserve": "no"
      },
      "zone": "Sintra",
+     "g": "Casa Piriquita, Rua das Padarias, Sintra",
      "q": "Casa Piriquita, Rua das Padarias, Sintra"
     },
     "tascantiga": {
@@ -448,6 +469,7 @@
       "reserve": "advised"
      },
      "zone": "Sintra",
+     "g": "Tascantiga, Sintra",
      "q": "Tascantiga, Sintra"
     }
    }
@@ -486,6 +508,7 @@
      "i": "🚆",
      "d": "Where the Lisbon trains arrive. Local trains go on to São Bento.",
      "hub": true,
+     "g": "Estação de Campanhã, Porto",
      "q": "Porto - Campanhã"
     },
     "sao_bento": {
@@ -496,6 +519,7 @@
      ],
      "i": "🎨",
      "d": "A working station with a hall covered in blue tile pictures.",
+     "g": "Estação de São Bento, Porto",
      "q": "Estação de São Bento, Porto",
      "k": "Find a battle, a wedding and a train on the walls."
     },
@@ -507,6 +531,7 @@
      ],
      "i": "🗼",
      "d": "The city's landmark tower. Over 200 steps to the top.",
+     "g": "Torre dos Clérigos, Porto",
      "q": "Torre dos Clérigos, Porto",
      "k": "Count the steps out loud."
     },
@@ -518,6 +543,7 @@
      ],
      "i": "⛪",
      "d": "A fortress of a church on a terrace above the river.",
+     "g": "Sé do Porto",
      "q": "Sé do Porto"
     },
     "ribeira": {
@@ -528,6 +554,7 @@
      ],
      "i": "⛵",
      "d": "The painted riverfront, all cafés and boats.",
+     "g": "Praça da Ribeira, Porto",
      "q": "Praça da Ribeira, Porto"
     },
     "bridge": {
@@ -538,6 +565,7 @@
      ],
      "i": "🌉",
      "d": "The iron bridge. Walk the upper deck for the view.",
+     "g": "Ponte Luís I, Porto",
      "q": "Ponte Luiz I (tabuleiro superior), Porto"
     },
     "pilar": {
@@ -548,6 +576,7 @@
      ],
      "i": "🌅",
      "d": "The classic view back over the bridge and the old town.",
+     "g": "Mosteiro da Serra do Pilar, Vila Nova de Gaia",
      "q": "Mosteiro da Serra do Pilar, Vila Nova de Gaia"
     },
     "cable_car": {
@@ -569,6 +598,7 @@
      ],
      "i": "🦚",
      "d": "Gardens with river views and a playground.",
+     "g": "Jardins do Palácio de Cristal, Porto",
      "q": "Jardins do Palácio de Cristal, Porto",
      "k": "Peacocks wander the paths."
     },
@@ -594,6 +624,7 @@
       "dish": "Fruit, cheese and bread for a picnic",
       "reserve": "no"
      },
+     "g": "Mercado do Bolhão, Porto",
      "q": "Mercado do Bolhão, Porto",
      "closed": [
       "sun"
@@ -617,6 +648,7 @@
       "dish": "Custard tarts from the oven",
       "reserve": "no"
      },
+     "g": "Manteigaria, Rua de Alexandre Braga, Porto",
      "q": "Manteigaria, Rua de Alexandre Braga, Porto"
     },
     "majestic": {
@@ -637,6 +669,7 @@
       "dish": "The French toast (rabanadas)",
       "reserve": "no"
      },
+     "g": "Café Majestic, Porto",
      "q": "Café Majestic, Porto"
     },
     "gazela": {
@@ -660,6 +693,7 @@
       "why": "Featured by Anthony Bourdain on television, says the city's tourist office.",
       "reserve": "no"
      },
+     "g": "Cervejaria Gazela, Travessa de Cimo de Vila, Porto",
      "q": "Cervejaria Gazela, Travessa de Cimo de Vila, Porto",
      "k": "Ask for one without the spicy sauce.",
      "closed": [
@@ -686,6 +720,7 @@
       "why": "One of the names locals argue over for the best francesinha.",
       "reserve": "no"
      },
+     "g": "Café Santiago, Rua de Passos Manuel, Porto",
      "q": "Café Santiago, Rua de Passos Manuel, Porto",
      "closed": [
       "sun"
@@ -712,6 +747,7 @@
       "dish": "Several plates to share",
       "reserve": "advised"
      },
+     "g": "Cantinho do Avillez, Rua de Mouzinho da Silveira, Porto",
      "q": "Cantinho do Avillez, Rua de Mouzinho da Silveira, Porto"
     },
     "yeatman": {
@@ -733,6 +769,7 @@
       "why": "Two stars in the 2026 Michelin Guide.",
       "reserve": "required"
      },
+     "g": "The Yeatman, Vila Nova de Gaia",
      "q": "The Yeatman, Vila Nova de Gaia",
      "closed": [
       "sun",

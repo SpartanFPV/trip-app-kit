@@ -20,6 +20,7 @@ test("the checker catches the mistakes that matter", () => {
   breaks((t) => { t.days[1].options[0].steps[1].p = "nowhere"; }, /"nowhere" is not a place/);
   breaks((t) => { t.areas.lisbon.places.castle.ll = [-9.13348, 38.71392]; }, /km from Lisbon/); // latitude and longitude swapped
   breaks((t) => { t.areas.lisbon.places.ramiro.food.price = 5; }, /1 to 4/);
+  breaks((t) => { t.areas.lisbon.places.ramiro.g = "38.7202,-9.13571"; }, /not coordinates/);
   breaks((t) => { delete t.areas.lisbon.places.ramiro.food.why; }, /needs its reason/);
   breaks((t) => { t.countries.Portugal.posts = []; }, /nearest embassy/);
   breaks((t) => { delete t.countries.Portugal.embassyCode; }, /embassyCode: required/);

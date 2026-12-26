@@ -95,12 +95,12 @@ https://github.com/SpartanFPV/trip-app-kit
 Follow its docs/UPDATING.md. Tell me what's new before you change anything.
 ```
 
-It compares your version with this one, explains what is new, and asks before it changes or publishes anything. Your trip and your own changes are kept. The version is at the foot of the app, and [CHANGELOG.md](CHANGELOG.md) lists what changed.
+It compares your version with this one, explains what is new, and asks before it changes or publishes anything. Your trip and your own changes are kept. The version is at the top and foot of every page of the app, and [CHANGELOG.md](CHANGELOG.md) lists what changed.
 
 ## What every trip gets
 
 - **Day plans** in up to four effort levels, so there is always a lighter version for a tired or rainy day.
-- **Plans you can change on your phone.** Drag the stops into a new order and their times and temperatures update by themselves. Tap a stop on the map page to type in the real time.
+- **Plans you can change on your phone.** Drag the stops into a new order and their times and temperatures update by themselves. Add a sight or restaurant from the map page, or take a stop out. Tap a stop to type in the real time.
 - **Live weather**, hour by hour, with a confidence rating and what to wear. Until the forecast reaches your dates it shows the ten-year average.
 - **Where to eat** for breakfast, lunch, dinner and snacks, from **$ to $$$$**, with highly recommended picks, what to order, whether to book, diet filters, and a clear tag on anything closed that day.
 - **Official safety information**, re-read every hour:
