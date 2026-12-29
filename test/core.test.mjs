@@ -2,7 +2,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { parseAdvisories, parseEmbassy, parseUk, parseNtas, getSafety, SOURCES } from "../core/safety.mjs";
-import { clockShift, trim } from "../core/weather.mjs";
+import { clockShift, daysBehind, forecastUrl, trim } from "../core/weather.mjs";
 import { handle, FAIL_LIMIT } from "../core/app.mjs";
 
 const item = (title, desc, date = "Tue, 01 Dec 2026", link = "https://example.gov/x") => `<item><title>${title}</title><link>${link}</link><pubDate>${date}</pubDate><description><![CDATA[${desc}]]></description></item>`;
@@ -60,9 +60,20 @@ test("clock: dates past a daylight-saving change get their own offset", () => {
   for (const k of ["temperature_2m_max", "temperature_2m_min", "apparent_temperature_max", "apparent_temperature_min", "precipitation_probability_max", "precipitation_sum", "wind_speed_10m_max", "wind_gusts_10m_max", "weather_code", "uv_index_max"]) daily[k] = [1];
   const hourly = { time: hours, temperature_2m: hours.map((_, h) => h) };
   for (const k of ["apparent_temperature", "precipitation_probability", "weather_code", "wind_speed_10m"]) hourly[k] = fill(24, 1);
+  hourly.wind_gusts_10m = hours.map((_, h) => 30 + h);
   const w = trim([{ k: "d1", date: day, tz: "Europe/Lisbon", from: 9, to: 9 }], { utc_offset_seconds: 0, daily, hourly }, "now").wx.d1;
   assert.equal(w.rise, "07:20");
-  assert.deepEqual(w.hours.map((x) => [x.h, x.t]), [[9, 8]]); // 9 AM summer time is the hour the service calls 8
+  assert.deepEqual(w.hours.map((x) => [x.h, x.t, x.g]), [[9, 8, 38]]); // 9 AM summer time is the hour the service calls 8
+});
+
+test("weather: days already behind are still asked for, up to the service's limit", () => {
+  const spots = [{ ll: [1, 2], tz: "Europe/Lisbon", date: "2027-05-12" }, { ll: [1, 2], tz: "Europe/Lisbon", date: "2027-05-16" }], at = (d) => Date.parse(d + "T09:00:00Z");
+  assert.equal(daysBehind(spots, at("2027-05-01")), 0);
+  assert.equal(daysBehind(spots, at("2027-05-14")), 3);
+  assert.equal(daysBehind(spots, at("2028-01-01")), 92);
+  assert.doesNotMatch(forecastUrl(spots, at("2027-05-01")), /past_days/);
+  assert.match(forecastUrl(spots, at("2027-05-14")), /&past_days=3&forecast_days=16/);
+  assert.match(forecastUrl(spots, at("2027-05-14")), /wind_gusts_10m&/);
 });
 
 // ---- the login gate
@@ -77,7 +88,7 @@ const get = (path, cookie, e = env) => handle(new Request("https://trip.test" + 
 const cookieOf = (r) => r.headers.get("set-cookie").split(";")[0];
 
 test("gate: nothing is served without signing in", async () => {
-  for (const p of ["/", "/index.html", "/geo.json", "/safety.json", "/weather.json", "/leaflet.js", "/api/weather", "/api/safety", "/nope"]) {
+  for (const p of ["/", "/index.html", "/geo.json", "/safety.json", "/weather.json", "/version.json", "/leaflet.js", "/api/weather", "/api/safety", "/nope"]) {
     const r = await get(p);
     assert.equal(r.status, 401, p);
     assert.doesNotMatch(await r.text(), /SECRET/);
@@ -93,6 +104,10 @@ test("gate: the right passphrase opens it, whatever the capitals and spaces", as
   assert.equal(r.status, 303);
   assert.match(r.headers.get("set-cookie"), /HttpOnly; Secure; SameSite=Lax/);
   assert.match(await (await get("/", cookieOf(r))).text(), /SECRET/);
+});
+test("gate: a real browser can sign in (it sends Origin: null, because of our own referrer rule)", async () => {
+  assert.equal((await login(env.SITE_PASSWORD, host(), { Origin: "null", "Sec-Fetch-Site": "same-origin" })).status, 303);
+  assert.equal((await login(env.SITE_PASSWORD, host(), { Origin: "https://trip.test", "Sec-Fetch-Site": "same-origin" })).status, 303);
 });
 test("gate: wrong passphrase, forged cookie and other sites are refused", async () => {
   assert.equal((await login("wrong wrong wrong")).status, 401);

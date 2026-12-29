@@ -15,7 +15,7 @@ You need a free [Cloudflare account](https://dash.cloudflare.com/sign-up). No ca
    ```bash
    npm run deploy
    ```
-4. Set the passphrase. **The person runs this in their own terminal.** It asks without showing what is typed, and makes the signing key by itself.
+4. Set the passphrase. **The person runs this in their own terminal.** It asks without showing what is typed, and makes the signing key by itself. It needs a real terminal window: an agent's chat box or "run" button cannot take typing.
    ```bash
    npm run secrets -- cloudflare
    ```
@@ -30,7 +30,17 @@ You need a free [Cloudflare account](https://dash.cloudflare.com/sign-up). No ca
 
 **To remove someone:** `npx wrangler secret delete SITE_PASSWORD_SAM`. They are signed out at once.
 **To sign everyone out:** set a new shared passphrase with step 4.
-**After the trip:** `npx wrangler delete` takes the site down.
+**After the trip:** `npx wrangler delete` takes the site down. Your copy stays on your computer.
+
+## Someone cannot sign in
+
+Work down this list. Never ask them to type the passphrase into a chat.
+
+1. **"Locked"** means the passphrase was never saved. Run step 4 again.
+2. **"Too many wrong tries"**: wait 15 minutes. Everyone on the same Wi-Fi (a hotel, a ship) can share one address, so one person's tries can lock out the others. Mobile data gets around it.
+3. **"That passphrase is not right"**: tick **Show passphrase**, clear the box, since the browser may have filled in an old one, and type it by hand. Capitals and extra spaces do not matter.
+4. **Still wrong?** It was probably mistyped when it was set, because nothing shows on screen. The passphrase command prints how many characters it saved. If that is not what they expect, set it again.
+5. **It works on one phone and not another:** open the address itself in Safari or Chrome, not a page shared from someone else's browser or opened inside a chat app.
 
 ## Docker, or Node on your own server
 

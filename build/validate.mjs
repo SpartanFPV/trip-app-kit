@@ -123,12 +123,26 @@ export function validate(trip) {
       o.steps.forEach((s, j) => {
         has(s.p, "step"); if (shut(a.places[s.p], d.date)) E(`${oa} step ${j + 1}: "${s.p}" is closed that day`); str(s, "t", `${oa} step ${j + 1}`);
         for (const k of ["stay", "ride"]) if (s[k] != null && !mins(s[k])) E(`${oa} step ${j + 1}.${k}: whole minutes, 0 to 1440`);
+        if (s.due != null && !/^([01]\d|2[0-3]):[0-5]\d$/.test(s.due)) E(`${oa} step ${j + 1}.due: a 24-hour time such as "14:00"`);
+        else if (s.due && !o.start) W(`${oa} step ${j + 1}: "due" only works when the plan has a "start"`);
         if (!MODES.includes(s.by)) E(`${oa} step ${j + 1}: "by" must be one of ${MODES.join(", ")}`);
         const p = a.places[o.steps[j - 1]?.p], q = a.places[s.p];
         if (j && s.by === "walk" && isLL(p?.ll) && isLL(q?.ll) && hav(p.ll, q.ll) > 3500) W(`${oa} step ${j + 1}: a ${(hav(p.ll, q.ll) / 1000).toFixed(1)} km walk in a straight line`);
       });
     });
   });
+  // The soonest each plan could reach a fixed time, with fast walking and no traffic. Missing it even then is a mistake.
+  trip.days.forEach((d, i) => (d.options || []).forEach((o) => {
+    const P = trip.areas[d.area]?.places, m = (t) => +t.slice(0, 2) * 60 + +t.slice(3);
+    if (!P || !/^\d\d:\d\d$/.test(o.start || "")) return;
+    let t = m(o.start);
+    (o.steps || []).forEach((s, j) => {
+      const a = P[o.steps[j - 1]?.p]?.ll, b = P[s.p]?.ll;
+      if (j && isLL(a) && isLL(b)) t += Number.isInteger(s.ride) ? s.ride : hav(a, b) / (s.by === "walk" ? 90 : 1500);
+      if (/^\d\d:\d\d$/.test(s.due || "") && t > m(s.due)) E(`day ${i + 1} level ${o.level} step ${j + 1}: cannot reach "${s.p}" by ${s.due}; the plan gets there ${Math.ceil(t - m(s.due))} minutes late at best`);
+      t += Number.isInteger(s.stay) ? s.stay : 0;
+    });
+  }));
   (trip.track || []).forEach((t, i) => { if (!(t.from < t.to) || !t.pts?.every(isLL)) E(`track[${i}]: needs from, to and pts`); });
   (trip.packing || []).forEach((p) => {
     str(p, "name", "packing"); if (!/^[a-z0-9]+$/.test(p.id || "")) E(`packing ${p.name}: id must be lowercase letters or digits`);

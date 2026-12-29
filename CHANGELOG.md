@@ -8,6 +8,20 @@ Newest first. Each heading gives the version, the date and what kind of update i
 
 A new first number (2.0.0) means your trip file needs changes; the entry says which. To bring a copy up to date, follow [docs/UPDATING.md](docs/UPDATING.md).
 
+## 1.3.0 (2026-12-29) Feature
+
+What a real trip taught us.
+
+- **When the wind picks up, not just how strong it gets.** Strong gusts show hour by hour, the weather card says when they start and stop, and 💨 marks each stop you would reach in them. The wind figure now covers the hours you are out, not the middle of the night.
+- **Fixed times.** Put `"due"` on a stop where being late matters: a coach that leaves, a timed ticket, the last boat. The app shows it and warns when a plan, or a change on your phone, would miss it. The checker refuses a plan that cannot make it.
+- **"This page has been updated"** with a Reload button, when a newer build has been published. An app on the home screen has no reload button of its own.
+- **Days already behind you keep their real weather.** They used to fall back to the ten-year average.
+- On a cruise, the warning about getting back too close to sailing now shows on every plan, not only changed ones.
+- The passphrase command says how many characters it saved, so a typing slip shows. [HOSTING.md](docs/HOSTING.md) has a list for when someone cannot sign in.
+- For agents: how to handle changes while people are traveling, what to agree before they leave, and what to do after the trip.
+
+After updating: add `"due"` to stops with a fixed time (see [docs/TRIP-DATA.md](docs/TRIP-DATA.md), "Fixed times"). Nothing else needs changing. Reload each phone once; after that the app offers it.
+
 ## 1.2.0 (2026-12-26) Feature
 
 - **Add places to a plan on your phone.** On the map page, tap a sight or restaurant that is not in the plan, then "Add to plan". It goes in after the first stop, where it adds the least distance; restaurants go near lunchtime. Later stops move to make room. Drag it if you want it elsewhere.

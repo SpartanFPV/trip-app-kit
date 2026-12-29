@@ -91,6 +91,10 @@ An option: `{ "level": 1–4, "title", "sum", "time", "steps": [{ "p": place_id,
 
 **Times.** Give each option a `"start"` ("09:00", always 24-hour here) and each step a `"stay"` in minutes: how long you are there. The app adds the travel between stops and shows arrive, leave and the temperature on each stop's own line. Where you know how long a leg takes, put it on the step it leads **to** as `"ride": 25`. On the first step, `"stay"` is the wait before setting off; on the last, leave it out. Check the result against bookings and opening hours in the preview.
 
+**Fixed times.** Where being late matters (a coach that leaves, a timed ticket, the last boat back), put `"due": "14:00"` on that stop: be there by then, always 24-hour. The app shows "by 2:00" and warns when the plan, or a change made on the phone, gets there later. The checker refuses a plan that cannot make it. Set it to when they need to be **at the stop**, not when the coach leaves.
+
+**A shuttle with no exact times** ("about every 30 minutes"): put the wait into the `stay` at its stop, set `due` to the latest bus you would trust rather than the last one of the day, and write "about" in the text. The same goes for a day the weather cuts short.
+
 On their phone, people can drag stops into a new order, add any other place on that day's map, take stops out, and type in real times without you. An added place borrows its words and minutes from another plan that day that visits it, so list good extras in `places` even when no plan uses them. Stops exchange times when they move, so the timetable holds and the weather is looked up again. The first and last stops stay put if they are `hub`s, so mark hotels, stations and terminals.
 
 ## packing

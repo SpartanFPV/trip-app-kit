@@ -38,7 +38,7 @@ if (cloud) {
   if (have.status) { console.error("Could not read the Worker's secrets. Deploy once first: npm run deploy"); process.exit(1); }
   if (!/"SESSION_KEY"/.test(have.stdout)) set.SESSION_KEY = crypto.randomBytes(32).toString("hex");
   for (const [k, v] of Object.entries(set)) if (wr(["put", k], v + "\n").status) { console.error("Could not save " + k); process.exit(1); }
-  console.log("Saved to Cloudflare: " + Object.keys(set).join(", "));
+  console.log(`Saved to Cloudflare: ${Object.keys(set).join(", ")} (passphrase: ${pw.length} characters). Sign in now to test it.`);
 } else {
   const f = path.join(ROOT, ".env");
   let lines = fs.existsSync(f) ? fs.readFileSync(f, "utf8").split("\n").filter(Boolean) : [];
@@ -46,5 +46,5 @@ if (cloud) {
   lines = lines.filter((l) => !Object.keys(set).some((k) => l.startsWith(k + "="))).concat(Object.entries(set).map(([k, v]) => `${k}=${v}`));
   // Written without quotes: Docker's --env-file would keep them as part of the passphrase. Spaces are fine unquoted.
   fs.writeFileSync(f, lines.join("\n") + "\n", { mode: 0o600 });
-  console.log("Saved to .env: " + Object.keys(set).join(", "));
+  console.log(`Saved to .env: ${Object.keys(set).join(", ")} (passphrase: ${pw.length} characters). Restart the site, then sign in to test it.`);
 }
