@@ -31,6 +31,8 @@ test("the checker catches the mistakes that matter", () => {
   breaks((t) => { t.days[2].date = "2027-05-20"; }, /expected 2027-05-14/);
   breaks((t) => { t.days[1].options[0].start = "9 AM"; }, /24-hour time/);
   breaks((t) => { t.days[1].options[0].steps[1].stay = "90"; }, /stay: whole minutes/);
+  breaks((t) => { t.days[2].options[1].steps[2].due = "10:30 AM"; }, /due: a 24-hour time/);
+  breaks((t) => { t.days[2].options[1].start = "10:00"; }, /cannot reach "pena" by 10:30/);
   breaks((t) => { t.areas.lisbon.places.castle.park = -5; }, /park: whole minutes/);
   breaks((t) => { t.days[0].intro = "TODO"; }, /TODO/);
   breaks((t) => { t.days[4].meals.lunch = ["santiago"]; }, /"santiago" is closed that day/); // a Sunday

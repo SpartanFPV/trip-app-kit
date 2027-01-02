@@ -64,7 +64,8 @@ PUT IT ONLINE
 FINISH
 14. Give me my web address, how to add it to my phone's home screen, how to share it with
     the people traveling with me, what I still need to book and by when, and the link to
-    enroll in STEP.
+    enroll in STEP. Have everyone sign in on their own phone before we leave, and agree with
+    me how changes will work while I'm away.
 15. Tell me how to come back for changes, how to ask for updates to the kit, and help me make a private backup of my folder.
 
 Never put passport numbers, card numbers, confirmation codes, door codes or medical details
@@ -101,7 +102,8 @@ It compares your version with this one, explains what is new, and asks before it
 
 - **Day plans** in up to four effort levels, so there is always a lighter version for a tired or rainy day.
 - **Plans you can change on your phone.** Drag the stops into a new order and their times and temperatures update by themselves. Add a sight or restaurant from the map page, or take a stop out. Tap a stop to type in the real time.
-- **Live weather**, hour by hour, with a confidence rating and what to wear. Until the forecast reaches your dates it shows the ten-year average.
+- **Fixed times that are watched.** Mark when a coach leaves or a ticket starts, and the app warns you if a change to your plan would miss it.
+- **Live weather**, hour by hour, with a confidence rating, what to wear, and when strong wind starts and stops. Until the forecast reaches your dates it shows the ten-year average.
 - **Where to eat** for breakfast, lunch, dinner and snacks, from **$ to $$$$**, with highly recommended picks, what to order, whether to book, diet filters, and a clear tag on anything closed that day.
 - **Official safety information**, re-read every hour:
   - US State Department advisory level for each country
@@ -113,10 +115,11 @@ It compares your version with this one, explains what is new, and asks before it
   - local emergency numbers, and a STEP panel with your trip details ready to copy
 - **A phone map** with your location, a direction beam, satellite view and restaurant pins. Tap stops in any order and open the whole walk in **Google Maps**.
 - **Packing lists** per person, checked against the forecast.
+- **Tells you when there is a newer version**, with a Reload button, so everyone sees the same plan.
 - **Light, medium and dark** colors, or match the phone. Each person's choice is remembered on their device.
 - **A private login**, with an optional passphrase per person.
 
-It works for city breaks, multi-stop trips and cruises. Units, clock and words follow your settings.
+It works for city breaks, multi-stop trips and cruises. The app it comes from has been used every day on a real trip, and what that taught us is in [version 1.3.0](CHANGELOG.md). Units, clock and words follow your settings.
 
 ## Try the sample first
 

@@ -87,13 +87,13 @@ a { color: var(--accent) }
 /* Day rail */
 .rail { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding-block: 8px; margin-bottom: 16px }
 .rail-scroll { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin }
-.rail button { flex: 0 0 auto; min-width: 92px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px 8px; line-height: 1.25 }
-.rail button .d { display: block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
-.rail button .p { display: block; font-family: var(--f-display); font-weight: 700; font-size: 15px; white-space: nowrap }
-.rail button.sea { background: transparent; border-style: dashed }
-.rail button.sea .p { font-weight: 500; color: var(--muted) }
-.rail button[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg) }
-.rail button[aria-current="true"] .d, .rail button[aria-current="true"] .p { color: inherit }
+.rail-scroll button { flex: 0 0 auto; min-width: 92px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 7px 11px 8px; line-height: 1.25 }
+.rail-scroll button .d { display: block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+.rail-scroll button .p { display: block; font-family: var(--f-display); font-weight: 700; font-size: 15px; white-space: nowrap }
+.rail-scroll button.sea { background: transparent; border-style: dashed }
+.rail-scroll button.sea .p { font-weight: 500; color: var(--muted) }
+.rail-scroll button[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg) }
+.rail-scroll button[aria-current="true"] .d, .rail-scroll button[aria-current="true"] .p { color: inherit }
 
 /* Days view */
 .dayhead { display: grid; gap: 8px; margin-bottom: 20px; max-width: 70ch }
@@ -178,7 +178,7 @@ li.drag .grip { cursor: grabbing }
 .wx-facts dt { color: var(--muted) } .wx-facts dd { margin: 0; font-weight: 500 }
 .wx-hours { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: thin }
 .wx-hours div { flex: 0 0 52px; text-align: center; background: var(--surface-2); border-radius: 8px; padding: 6px 2px; font-size: 12px; line-height: 1.35 }
-.wx-hours b { display: block; font-size: 14px } .wx-hours i { font-style: normal; display: block; font-size: 17px } .wx-hours span { color: var(--muted) } .wx-hours .wet { color: var(--l2); font-weight: 600 }
+.wx-hours b { display: block; font-size: 14px } .wx-hours i { font-style: normal; display: block; font-size: 17px } .wx-hours span { color: var(--muted) } .wx-hours .wet { color: var(--l2); font-weight: 600 } .wx-hours .gu { display: block; white-space: nowrap } .wx-hours .gu.hi { color: var(--ink); font-weight: 700 }
 .wx-wear { margin: 0; padding-left: 18px; display: grid; gap: 5px }
 .wx-sub { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
 .wx-extra { border-top: 1px solid var(--line); padding-top: 10px; font-size: 14px; display: grid; gap: 4px }
@@ -350,7 +350,7 @@ li.drag .grip { cursor: grabbing }
   .switch { position: fixed; z-index: 1000; left: max(10px, env(safe-area-inset-left, 0px)); right: max(10px, env(safe-area-inset-right, 0px)); bottom: max(10px, env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(3, 1fr); box-shadow: var(--shadow); padding: 4px }
   .switch button { padding: 11px 6px; font-size: 15px }
   .wrap { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)) }
-  .rail button { min-width: 84px; padding: 6px 10px 7px }
+  .rail-scroll button { min-width: 84px; padding: 6px 10px 7px }
   .chip { padding: 6px 12px }
   .steps .where .gmini { margin-left: auto }
 }
@@ -417,10 +417,11 @@ li.drag .grip { cursor: grabbing }
 .alerts { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none } .alerts li { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: 8px; font-size: 14px } .alerts .dt { color: var(--muted); font-size: 13px }
 .safe .quote { border-left: 3px solid var(--line); padding-left: 10px; font-size: 14px }
 .safe pre { margin: 0; white-space: pre-wrap; font: inherit; font-size: 14px; background: var(--surface-2); border-radius: 8px; padding: 10px 12px }
+.fresh { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--accent-soft); border-radius: 10px; padding: 8px 14px; margin-bottom: 8px; font-size: 14px; font-weight: 600 }
 .banner { background: var(--accent-soft); border-radius: 10px; padding: 10px 14px; margin-bottom: 14px; font-size: 14px }
 .safe a.gbtn:not(.ghost) { color: var(--bg) }
 /* Control outlines are strong enough to see in every theme; dividers stay quiet. */
-:is(button.chip, .btn.ghost, .gbtn.ghost, .switch, .rail button, .wb-list button, .theme-btn):not([aria-pressed="true"], [aria-current="true"]) { border-color: var(--ctl) }
+:is(button.chip, .btn.ghost, .gbtn.ghost, .switch, .rail-scroll button, .wb-list button, .theme-btn):not([aria-pressed="true"], [aria-current="true"]) { border-color: var(--ctl) }
 .leaflet-bar a, .leaflet-bar a:hover, .leaflet-bar a.leaflet-disabled { background: var(--surface); color: var(--ink); border-color: var(--line) } .leaflet-bar a.leaflet-disabled { opacity: .55 }
 .top { position: relative } .top > div:first-child { padding-right: 56px }
 .theme { position: absolute; z-index: 20; top: 0; right: 0 }
@@ -461,7 +462,7 @@ li.drag .grip { cursor: grabbing }
   </header>
 
   <p class="banner" id="sample" hidden><b>This is the sample trip.</b> The travelers are made up, and prices, hours and plans were not checked for your dates. See the README to build your own.</p>
-  <nav class="rail" aria-label="Days"><div class="rail-scroll" id="rail"></div></nav>
+  <nav class="rail" aria-label="Days"><div class="fresh" id="fresh" role="status" hidden><span>This page has been updated.</span><button type="button" class="btn small" id="fresh-go">Reload</button></div><div class="rail-scroll" id="rail"></div></nav>
 
   <main>
     <section id="view-days"></section>
@@ -575,7 +576,7 @@ li.drag .grip { cursor: grabbing }
       var s = at(b), by = s.by;
       // A leg the plan did not have: on foot when it is short, otherwise the way this plan gets about.
       if (i && ids[i - 1] !== b - 1) by = hav(place(d, at(ids[i - 1]).p).ll, place(d, s.p).ll) * 1.3 > 1500 ? (by === "walk" || by === "lift" ? ride : by) : "walk";
-      return { p: s.p, t: s.t, by: by, b: b };
+      return { p: s.p, t: s.t, by: by, b: b, due: s.due };
     });
   }
   function saveOrder(d, o, ids, slots) {
@@ -681,8 +682,13 @@ li.drag .grip { cursor: grabbing }
   }
   function removeStop(d, o, i) { if (!canRemove(d, o, i)) return false; editStops(d, o, i, null); return true; }
   // On a cruise, a plan that gets back with under an hour to spare says so.
+  // Says when the plan misses a fixed time, or gets back with under an hour to spare before the ship leaves.
   function lateBack(d, o, sc) {
-    if (!sc || !(ends(d, o)[1] && CRUISE)) return "";
+    if (!sc) return "";
+    // A stop with a fixed time ("due"): the coach that leaves, the timed ticket, the last boat.
+    var miss = o.steps.map(function (s, i) { return sc[i].miss ? "You reach " + esc(place(d, s.p).n) + " at " + slotTime(sc[i].a) + ", and need to be there by " + dueTxt(s) + "." : ""; }).filter(Boolean);
+    if (miss.length) return '<span class="late">⚠️ ' + miss.join(" ") + "</span>";
+    if (!(ends(d, o)[1] && CRUISE)) return "";
     var m = /[–-]\s*(\d{1,2}):?(\d{2})?\s*(AM|PM)?\s*$/i.exec(d.hours || ""); if (!m) return "";
     var leave = (m[3] ? +m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0) : +m[1]) * 60 + +(m[2] || 0), back = sc[sc.length - 1].a;
     return back > leave - 60 ? '<span class="late">⚠️ Back at ' + slotTime(back) + ". The ship leaves at " + slotTime(leave) + ".</span>" : "";
@@ -699,6 +705,7 @@ li.drag .grip { cursor: grabbing }
       t += stay; late = x.d - t;
       // Exchanged stops can leave less time than the trip between them takes.
       if (i) { x.need = travelMin(d, o, o.steps, i); x.gap = a - out[i - 1].d; x.tight = x.need > x.gap + 5; }
+      x.miss = o.steps[i].due != null && r5(x.a, x.sa) > hm(o.steps[i].due);
       out.push(x);
     });
     return out;
@@ -706,12 +713,13 @@ li.drag .grip { cursor: grabbing }
   function r5(m, set) { return set ? m : Math.round(m / 5) * 5; }
   function hhmm(m) { return ("0" + Math.floor(m / 60) % 24).slice(-2) + ":" + ("0" + m % 60).slice(-2); }
   function slotTime(m, set) { var v = r5(m, set), t = TRIP.units.clock === 24 ? hhmm(v) : (Math.floor(v / 60) + 11) % 12 + 1 + ":" + ("0" + v % 60).slice(-2); return set ? "<b>" + t + "</b>" : t; }
+  function dueTxt(s) { return slotTime(hm(s.due), true).replace(/<\/?b>/g, ""); } // exact, never rounded
   // The forecast for the nearest weather spot to this stop, at the hour you are there.
   function tempAt(d, pid, min) {
     var ll = place(d, pid).ll, sp = spotsFor(d.n).slice().sort(function (a, b) { return hav(a.ll, ll) - hav(b.ll, ll); })[0];
     if (!sp || hav(sp.ll, ll) > 30000) return "";
     var h = wxOf(sp).hours.filter(function (x) { return x.h === Math.round(min / 60); })[0];
-    return h ? " · " + dg(h.t) + (h.pp >= 40 ? " 💧" : "") : "";
+    return h ? " · " + dg(h.t) + (h.pp >= 40 ? " 💧" : "") + (h.g >= STRONG ? ' <span role="img" aria-label="Strong gusts">💨</span>' : "") : "";
   }
   // One short line per stop: how you get there, arrive–leave, temperature. Without times it says how you get there.
   function stopLine(d, o, sc, i) {
@@ -719,7 +727,7 @@ li.drag .grip { cursor: grabbing }
     if (!sc) return i ? M.i + " " + M.l : "";
     var x = sc[i], last = i === o.steps.length - 1, stay = x.stay || x.sd;
     var t = !i ? "leave " + slotTime(x.d, x.sd) : last && !stay ? "arrive " + slotTime(x.a, x.sa) : slotTime(x.a, x.sa) + (stay ? "–" + slotTime(x.d, x.sd) : "");
-    return '<span role="img" aria-label="' + (i ? M.l : "start") + '">' + M.i + "</span> " + t + tempAt(d, s.p, (x.a + x.d) / 2) + (x.tight ? ' <span role="img" aria-label="Not enough travel time">⚠️</span>' : "");
+    return '<span role="img" aria-label="' + (i ? M.l : "start") + '">' + M.i + "</span> " + t + tempAt(d, s.p, (x.a + x.d) / 2) + (s.due ? " · by " + dueTxt(s) : "") + (x.miss ? ' <span role="img" aria-label="Too late for its fixed time">⚠️</span>' : x.tight ? ' <span role="img" aria-label="Not enough travel time">⚠️</span>' : "");
   }
   function timeEdit(d, o, i) {
     var sc = schedule(d, o); if (!sc) return "";
@@ -729,9 +737,9 @@ li.drag .grip { cursor: grabbing }
   function canMove(d, o, i) { var m = movable(d, o); return !!m && i >= m[0] && i <= m[1]; }
   function gripHtml(d, s) { return '<button type="button" class="grip" aria-label="Move ' + esc(place(d, s.p).n) + '. Drag, or use the up and down arrow keys." title="Drag to change the order">⠿</button>'; }
   function orderNote(d, o) {
-    var own = o.moved || Object.keys(o.set).length;
-    if (!movable(d, o) && !own) return "";
-    return '<p class="ordernote" data-order-level="' + o.level + '">' + (own ? '<span>Your changes, saved on this phone.</span><button type="button" class="btn small ghost" data-order-reset="' + o.level + '">Undo</button>' : "<span>" + (o.plan ? "Estimated times · tap to set · drag ⠿ to move" : "Drag ⠿ to reorder.") + "</span>") + (own ? lateBack(d, o, schedule(d, o)) : "") + "</p>";
+    var own = o.moved || Object.keys(o.set).length, late = lateBack(d, o, schedule(d, o));
+    if (!movable(d, o) && !own && !late) return "";
+    return '<p class="ordernote" data-order-level="' + o.level + '">' + (own ? '<span>Your changes, saved on this phone.</span><button type="button" class="btn small ghost" data-order-reset="' + o.level + '">Undo</button>' : "<span>" + (o.plan ? "Estimated times · tap to set · drag ⠿ to move" : "Drag ⠿ to reorder.") + "</span>") + late + "</p>";
   }
   function editBtn(d, o, pid, i, short) {
     if (i == null) return canAdd(d, o, pid) ? '<button type="button" class="gbtn" data-add="' + pid + '">＋ Add to plan</button>' : "";
@@ -789,8 +797,11 @@ li.drag .grip { cursor: grabbing }
   function wxOf(sp) {
     var l = WX.live && WX.live[sp.k], c = WX_CLIM[sp.k];
     if (l) {
-      var w = { src: "live", hi: l.hi, lo: l.lo, fhi: l.fhi, flo: l.flo, pp: l.pp == null ? 0 : l.pp, rain: l.rain || 0, wind: l.wind, gust: l.gust, code: l.code, uv: l.uv || 0, rise: l.rise, set: l.set, hours: l.hours || [], ens: l.ens || null };
+      var gs, w = { src: "live", hi: l.hi, lo: l.lo, fhi: l.fhi, flo: l.flo, pp: l.pp == null ? 0 : l.pp, rain: l.rain || 0, wind: l.wind, gust: l.gust, code: l.code, uv: l.uv || 0, rise: l.rise, set: l.set, hours: l.hours || [], ens: l.ens || null };
       if (w.hours.length) { w.fhi = Math.max.apply(null, w.hours.map(function (h) { return h.f; })); w.flo = Math.min.apply(null, w.hours.map(function (h) { return h.f; })); }
+      // Wind while you are out, not the day's maximum, which is often in the middle of the night.
+      gs = w.hours.filter(function (h) { return h.g != null; });
+      if (gs.length) { w.gust = Math.max.apply(null, gs.map(function (h) { return h.g; })); w.wind = Math.max.apply(null, gs.map(function (h) { return h.w; })); }
       return w;
     }
     return { src: "clim", hi: c.hi, lo: c.lo, fhi: c.fhi, flo: c.flo, pp: c.pp, rain: 0, wind: c.wind, gust: c.gust, code: null, uv: 0, rise: c.rise, set: c.set, hours: [], floCold: c.floCold, hiWarm: c.hiWarm, gustHigh: c.gustHigh };
@@ -818,6 +829,14 @@ li.drag .grip { cursor: grabbing }
   function isWet(w) { return w.src === "live" ? (w.pp >= 60 || w.rain >= 5) : w.pp >= 45; }
   function oneIn(pp) { return pp >= 42 ? "nearly one day in two" : pp >= 29 ? "about one day in three" : pp >= 22 ? "about one day in four" : pp >= 17 ? "about one day in five" : pp >= 12 ? "about one day in seven" : pp >= 7 ? "about one day in ten" : "very few days"; }
   // What to wear, from the feels-like temperatures for the hours you are out, rain, wind and sun.
+  // When the strong gusts are, which can decide the order of a day. "" when there are none in the hours you are out.
+  var STRONG = 40; // mph
+  function gustTxt(w) {
+    var s = w.hours.filter(function (h) { return h.g >= STRONG; }); if (!s.length) return "";
+    var a = s[0].h, b = s[s.length - 1].h, first = w.hours[0].h, last = w.hours[w.hours.length - 1].h;
+    var when = a === first && b === last ? "all day" : a === first ? "until about " + hourLbl(b + 1) : b === last ? "from about " + hourLbl(a) : "from about " + hourLbl(a) + " to " + hourLbl(b + 1);
+    return "Gusts over " + spd(STRONG) + " " + when + (a > first ? ": do hilltops, seafronts and boats before then" : "") + ". Check that boats, cable cars and shuttles are running before you set out.";
+  }
   function wear(w, sp, d) {
     var out = [], f = w.fhi, fl = w.flo, live = w.src === "live", wetGear = TRIP.stroller ? "rain jackets and the stroller rain cover" : "rain jackets";
     out.push(f >= 88 ? "Loose, light clothes and sun hats. Do the outdoor part early and take the hottest hours, about noon to 4, somewhere cool." :
@@ -834,6 +853,7 @@ li.drag .grip { cursor: grabbing }
     if (isWet(w)) out.push("Rain is likely: hooded waterproofs and shoes that can get wet." + (TRIP.stroller ? " Bring the stroller rain cover; hoods beat umbrellas when you are pushing." : ""));
     else if (live ? w.pp >= 30 : w.pp >= 22) out.push(live ? "A shower is possible (" + w.pp + "% chance): keep " + wetGear + " in the day bag." : "It rains here on " + oneIn(w.pp) + " at this time of year: keep " + wetGear + " in the day bag.");
     if (w.gust >= 30 || w.wind >= 20) out.push((sp.sea ? "Breezy at sea" : "Windy") + " (gusts near " + spd(w.gust) + "): a windproof outer layer and hats that stay on." + (sp.sea ? " The ship's own speed adds to it on the open decks." : " Seafronts and hilltops will feel colder than the numbers."));
+    if (!sp.sea && gustTxt(w)) out.push(gustTxt(w));
     if (live && w.uv >= 6) out.push("Strong sun (UV " + Math.round(w.uv) + "): sun cream every two hours, sunglasses and hats.");
     else if (live && w.code <= 2 && w.uv >= 3) out.push("Sunglasses, and sun cream on faces.");
     if (!sp.extra && d.dress) out.push(d.dress);
@@ -855,8 +875,8 @@ li.drag .grip { cursor: grabbing }
     var sp = sps[0], w = wxOf(sp), h;
     h = '<section class="wx" aria-label="Weather and what to wear"><div class="wx-head"><h3>Weather and what to wear · ' + esc(sp.name) + '</h3><span class="wx-src">' + wxSrc(w, sp) + "</span></div>" +
       '<div class="wx-main"><div class="wx-now"><span class="wx-ic" aria-hidden="true">' + wxIcon(w) + '</span><div><div class="wx-t num">' + dg(w.hi) + ' <span>/ ' + dg(w.lo) + ' ' + PU + '</span></div><small class="num">' + (wxWords(w) ? esc(wxWords(w)) + " · " : "") + dg2(w.hi) + " / " + dg2(w.lo) + (METRIC ? " F" : " C") + " · feels like " + dg(w.fhi) + " to " + dg(w.flo) + (sp.sea || w.src !== "live" ? "" : " while you are out") + "</small></div></div>" +
-      '<dl class="wx-facts num"><dt>Confidence</dt><dd>' + confPill(w, sp) + " " + esc(leadTxt(sp)) + "</dd>" + (w.ens || w.src !== "live" ? "<dt>Range</dt><dd>" + esc(rangeTxt(w)) + "</dd>" : "") + "<dt>Rain</dt><dd>" + esc(rainTxt(w)) + "</dd><dt>Wind</dt><dd>" + spd(w.wind) + ", gusts " + spd(w.gust) + "</dd><dt>Daylight</dt><dd>" + clock(w.rise) + " – " + clock(w.set) + "</dd></dl></div>";
-    if (w.hours.length) h += '<div class="wx-hours num" role="list" aria-label="Hour by hour">' + w.hours.map(function (x) { return '<div role="listitem"><span>' + hourLbl(x.h) + '</span><i aria-hidden="true">' + wxIcon(w, x.c) + "</i><b>" + dg(x.t) + '</b><span class="' + (x.pp >= 40 ? "wet" : "") + '">' + (x.pp == null ? "" : x.pp + "%") + "</span></div>"; }).join("") + "</div>";
+      '<dl class="wx-facts num">' + (leadDays(sp) < 0 ? "" : "<dt>Confidence</dt><dd>" + confPill(w, sp) + " " + esc(leadTxt(sp)) + "</dd>") + (leadDays(sp) >= 0 && (w.ens || w.src !== "live") ? "<dt>Range</dt><dd>" + esc(rangeTxt(w)) + "</dd>" : "") + "<dt>Rain</dt><dd>" + esc(rainTxt(w)) + "</dd><dt>Wind</dt><dd>" + spd(w.wind) + ", gusts " + spd(w.gust) + "</dd><dt>Daylight</dt><dd>" + clock(w.rise) + " – " + clock(w.set) + "</dd></dl></div>";
+    if (w.hours.length) h += '<div class="wx-hours num" role="list" aria-label="Hour by hour">' + w.hours.map(function (x) { return '<div role="listitem"><span>' + hourLbl(x.h) + '</span><i aria-hidden="true">' + wxIcon(w, x.c) + "</i><b>" + dg(x.t) + '</b><span class="' + (x.pp >= 40 ? "wet" : "") + '">' + (x.pp == null ? "" : x.pp + "%") + "</span>" + (w.gust >= 30 && x.g != null ? '<span class="gu' + (x.g >= STRONG ? " hi" : "") + '" aria-label="gusts ' + spd(x.g) + '">💨 ' + spd(x.g).split(" ")[0] + "</span>" : "") + "</div>"; }).join("") + "</div>";
     h += '<div><p class="wx-sub">What to wear</p><ul class="wx-wear">' + wear(w, sp, d).map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul></div>";
     sps.slice(1).forEach(function (x) {
       var e = wxOf(x);
@@ -864,7 +884,7 @@ li.drag .grip { cursor: grabbing }
     });
     if (w.src === "clim") {
       var from = new Date(sp.date + "T12:00:00Z"); from.setUTCDate(from.getUTCDate() - 15);
-      h += '<p class="wx-note">These are averages, not a forecast: a cold year has felt like ' + dg(w.floCold) + " at the low end, a warm one has reached " + dg(w.hiWarm) + ". The hour-by-hour forecast for this day starts around " + from.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }) + " and then refreshes every hour.</p>";
+      h += '<p class="wx-note">These are averages, not a forecast: a cold year has felt like ' + dg(w.floCold) + " at the low end, a warm one has reached " + dg(w.hiWarm) + "." + (leadDays(sp) < 0 ? " This day has passed.</p>" : " The hour-by-hour forecast for this day starts around " + from.toLocaleDateString("en-GB", { day: "numeric", month: "long", timeZone: "UTC" }) + " and then refreshes every hour.</p>");
     }
     return h + "</section>";
   }
@@ -1008,6 +1028,12 @@ li.drag .grip { cursor: grabbing }
     });
   }
   var wxLast = 0;
+  // An app opened from the home screen has no reload button and can stay open for days. When a newer build is published,
+  // offer it. Never reloads by itself: someone may be in the middle of a walk.
+  function checkFresh() {
+    fetch("version.json", { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (j) { $("#fresh").hidden = !j.version || j.version === $("header .ver").textContent; }).catch(function () { /* offline or signed out */ });
+  }
   function loadWx() {
     wxLast = Date.now();
     var get = function (u) { return fetch(u, { cache: "no-store" }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }); };
@@ -1851,10 +1877,11 @@ li.drag .grip { cursor: grabbing }
   fromHash();
   loadWx();
   loadAdv();
-  setInterval(function () { loadWx(); loadAdv(); }, 3600000);
+  $("#fresh-go").addEventListener("click", function () { location.reload(); });
+  setInterval(function () { loadWx(); loadAdv(); checkFresh(); }, 3600000);
   document.addEventListener("visibilitychange", function () {
     if (document.hidden) return saveBaseline();
-    rewatch();
+    rewatch(); checkFresh();
     if (Date.now() - wxLast > 3600000) { loadWx(); loadAdv(); }
   });
   window.addEventListener("pagehide", saveBaseline);

@@ -2,7 +2,7 @@
 // and trims the answer to the trip dates. No API key; only place coordinates leave this code.
 
 const DAILY = "weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_probability_max,precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset,uv_index_max";
-const HOURLY = "temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m";
+const HOURLY = "temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m,wind_gusts_10m";
 
 // ECMWF's 51-run ensemble (15 days). How far the runs disagree on a date is how far to trust that date's forecast.
 export function ensembleUrl(spots) {
@@ -12,11 +12,19 @@ export function ensembleUrl(spots) {
     spots.map((s) => encodeURIComponent(s.tz)).join(",") + "&temperature_unit=fahrenheit";
 }
 
-export function forecastUrl(spots) {
+// Days of the trip already behind us, so they keep their real weather instead of falling back to averages.
+// Counted a day long for time zones; the service allows 92.
+export function daysBehind(spots, now) {
+  const first = Math.min(...spots.map((s) => Date.parse(s.date + "T00:00:00Z")));
+  return Math.min(92, Math.max(0, Math.ceil((now - first) / 864e5)));
+}
+
+export function forecastUrl(spots, now = Date.now()) {
+  const past = daysBehind(spots, now);
   return "https://api.open-meteo.com/v1/forecast?latitude=" + spots.map((s) => s.ll[0]).join(",") +
     "&longitude=" + spots.map((s) => s.ll[1]).join(",") +
     "&daily=" + DAILY + "&hourly=" + HOURLY +
-    "&forecast_days=16&timezone=" + spots.map((s) => encodeURIComponent(s.tz)).join(",") + "&temperature_unit=fahrenheit&wind_speed_unit=mph";
+    (past ? "&past_days=" + past : "") + "&forecast_days=16&timezone=" + spots.map((s) => encodeURIComponent(s.tz)).join(",") + "&temperature_unit=fahrenheit&wind_speed_unit=mph";
 }
 
 // Open-Meteo labels every time in a reply with ONE clock offset (today's), even for dates past a daylight-saving change.
@@ -65,7 +73,7 @@ export function trim(spots, body, nowIso, ensBody) {
       if (t.slice(0, 10) !== s.date || h.temperature_2m[j] == null) return;
       const hr = +t.slice(11, 13);
       if (hr < s.from || hr > s.to) return;
-      hours.push({ h: hr, t: r(h.temperature_2m[j]), f: r(h.apparent_temperature[j]), pp: h.precipitation_probability[j], c: h.weather_code[j], w: r(h.wind_speed_10m[j]) });
+      hours.push({ h: hr, t: r(h.temperature_2m[j]), f: r(h.apparent_temperature[j]), pp: h.precipitation_probability[j], c: h.weather_code[j], w: r(h.wind_speed_10m[j]), g: r(h.wind_gusts_10m?.[j]) });
     });
     wx[s.k] = {
       hi: r(d.temperature_2m_max[di]), lo: r(d.temperature_2m_min[di]),

@@ -1203,6 +1203,7 @@
        "p": "pena",
        "by": "taxi",
        "t": "Straight up for the timed entry.",
+       "due": "10:30",
        "stay": 105,
        "ride": 20
       },

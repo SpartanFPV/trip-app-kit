@@ -58,6 +58,6 @@ Look at the overview, one day and its map at phone width. The version at the top
 
 ## 7. Publish
 
-Ask first, then publish as in [HOSTING.md](HOSTING.md), and check that a visitor who is not signed in still gets 401. People see the update the next time they open or reload the app. Their ticks, saved order and times stay on their phones.
+Ask first, then publish as in [HOSTING.md](HOSTING.md), and check that a visitor who is not signed in still gets 401. From 1.3.0 on, an app that is already open offers a Reload button. Coming from an older version, reload once by hand. Their ticks, saved order and times stay on their phones.
 
 **To go back:** return to the commit from step 3, build and publish again.

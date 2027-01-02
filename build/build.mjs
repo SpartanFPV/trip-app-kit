@@ -67,6 +67,7 @@ for (const [k, v] of Object.entries(parts)) {
 const version = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")).version;
 const stamped = stamp(page, version, fs.existsSync(geo) ? fs.readFileSync(geo) : "", new Date());
 fs.writeFileSync(path.join(site, "index.html"), stamped.page);
+fs.writeFileSync(path.join(site, "version.json"), JSON.stringify({ version: stamped.label })); // open pages compare this with their own
 // Leaflet is served from this site, behind the login, instead of a public CDN; package-lock.json pins it by hash.
 fs.copyFileSync(path.join(ROOT, "node_modules", "leaflet", "dist", "leaflet.js"), path.join(site, "leaflet.js"));
 console.log("site/: " + fs.readdirSync(site).join(", "));
