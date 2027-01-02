@@ -8,7 +8,7 @@ Newest first. Each heading gives the version, the date and what kind of update i
 
 A new first number (2.0.0) means your trip file needs changes; the entry says which. To bring a copy up to date, follow [docs/UPDATING.md](docs/UPDATING.md).
 
-## 1.3.0 (2026-12-29) Feature
+## 1.3.0 (2027-01-02) Feature
 
 What a real trip taught us.
 
